@@ -29,10 +29,11 @@ hljs.registerLanguage('typescript', typescript);
 export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Inline markup for short strings: `code` and **bold**. Input is trusted lesson text. */
+/** Inline markup for short strings: `code`, **bold** and [links](url). Input is trusted lesson text. */
 export const md = (s) => esc(s)
   .replace(/`([^`]+)`/g, '<code>$1</code>')
-  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  .replace(/\[([^\]]+)\]\(((?:https?:\/)?\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
 
 // ---------------------------------------------------------------- SVG primitives
 
@@ -336,3 +337,13 @@ export function perfButton(label = 'Run the load test on the live app') {
   return `<button type="button" class="run-btn" data-perf disabled title="locust --headless --users 5 --run-time 20s">${runIcon}${esc(label)}</button>`;
 }
 const runIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3v10l8-5z" fill="currentColor"/></svg>';
+
+/**
+ * "Watch it happen": Run buttons for real tests that walk through a flow on the live app.
+ * runs: [{ api: 'tests/test_x.py::test_y', label }] or [{ ui: 'tests/x.spec.ts:12', label, title }]
+ */
+export function watchIt({ title = 'Watch it happen on the live app', intro, runs }) {
+  const buttons = runs.map((r) => (r.ui ? uiRunButton(r.ui, r.label, r.title || r.label) : runButton(r.api, r.label))).join('');
+  return `<div class="tryit watch wide-ok"><div class="code-head"><span>${esc(title)}</span><span></span></div>`
+    + `<p class="watch-intro">${intro}</p><div class="code-runs">${buttons}</div></div>`;
+}

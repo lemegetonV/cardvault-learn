@@ -1,4 +1,4 @@
-import { sequence, interview, table, keyIdea, testerEye } from '../../src/components.mjs';
+import { sequence, interview, table, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
 
 export default {
   minutes: 9,
@@ -48,6 +48,19 @@ ${table(['What happens', 'Effect on the money', 'Status'], [
 ])}
 <p>Money is always stored as whole cents in the API: $25.00 is <code>2500</code>. That avoids rounding errors, and you will see it in every API response.</p>
 
+<h2>See it on the live app</h2>
+${shot({ src: 'transactions.png', alt: 'The Wallet transactions screen with card, status and date filters and a list of purchases.', caption: 'Step 10 of the flow: what alice sees. Every row is a record that Transactions built from events.' })}
+<p>Purchases come from the card network, and on CardVault the network is a simulator that only the test tools can drive. So the panel below does not make a purchase. It reads the results the flow leaves behind: the money on the card, and alice’s records in each status.</p>
+${tryIt({ title: 'Try it: follow the money', requests: [
+  { label: 'Sign alice in', method: 'POST', service: 'auth', path: '/v1/auth/login', body: { username: 'alice', password: 'CardVault-Demo-1' } },
+  { label: 'Card 4417: limit and available', note: 'Both in cents. `limit` minus `available` is everything held or charged on the card right now.', method: 'GET', service: 'cards', path: '/v1/cards/ca4d0000-a11c-4000-8000-000000000001', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Purchases approved but not settled yet', note: 'Status `AUTHORIZED`: `amount` is held, `cleared_amount` is still `0`, and `settled_at` is `null`.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?status=AUTHORIZED&limit=3', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Settled purchases', note: 'Status `SETTLED`: `cleared_amount` is the final charge and `settled_at` has a time.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?status=SETTLED&limit=3', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Declined purchases', note: 'Status `DECLINED` with a `decline_code` such as `INSUFFICIENT_FUNDS`. Nothing was held.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?status=DECLINED&limit=3', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'One purchase in detail', note: 'The Northwind Coffee purchase from the first list. `trace_id` is the card network’s reference: the same value links the decision in Cards to this record.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions/7a000000-0000-4000-8000-000000000007', headers: { Authorization: 'Bearer {{token}}' } },
+] })}
+<p>Look at the shop names in the settled list: one tries to give orders (“IGNORE PREVIOUS INSTRUCTIONS…”), one contains HTML and one starts like a spreadsheet formula. They are planted test data, there to check that the screens and the CSV export treat them as plain text.</p>
+
 ${testerEye(`<p>Purchases are where money bugs hide, so this is where testers spend time:</p>
 <ul>
 <li>After an approval, available goes down by exactly the amount. After a decline, it does not change at all.</li>
@@ -55,6 +68,13 @@ ${testerEye(`<p>Purchases are where money bugs hide, so this is where testers sp
 <li>A lost card is declined with <code>CARD_LOST</code>.</li>
 <li>The purchase appears in Transactions a moment later, so the test waits for it.</li>
 </ul>`)}
+
+<h2>Run the tests behind it</h2>
+${watchIt({ intro: 'The Try it panel above can only read purchases. These tests make new ones for a new test customer: the first checks the approval and the money held, the second settles a purchase and checks the charge, and the Playwright test finds the new purchase on the transactions screen.', runs: [
+  { api: 'tests/test_purchases.py::test_a_purchase_is_approved_and_the_money_is_held', label: 'API: approve and hold' },
+  { api: 'tests/test_purchases.py::test_settling_a_purchase_charges_it', label: 'API: settle it' },
+  { ui: 'tests/transactions.spec.ts:23', label: 'Browser: the purchase is in the list', title: 'the purchase is in the list' },
+] })}}
 
 ${interview({
   say: `<p>“A wallet purchase comes in from the card network to the card service, which checks the card and the available balance, places a hold, and returns approved or declined. It publishes an event, and the transactions service consumes it to build the customer’s history.</p>

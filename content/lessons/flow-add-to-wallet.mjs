@@ -1,4 +1,4 @@
-import { sequence, interview, table, keyIdea, testerEye } from '../../src/components.mjs';
+import { sequence, interview, table, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
 
 export default {
   minutes: 9,
@@ -46,6 +46,19 @@ ${sequence({
 
 ${keyIdea('<p>This flow is <strong>asynchronous</strong>: the first answer (PENDING) is not the final answer (ENROLLED). The final result arrives later, through a callback from another company.</p>')}
 
+${shot({ src: 'wallet-pending.png', alt: 'The Checkout wallet screen: card 4417 is ENROLLED, card 2045 is PENDING, cards 7380 and 5521 are NOT ADDED with the reason Not recently used.', caption: 'Between steps 4 and 9: card 2045 has been added and shows PENDING until the wallet company confirms.' })}
+
+<h2>See it on the live app</h2>
+<p>alice’s debit card 2045 is already in the wallet, so the panel first takes it out and then adds it back. That runs the whole flow above. Send the requests in order.</p>
+${tryIt({ title: 'Try it: remove a card, add it back, watch it change', requests: [
+  { label: 'Sign alice in', method: 'POST', service: 'auth', path: '/v1/auth/login', body: { username: 'alice', password: 'CardVault-Demo-1' } },
+  { label: 'Her wallet', note: 'Each card has `eligible`, an `ineligible_reason` when it may not join, and an `enrollment` with its status (or `null` if it was never added).', method: 'GET', service: 'wallet', path: '/v1/wallet', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Remove card 2045', note: 'Expect `200`, status `REMOVED` at once, and `ineligible_reason: CARD_REMOVED_BY_CUSTOMER`, so the bank never adds it back on its own.', method: 'DELETE', service: 'wallet', path: '/v1/wallet/cards/ca4d0000-a11c-4000-8000-000000000002', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Add it back', note: 'Expect `202` and status `PENDING`. The bank has asked the wallet company and not heard back yet.', method: 'POST', service: 'wallet', path: '/v1/wallet/cards/ca4d0000-a11c-4000-8000-000000000002', headers: { Authorization: 'Bearer {{token}}' }, body: { terms_version: '2026-01' } },
+  { label: 'Ask again after two seconds', note: 'Now `ENROLLED`: the wallet company’s callback arrived. If it still says `PENDING`, wait a moment and send again. That is polling, by hand.', method: 'GET', service: 'wallet', path: '/v1/wallet/cards/ca4d0000-a11c-4000-8000-000000000002', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Try to add the prepaid card 5521', note: 'Expect `422` with `CARD_INELIGIBLE` and `details.reason: PRODUCT_NOT_SUPPORTED`. It fails the third rule in the table above.', method: 'POST', service: 'wallet', path: '/v1/wallet/cards/ca4d0000-a11c-4000-8000-000000000004', headers: { Authorization: 'Bearer {{token}}' }, body: { terms_version: '2026-01' } },
+] })}
+
 <h2>The life of a card in the wallet</h2>
 <p>After that first add, a wallet card moves between a few statuses:</p>
 ${table(['Status', 'What it means', 'Typical cause'], [
@@ -63,6 +76,12 @@ ${testerEye(`<p>Asynchronous flows need a different kind of test:</p>
 <li>Test each eligibility rule with a card that breaks exactly that rule, and one card that passes all of them.</li>
 <li>Ask what happens if the wallet company never calls back, calls back twice, or says no. In test environments the simulator can be told to do each of these.</li>
 </ul>`)}
+
+<h2>Run the tests behind it</h2>
+${watchIt({ intro: 'These buttons run the add-card flow for a new test customer. The API test adds a card, sees <code>202</code> and PENDING, then waits until the wallet company’s callback has made it ENROLLED. The Playwright test does the same through the screens, accepting the terms in the wallet company’s frame.', runs: [
+  { api: 'tests/test_wallet.py::test_add_a_card_to_the_wallet', label: 'API: add a card and wait for ENROLLED' },
+  { ui: 'tests/wallet-journey.spec.ts:6', label: 'Browser: add a card, then remove it', title: 'add a card to the wallet, then remove it' },
+] })}}
 
 ${interview({
   say: `<p>“The core flow is adding a card to the wallet. The enrolment service first checks eligibility: active, not expired, credit or debit, used in the last 90 days, not opted out, and verified email and phone. If it passes, the service records the card as PENDING, returns 202, and sends a signed request to the external wallet operator.</p>
