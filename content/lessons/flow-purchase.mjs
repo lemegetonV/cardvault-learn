@@ -1,7 +1,7 @@
 import { sequence, interview, table, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
 
 export default {
-  minutes: 9,
+  minutes: 10,
   lede: 'A purchase is where the money moves. This lesson follows one wallet payment from the shop’s checkout to the customer’s transactions list, and explains the two stages every card payment goes through: approval and settlement.',
   youWill: 'You will be able to explain how a purchase is approved, held, settled and recorded.',
   body: `
@@ -74,7 +74,7 @@ ${watchIt({ intro: 'The Try it panel above can only read purchases. These tests 
   { api: 'tests/test_purchases.py::test_a_purchase_is_approved_and_the_money_is_held', label: 'API: approve and hold' },
   { api: 'tests/test_purchases.py::test_settling_a_purchase_charges_it', label: 'API: settle it' },
   { ui: 'tests/transactions.spec.ts:23', label: 'Browser: the purchase is in the list', title: 'the purchase is in the list' },
-] })}}
+] })}
 
 ${interview({
   say: `<p>“A wallet purchase comes in from the card network to the card service, which checks the card and the available balance, places a hold, and returns approved or declined. It publishes an event, and the transactions service consumes it to build the customer’s history.</p>
