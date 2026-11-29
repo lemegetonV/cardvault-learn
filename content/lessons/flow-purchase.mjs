@@ -1,4 +1,4 @@
-import { sequence, interview, table, keyIdea, shot, testerEye, tryIt } from '../../src/components.mjs';
+import { sequence, interview, table, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
 
 export default {
   minutes: 9,
@@ -68,6 +68,13 @@ ${testerEye(`<p>Purchases are where money bugs hide, so this is where testers sp
 <li>A lost card is declined with <code>CARD_LOST</code>.</li>
 <li>The purchase appears in Transactions a moment later, so the test waits for it.</li>
 </ul>`)}
+
+<h2>Run the tests behind it</h2>
+${watchIt({ intro: 'The Try it panel above can only read purchases. These tests make new ones for a new test customer: the first checks the approval and the money held, the second settles a purchase and checks the charge, and the Playwright test finds the new purchase on the transactions screen.', runs: [
+  { api: 'tests/test_purchases.py::test_a_purchase_is_approved_and_the_money_is_held', label: 'API: approve and hold' },
+  { api: 'tests/test_purchases.py::test_settling_a_purchase_charges_it', label: 'API: settle it' },
+  { ui: 'tests/transactions.spec.ts:23', label: 'Browser: the purchase is in the list', title: 'the purchase is in the list' },
+] })}}
 
 ${interview({
   say: `<p>“A wallet purchase comes in from the card network to the card service, which checks the card and the available balance, places a hold, and returns approved or declined. It publishes an event, and the transactions service consumes it to build the customer’s history.</p>

@@ -1,4 +1,4 @@
-import { sequence, interview, keyIdea, shot, testerEye, tryIt } from '../../src/components.mjs';
+import { sequence, interview, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
 
 export default {
   minutes: 8,
@@ -63,6 +63,13 @@ ${testerEye(`<p>Sign-in gives you plenty of test ideas:</p>
 <li>One customer’s token never shows another customer’s data.</li>
 </ul>
 <p>You will write each of these as a pytest test in the API track.</p>`)}
+
+<h2>Run the tests behind it</h2>
+${watchIt({ intro: 'The Try it panel above shows the calls one by one. These buttons run the suites’ own tests for the same flow, and the side panel shows each request, response and check in order. The Playwright test types alice’s details into the real sign-in page and records a video.', runs: [
+  { api: 'tests/test_login.py::test_login_with_correct_password_returns_a_token', label: 'API: sign in and get a token' },
+  { api: 'tests/test_login.py::test_refresh_gives_new_tokens_and_the_old_refresh_token_stops_working', label: 'API: refresh the session' },
+  { ui: 'tests/sign-in.spec.ts:4', label: 'Browser: alice signs in', title: 'alice signs in and sees her wallet' },
+] })}}
 
 ${interview({
   say: `<p>“Customers sign in through the web app, which forwards the credentials to the auth service. It returns a short-lived JWT access token and a refresh token. The web app’s backend-for-frontend keeps them in HttpOnly cookies and adds the access token as a Bearer header on every call to a backend service.</p>
