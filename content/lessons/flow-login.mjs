@@ -69,7 +69,7 @@ ${watchIt({ intro: 'The Try it panel above shows the calls one by one. These but
   { api: 'tests/test_login.py::test_login_with_correct_password_returns_a_token', label: 'API: sign in and get a token' },
   { api: 'tests/test_login.py::test_refresh_gives_new_tokens_and_the_old_refresh_token_stops_working', label: 'API: refresh the session' },
   { ui: 'tests/sign-in.spec.ts:4', label: 'Browser: alice signs in', title: 'alice signs in and sees her wallet' },
-] })}}
+] })}
 
 ${interview({
   say: `<p>“Customers sign in through the web app, which forwards the credentials to the auth service. It returns a short-lived JWT access token and a refresh token. The web app’s backend-for-frontend keeps them in HttpOnly cookies and adds the access token as a Bearer header on every call to a backend service.</p>
