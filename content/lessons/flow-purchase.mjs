@@ -1,7 +1,7 @@
 import { sequence, interview, table, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
 
 export default {
-  minutes: 9,
+  minutes: 10,
   lede: 'A purchase is where the money moves. This lesson follows one wallet payment from the shop’s checkout to the customer’s transactions list, and explains the two stages every card payment goes through: approval and settlement.',
   youWill: 'You will be able to explain how a purchase is approved, held, settled and recorded.',
   body: `

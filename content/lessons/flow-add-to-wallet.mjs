@@ -1,7 +1,7 @@
 import { sequence, interview, table, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
 
 export default {
-  minutes: 9,
+  minutes: 10,
   lede: 'Adding a card to the wallet is CardVault’s main feature, and its most interesting flow: the bank checks a set of rules, then has to ask an outside company and wait for its answer. This lesson follows it from the button to the final status.',
   youWill: 'You will be able to explain the wallet rules and the asynchronous add-card flow.',
   body: `

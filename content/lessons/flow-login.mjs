@@ -1,7 +1,7 @@
 import { sequence, interview, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
 
 export default {
-  minutes: 8,
+  minutes: 9,
   lede: 'Every other feature depends on knowing who the customer is. This lesson follows one sign-in from the form to the first screen of cards, and shows how each service knows who is asking.',
   youWill: 'You will be able to explain how sign-in and tokens work in CardVault, step by step.',
   body: `

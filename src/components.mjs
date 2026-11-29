@@ -208,9 +208,10 @@ export function terminal(lines, title = 'Terminal') {
   return `<div class="code"><div class="code-head"><span>${esc(title)}</span><span>shell</span></div><pre><code>${body}</code></pre></div>`;
 }
 
+/** A table. A cell is lesson text (`code`, **bold**), or { html } for a cell with links. */
 export function table(head, rows) {
   return `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>`
-    + `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    + `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${typeof c === 'object' ? c.html : md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 export function terms(list) {

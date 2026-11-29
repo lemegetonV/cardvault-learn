@@ -28,6 +28,7 @@ export const tracks = [
         blurb: 'The parts behind the screens, three journeys through them, the events they share and where the data lives.',
         lessons: [
           ['system-at-a-glance', 'The system at a glance', true],
+          ['data-and-events', 'Data and events: where CardVault keeps things', true],
           ['flow-login', 'Flow: logging in', true],
           ['flow-add-to-wallet', 'Flow: adding a card to the wallet', true],
           ['flow-purchase', 'Flow: a purchase', true],
