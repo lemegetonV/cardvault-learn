@@ -39,7 +39,7 @@ collecting ... collected 1 item
 test_login_toy.py::test_alice_can_log_in PASSED                          [100%]
 
 ============================== 1 passed in 0.01s ===============================`,
-  task: '<p>Press <b>Change the code</b> and add a second test at the end, for a wrong password: <code>response = login("alice", "not-the-password")</code>, then <code>assert response["status_code"] == 401</code>, inside a function named <code>test_a_wrong_password_is_refused</code>. Run it: pytest now finds <code>2 items</code> and both pass. You did not tell it about the new test; the name was enough.</p>',
+  task: '<p>Press <b>Edit the code</b> and add a second test at the end, for a wrong password: <code>response = login("alice", "not-the-password")</code>, then <code>assert response["status_code"] == 401</code>, inside a function named <code>test_a_wrong_password_is_refused</code>. Run it: pytest now finds <code>2 items</code> and both pass. You did not tell it about the new test; the name was enough.</p>',
 })}
 ${predict('Rename the first function to `check_alice_can_log_in` and run it. What does pytest report?', '<p><code>collected 0 items</code> and <code>no tests ran</code>. The function still exists, but its name does not start with <code>test_</code>, so pytest does not treat it as a test. A test with a typo in its name never fails, because it never runs.</p>')}
 

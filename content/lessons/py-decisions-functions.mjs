@@ -17,7 +17,7 @@ ${runPy({
 2045 $1579.28 True
 4417 $1379.74 True
 all checks passed`,
-  task: '<p>Press <b>Change the code</b> and change the last check to <code>assert can_join_wallet(cards[1]) is False</code>. Run it: the four card lines print, then Python stops with <code>AssertionError</code> and never prints <code>all checks passed</code>. Card 7380 is a credit card, so the function says <code>True</code>.</p>',
+  task: '<p>Press <b>Edit the code</b> and change the last check to <code>assert can_join_wallet(cards[1]) is False</code>. Run it: the four card lines print, then Python stops with <code>AssertionError</code> and never prints <code>all checks passed</code>. Card 7380 is a credit card, so the function says <code>True</code>.</p>',
 })}
 
 <h2>Functions: named steps</h2>

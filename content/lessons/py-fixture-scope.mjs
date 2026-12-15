@@ -56,7 +56,7 @@ clean-up: removed customer-1
 
 
 ============================== 2 passed in 0.01s ===============================`,
-  task: '<p>Press <b>Change the code</b> and make the first test fail: change <code>in</code> to <code>not in</code> in its assert. Run it: the test shows <code>FAILED</code>, and <code>clean-up: removed customer-1</code> still prints right after it. pytest runs the tear-down even when the test fails, and still reports the original failure.</p>',
+  task: '<p>Press <b>Edit the code</b> and make the first test fail: change <code>in</code> to <code>not in</code> in its assert. Run it: the test shows <code>FAILED</code>, and <code>clean-up: removed customer-1</code> still prints right after it. pytest runs the tear-down even when the test fails, and still reports the original failure.</p>',
 })}
 ${predict('Delete the line `customers.remove(name)` from the fixture and run again. What happens to the second test?', '<p>It fails: <code>customers</code> now holds <code>customer-1</code>, left behind by the first test, and <code>customer-2</code>. The assert <code>customers == [new_customer]</code> no longer holds. One test’s leftovers broke another test, which is exactly what clean-up prevents.</p>')}
 

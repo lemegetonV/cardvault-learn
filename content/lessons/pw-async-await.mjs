@@ -16,7 +16,7 @@ ${runTs({
   file: 'ts_async.ts',
   output: `without await: Promise { <pending> }
 with await:    Checkout wallet`,
-  task: '<p>Press <b>Change the code</b> and delete <code>await</code> in front of <code>page.goto(\'/wallet\')</code>, then press <b>Run</b>. Now it prints <code>with await:    Sign in</code>. Because nothing waited for navigation to finish, <code>page.heading()</code> read the old page before <code>goto</code> completed.</p>',
+  task: '<p>Press <b>Edit the code</b> and delete <code>await</code> in front of <code>page.goto(\'/wallet\')</code>, then press <b>Run</b>. Now it prints <code>with await:    Sign in</code>. Because nothing waited for navigation to finish, <code>page.heading()</code> read the old page before <code>goto</code> completed.</p>',
 })}
 <p>Look at the two lines of output from the original run:</p>
 <ul>

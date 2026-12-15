@@ -82,7 +82,7 @@ apply evt-102 (REFUND 1000) -> refunded=1000
 skip  evt-102 (REFUND 1000) - already handled
 apply evt-103 (REFUND 500) -> refunded=1500
 Final: cleared=2500 cents, refunded=1500 cents`,
-  task: '<p>Press <b>Change the code</b> and change <code>CHECK_DUPLICATES = True</code> to <code>CHECK_DUPLICATES = False</code>. Run it again: <code>evt-102</code> is applied twice and <code>Final: cleared=2500 cents, refunded=2500 cents</code>. Ignoring duplicates prevented a $10.00 over-refund.</p>',
+  task: '<p>Press <b>Edit the code</b> and change <code>CHECK_DUPLICATES = True</code> to <code>CHECK_DUPLICATES = False</code>. Run it again: <code>evt-102</code> is applied twice and <code>Final: cleared=2500 cents, refunded=2500 cents</code>. Ignoring duplicates prevented a $10.00 over-refund.</p>',
 })}
 ${predict('With `CHECK_DUPLICATES = True`, change the third row’s `"event_id"` from `"evt-102"` to `"evt-104"` (same `REFUND` and `1000`). What does `Final` print?', '<p><code>Final: cleared=2500 cents, refunded=2500 cents</code>. A new <code>event_id</code> means a genuinely separate refund of $10.00, not a redelivery of <code>evt-102</code>, so the consumer applies it.</p>')}
 

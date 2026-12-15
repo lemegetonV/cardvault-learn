@@ -25,7 +25,7 @@ PASSED
 test_fixture_basic_toy.py::test_needs_no_fixture PASSED
 
 ============================== 3 passed in 0.01s ===============================`,
-  task: '<p>Press <b>Change the code</b> and misspell the parameter of the second test as <code>alicee</code>. Run it: that test does not fail, it <b>errors</b> before it starts, with <code>fixture \'alicee\' not found</code> and a list of the fixtures pytest does know. The summary reads <code>2 passed, 1 error</code>.</p>',
+  task: '<p>Press <b>Edit the code</b> and misspell the parameter of the second test as <code>alicee</code>. Run it: that test does not fail, it <b>errors</b> before it starts, with <code>fixture \'alicee\' not found</code> and a list of the fixtures pytest does know. The summary reads <code>2 passed, 1 error</code>.</p>',
 })}
 <p>Three things to notice. No test calls <code>alice()</code>: the name in the brackets is enough for pytest. The fixture ran once <em>for each test</em> that asked, so each test got a fresh copy. And the third test asked for nothing, so nothing ran for it.</p>
 ${predict('Change `@pytest.fixture` to `@pytest.fixture(scope="module")` and run again. How many times does “the fixture runs” appear?', '<p>Once. With <code>scope="module"</code> pytest runs the fixture for the first test that asks, then hands the same value to every later test in the file. The next page explains scope, and why sharing is only safe for data no test changes.</p>')}
