@@ -88,7 +88,7 @@ export function labPage() {
 <div class="lab-row"><button type="button" class="btn" data-lab-reset>Reset the app</button><span class="lab-reset-msg muted" aria-live="polite"></span></div>
 </section>
 
-<p class="how-note">New to requests and responses? <a href="${lessonUrl('py-http-for-testers')}">HTTP for testers</a> explains every part of the form above.</p>
+<p class="how-note">New to requests and responses? <a href="${lessonUrl('api-request-response')}">A request and its answer</a> explains every part of the form above.</p>
 </div>`;
 
   const scripts = `<script type="application/json" id="lab-examples">${JSON.stringify(EXAMPLES.map(toForm)).replace(/</g, '\\u003c')}</script>

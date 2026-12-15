@@ -6,7 +6,7 @@ export default {
   youWill: 'You will be able to explain what config.py holds, how environment variables change it, and how one TEST_ENV switch runs the suite against another environment.',
   body: `
 <h2>The problem it solves</h2>
-<p>In <a href="/learn/py-first-test/">your first test</a> the address <code>http://localhost:8001</code> was typed straight into the test. That works on your computer. But a team runs the same tests in several places: on a laptop, in CI, and against a shared test environment. Each place has different addresses.</p>
+<p>In <a href="/learn/api-first-test/">your first test</a> the address <code>http://localhost:8001</code> was typed straight into the test. That works on your computer. But a team runs the same tests in several places: on a laptop, in CI, and against a shared test environment. Each place has different addresses.</p>
 <p>The answer is to keep every setting that depends on <em>where</em> the tests run in one file, and to let each environment override it from outside.</p>
 
 <h2>The file</h2>

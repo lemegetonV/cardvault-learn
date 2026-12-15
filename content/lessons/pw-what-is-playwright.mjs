@@ -8,7 +8,7 @@ export default {
   body: `
 <h2>Two ways to test the same app</h2>
 <p>An <strong>API test</strong> talks to a service directly. It is fast and precise, but it never sees a screen. A <strong>UI test</strong> (user interface test) opens the real web app in a real browser, clicks buttons, fills in fields and checks what appears, exactly as a customer would. It is slower, but it is the only kind of test that proves the screens actually work.</p>
-<p>Teams use both. Most checks go in API tests, because they are fast and stable. UI tests cover the journeys a customer cares about: signing in, adding a card to the wallet, opening a dispute. In CardVault, the <a href="/learn/py-first-test/">API track</a> tested the services; this track tests the web app on top of them.</p>
+<p>Teams use both. Most checks go in API tests, because they are fast and stable. UI tests cover the journeys a customer cares about: signing in, adding a card to the wallet, opening a dispute. In CardVault, the <a href="/learn/api-first-test/">API track</a> tested the services; this track tests the web app on top of them.</p>
 
 <h2>What Playwright is</h2>
 <p><strong>Playwright</strong> is a free, open-source tool from Microsoft for automating web browsers. It comes in two parts that you install as one package, <code>@playwright/test</code>:</p>

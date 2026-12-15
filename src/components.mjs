@@ -10,6 +10,7 @@ import dockerfile from 'highlight.js/lib/languages/dockerfile';
 import plaintext from 'highlight.js/lib/languages/plaintext';
 import ini from 'highlight.js/lib/languages/ini';
 import typescript from 'highlight.js/lib/languages/typescript';
+import javascript from 'highlight.js/lib/languages/javascript';
 
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -25,6 +26,7 @@ hljs.registerLanguage('text', plaintext);
 hljs.registerLanguage('toml', ini);
 hljs.registerLanguage('ini', ini);
 hljs.registerLanguage('typescript', typescript);
+hljs.registerLanguage('javascript', javascript);
 
 export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -83,23 +85,35 @@ export function callout(kind, label, html) {
 export const keyIdea = (html, label = 'Key idea') => callout('key', label, html);
 export const testerEye = (html) => callout('tester', 'Through a tester’s eyes', html);
 export const realWorld = (html) => callout('real', 'In a real bank', html);
+/** A misunderstanding beginners often have, and the truth. */
+export const mixUp = (html) => callout('mixup', 'Common mix-up', html);
 
 // ---------------------------------------------------------------- Code, screenshots, interview corner
 
 // Excerpts titled with a suite path (tests/api/..., tests/perf/... or tests/ui/...) are checked against the copy in data/suite/.
 export const excerptProblems = [];
 const SUITE = new URL('../data/suite/', import.meta.url);
+// Excerpts titled toys/<file> are checked against the runnable toy files in toys/.
+const TOYS = new URL('../toys/', import.meta.url);
+const TOY_PATH = /^toys\/(\S+)/;
 
-function checkExcerpt(title, src) {
+export function checkExcerpt(title, src) {
+  const toy = title.match(TOY_PATH);
+  if (toy) return checkLines(new URL(toy[1], TOYS), title, src);
   const m = title.match(/^(tests\/(?:api|perf|ui)\/\S+)/);
   if (!m) return;
   const file = new URL(m[1], SUITE);
   if (!existsSync(file)) { excerptProblems.push(`${m[1]} is not in data/suite`); return; }
+  checkLines(file, m[1], src);
+}
+
+function checkLines(file, name, src) {
+  if (!existsSync(file)) { excerptProblems.push(`${name} does not exist`); return; }
   const lines = readFileSync(file, 'utf8').split('\n');
   let at = -1;
   for (const want of src.split('\n').map((l) => l.trim()).filter((l) => l && l !== '...')) {
     const found = lines.findIndex((l, i) => i > at && l.trim() === want);
-    if (found < 0) { excerptProblems.push(`excerpt line not in ${m[1]}: ${want}`); return; }
+    if (found < 0) { excerptProblems.push(`excerpt line not in ${name}: ${want}`); return; }
     at = found;
   }
 }
@@ -130,29 +144,36 @@ export function uiRunButton(nodeId, label = 'Run on the live app', title = '') {
   return `<button type="button" class="run-btn" data-run-ui="${esc(nodeId)}"${title ? ` data-title="${esc(title)}"` : ''} disabled title="npx playwright test ${esc(nodeId)}">${runIcon}${esc(label)}</button>`;
 }
 
+/**
+ * For an excerpt of a suite file: a link to the full file, and a Run button for each test shown
+ * (API tests by function name, Playwright tests by title, even when the title is on its own line).
+ */
+export function suiteLinks(title, clean) {
+  const toy = title.match(TOY_PATH);
+  if (toy) return { right: `<a href="/toys/${esc(toy[1])}" download>Download</a>`, runs: '' };
+  const file = title.match(/^(tests\/(?:api|ui)\/\S+)/);
+  if (!file) return { right: '', runs: '' };
+  const href = file[1].startsWith('tests/ui/') ? `/suite/ui/#${file[1]}` : `/suite/#${file[1]}`;
+  let runs = '';
+  if (/^tests\/api\/tests\/test_\w+\.py$/.test(file[1])) {
+    const names = [...clean.matchAll(/^def (test_\w+)\(/gm)].map((m) => m[1]);
+    runs = names.map((t) => runButton(`${nodeFile(file[1])}::${t}`, names.length > 1 ? `Run ${t}` : 'Run this test on the live app')).join('');
+  }
+  const uiTests = uiTestsIn(file[1]);
+  if (uiTests.length) {
+    const picked = uiTests.filter((t) => clean.includes(`'${t.title}'`) || clean.includes(`"${t.title}"`) || clean.includes(`\`${t.title}\``));
+    runs = picked.map((t) => uiRunButton(uiNode(file[1], t.line), picked.length > 1 ? `Run “${t.title}”` : 'Run this test on the live app', t.title)).join('');
+  }
+  return { right: `<a href="${esc(href)}">Full file</a>`, runs };
+}
+
 /** A code block. title names the file it comes from; note is a short line on the right. */
 export function code({ src, lang = 'python', title = '', note = '' }) {
   const clean = src.replace(/^\n/, '').replace(/\s+$/, '');
   checkExcerpt(title, clean);
   const body = hljs.highlight(clean, { language: lang }).value;
-  // A suite file gets a link to the full file, and a test file a Run button per test shown.
-  const file = title.match(/^(tests\/(?:api|ui)\/\S+)/);
-  let right = esc(note || (lang === 'text' ? '' : lang));
-  let runs = '';
-  if (file) {
-    const href = file[1].startsWith('tests/ui/') ? `/suite/ui/#${file[1]}` : `/suite/#${file[1]}`;
-    right = `<a href="${esc(href)}">Full file</a>`;
-    if (/^tests\/api\/tests\/test_\w+\.py$/.test(file[1])) {
-      const names = [...clean.matchAll(/^def (test_\w+)\(/gm)].map((m) => m[1]);
-      runs = names.map((t) => runButton(`${nodeFile(file[1])}::${t}`, names.length > 1 ? `Run ${t}` : 'Run this test on the live app')).join('');
-    }
-    const uiTests = uiTestsIn(file[1]);
-    if (uiTests.length) {
-      const shown = clean.split('\n').map((l) => l.match(/^\s*(?:test|setup)(?:\.\w+)?\(\s*(['"`])(.*?)\1/)).filter(Boolean).map((m) => m[2]);
-      const picked = uiTests.filter((t) => shown.includes(t.title));
-      runs = picked.map((t) => uiRunButton(uiNode(file[1], t.line), picked.length > 1 ? `Run “${t.title}”` : 'Run this test on the live app', t.title)).join('');
-    }
-  }
+  const { right: link, runs } = suiteLinks(title, clean);
+  const right = link || esc(note || (lang === 'text' ? '' : lang));
   return `<div class="code wide-ok"><div class="code-head"><span>${esc(title)}</span><span>${right}</span></div>`
     + `<pre><code>${body}</code></pre>${runs ? `<div class="code-runs">${runs}</div>` : ''}</div>`;
 }
@@ -191,10 +212,12 @@ export const buildContext = { lesson: null };
 
 export function interview({ say, qa = [] }) {
   if (buildContext.lesson) interviewLog.push({ lesson: buildContext.lesson, say, qa });
+  // A spoken answer must stand on its own: the drill page shows it without the lesson around it.
+  if (/model answer above/i.test(say)) excerptProblems.push(`${buildContext.lesson?.id || 'a page'}: the interview answer only points elsewhere`);
   const qs = qa.map(([q, a]) => `<details class="qa"><summary>${md(q)}</summary><div>${a}</div></details>`).join('');
-  return `<section class="interview"><p class="label">How to say it in an interview</p>`
-    + `<blockquote class="say">${say}</blockquote>`
-    + (qs ? `<p class="label sub">Questions you may get</p>${qs}` : '') + `</section>`;
+  return `<details class="interview"><summary><span class="label">Say it in an interview</span><span class="iv-hint">A short spoken answer and ${qa.length} likely question${qa.length === 1 ? '' : 's'}</span></summary>`
+    + `<div class="iv-body"><blockquote class="say">${say}</blockquote>`
+    + (qs ? `<p class="label sub">Questions you may get</p>${qs}` : '') + `</div></details>`;
 }
 
 export function highlight(src, lang) {
@@ -226,6 +249,11 @@ export function check({ q, options, answer, why }) {
   return `<div class="check" data-answer="${answer}"><p class="q">${md(q)}</p><div class="options">`
     + options.map((o, i) => `<button type="button" class="opt" data-i="${i}">${md(o)}</button>`).join('')
     + `</div><div class="why" hidden>${why}</div></div>`;
+}
+
+/** Two or three check() questions under one heading, near the end of a lesson. */
+export function checkYourself(questions) {
+  return `<h2>Check yourself</h2>${questions.map(check).join('')}`;
 }
 
 // ---------------------------------------------------------------- Step-through sequence diagram

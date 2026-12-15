@@ -55,7 +55,7 @@ ${keyIdea('<p>Answer in six beats: what and why, layers, data and isolation, rel
 ${testerEye('<p>Practise out loud with a timer. Most people run long on the first beat and never reach CI or reporting, which are the parts that show seniority.</p>')}
 
 ${interview({
-  say: `<p>Use the model answer above, in your own words.</p>`,
+  say: `<p>“My API suite tests CardVault’s five services over HTTP with pytest and requests. Tests sit on fixtures and one small client class per service, so no test holds a URL. Read-only tests use a demo customer; anything that changes data makes a fresh customer, so the suite runs in parallel. Every call is logged with secrets hidden, and CI publishes the reports on every pull request.”</p>`,
   qa: [
     ['Why did you choose pytest and requests?', '<p>pytest gives fixtures, parametrize, markers and a large plugin ecosystem (HTML reports, xdist, Allure) with plain <code>assert</code> statements. requests is the standard Python HTTP library and easy to read. Together they need very little framework code.</p>'],
     ['How do you keep tests independent?', '<p>Read-only tests share a demo customer that nothing changes. Every test that changes state gets its own fresh customer from a fixture, and values the system remembers are made unique, so tests can run in any order and in parallel.</p>'],
