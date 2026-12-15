@@ -54,16 +54,16 @@ const parts = [
         title: 'Three journeys',
         blurb: 'Logging in, adding a card to the wallet and paying, one step at a time.',
         lessons: [
-          ['flow-login', 'Flow: logging in', true],
+          ['flow-login', 'Logging in', true],
           ['flow-add-to-wallet', 'Adding a card to the wallet', true],
-          ['flow-purchase', 'Flow: a purchase', true],
+          ['flow-purchase', 'Paying with a wallet card', true],
         ],
       },
       {
         title: 'Events and data',
         blurb: 'The messages services send each other, and where each one keeps its data.',
         lessons: [
-          ['app-events', 'Events and Kafka', true],
+          ['app-events', 'Events: how services tell each other', true],
           ['app-data', 'Where the data lives', true],
         ],
       },
@@ -84,10 +84,14 @@ const parts = [
     blurb: 'From your first test to a small, clean API test framework for CardVault, with reports and a load test.',
     modules: [
       {
-        title: 'Getting ready',
-        blurb: 'CardVault on your laptop, and the Python you need.',
+        title: 'Setting up your laptop',
+        blurb: 'The terminal, Git, Python and your own local copy of CardVault.',
+        canNow: 'You can move around in a terminal, clone CardVault with Git, set up a Python virtual environment with pytest, and start or reset CardVault locally.',
         lessons: [
-          ['run-locally', 'Running CardVault on your computer', true],
+          ['setup-terminal', 'The terminal in ten minutes', true],
+          ['setup-git', 'Git: getting the code', true],
+          ['setup-python', 'Python and a virtual environment', true],
+          ['run-locally', 'CardVault on your laptop', true],
         ],
       },
       {
