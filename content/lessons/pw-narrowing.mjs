@@ -1,9 +1,9 @@
-import { code, terminal, interview, table, keyIdea, shot, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, table, keyIdea, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Real pages repeat themselves. alice’s Cards page has four cards, and every card has the same three buttons. A locator like “the Reissue button” matches four elements, and Playwright will not guess which one you mean. This lesson shows how to point at exactly one.',
-  youWill: 'You will be able to explain strict mode and narrow a locator with filter, chaining and position.',
+  lede: 'Real pages repeat themselves. alice’s Cards page has four cards, and every card has the same three buttons. A locator like “the Reissue button” matches four elements, and Playwright will not guess which one you mean. This page shows how to point at exactly one.',
   body: `
 <h2>One name, four buttons</h2>
 ${shot({ src: 'cards.png', alt: 'alice’s Cards page with four cards, each with Report lost, Reissue and Close card buttons.', caption: 'Four cards, and a Reissue button on every one.' })}
@@ -27,6 +27,15 @@ test('one locator can match many elements', async ({ page }) => {
   await expect(reissueButtons).toHaveCount(4);
 });
 ` })}
+
+<h3>Try it small: refuse to guess, then narrow</h3>
+<p>The toy has the four Reissue buttons as a list. Its <code>clickOne</code> refuses, like Playwright, when a description matches more than one; <code>throw</code> stops with an error, and <code>try ... catch</code> prints it instead of stopping the program.</p>
+${runTs({
+  file: 'ts_strict.ts',
+  output: `strict mode violation: resolved to 4 elements
+clicked Reissue on 4417`,
+  task: '<p>Pretend a careless tool “helps” by taking the first match: change <code>if (matches.length !== 1)</code> to <code>if (matches.length === 0)</code>. Run it: the vague click now says <code>clicked Reissue on 4417</code>. It happened to be the card you wanted this time, but if the cards came back in another order, the test would reissue the wrong card and still pass.</p>',
+})}
 
 <h2>Filter by text: the card ending 4417</h2>
 <p>The fix is to first find the right card, then look for the button inside it.</p>
@@ -70,6 +79,7 @@ test('first, last and nth: by position', async ({ page }) => {
 ` })}
 <p><code>first()</code>, <code>last()</code> and <code>nth()</code> pick by position. They never complain about several matches, which is exactly the danger: if the order of the cards changes, the test silently picks another card. Use them only when the position itself is what you are testing, such as “the newest transaction is at the top”.</p>
 
+${mixUp('<p>“Use <code>.first()</code> to get rid of a strict mode error.” It makes the error go away by picking whatever happens to be first, so the test can silently act on the wrong element when the order changes. Narrow by meaning, with a filter, instead.</p>')}
 ${keyIdea('<p>Actions need a locator that matches exactly one element. Narrow by meaning first: find the right container with <code>filter</code>, then the element inside it. Pick by position only when the position is the point of the test.</p>')}
 
 <h2>The narrowing tools</h2>
@@ -83,8 +93,31 @@ ${table(['Tool', 'Keeps', 'Example'], [
 
 ${testerEye('<p>A strict mode error is often good news. It means the page has more matches than you thought: a second Transactions link, a hidden copy of a button for phones, a dialog behind the page. Narrow the locator to the one a user would really use, rather than reaching for <code>first()</code> to make the error go away.</p>')}
 
+${predict('alice’s list shows her cards. You write `cards.filter({ hasText: \'44\' })`. How many cards might it keep, and what line protects you?', '<p>Any card whose text contains “44” anywhere, not only in the last four digits: an amount or a date could match too. <code>await expect(creditCard).toHaveCount(1)</code> proves the filter narrowed to one card before the test relies on it.</p>')}
+
+${checkYourself([
+  {
+    q: '`page.getByRole(\'button\', { name: \'Reissue\' })` matches 4 buttons. Which of these works?',
+    options: ['`.click()` on it', '`await expect(it).toHaveCount(4)`', '`await expect(it).toBeVisible()`', '`.fill(\'x\')`'],
+    answer: 1,
+    why: '<p>Checks about a group, such as <code>toHaveCount</code>, accept many matches. Actions and single-element checks such as <code>toBeVisible</code> need exactly one.</p>',
+  },
+  {
+    q: 'What is the difference between `filter({ hasText })` and `filter({ has })`?',
+    options: ['None', '`hasText` keeps items whose text contains the words; `has` keeps items that contain an element matching another locator', '`has` is faster', '`hasText` needs an exact match'],
+    answer: 1,
+    why: '<p>Both keep some of the matches. <code>hasText</code> looks at the words; <code>has</code> looks for an inner element, such as a PREPAID label.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the locator for the Close card button on the card ending 2045.</p>',
+  hint: '<p>Find the card list items, filter by <code>2045</code>, then chain to the button.</p>',
+  answer: '<p><code>page.getByTestId(\'card-list\').getByRole(\'listitem\').filter({ hasText: \'2045\' }).getByRole(\'button\', { name: \'Close card\' })</code>. Add <code>toHaveCount(1)</code> on the filtered card first if you want proof it narrowed.</p>',
+})}
+
 ${interview({
-  say: `<p>“Playwright locators are strict: an action fails if the locator matches more than one element, instead of silently clicking the first. When a page repeats elements, like a list of cards each with the same buttons, I find the right container with filter, by text or by a child locator, and then chain to the element inside it. I avoid nth and first unless the order is what I am testing.”</p>`,
+  say: `<p>“In my practice project I rely on Playwright locators being strict: an action fails if the locator matches more than one element, instead of silently clicking the first. When a page repeats elements, like a list of cards each with the same buttons, I find the right container with filter, by text or by a child locator, and then chain to the element inside it. I avoid nth and first unless the order is what I am testing.”</p>`,
   qa: [
     ['What is strict mode in Playwright?', '<p>Actions and single-element checks require the locator to resolve to exactly one element. If it matches several, Playwright throws a strict mode violation that lists the matches. It prevents tests from acting on the wrong element by accident.</p>'],
     ['How do you click a button in one row of a list?', '<p>Locate the rows, filter to the right row by its text or by an element it contains, then chain to the button inside it, for example <code>rows.filter({ hasText: \'4417\' }).getByRole(\'button\', { name: \'Reissue\' })</code>.</p>'],

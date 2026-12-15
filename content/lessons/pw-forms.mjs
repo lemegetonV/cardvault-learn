@@ -1,9 +1,9 @@
-import { code, interview, table, keyIdea, shot, testerEye } from '../../src/components.mjs';
+import { code, interview, table, keyIdea, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'Forms are where customers give an app information, so they are where many bugs live. CardVault’s dispute form has a select box, a text area and a file upload, and it changes data when it is sent. This lesson tests it end to end, including uploading a receipt, and shows how a test that changes data gets its own customer.',
-  youWill: 'You will be able to test a form with a file upload and explain why tests that change data need their own customer.',
+  lede: 'Forms are where customers give an app information, so they are where many bugs live. CardVault’s dispute form has a select box, a text area and a file upload, and it changes data when it is sent. This page tests it end to end, including uploading a receipt, and shows how a test that changes data gets its own customer.',
   body: `
 <h2>The dispute form</h2>
 ${shot({ src: 'dispute.png', alt: 'A transaction detail page with the dispute form: a Reason select box, a Note text area with a character count, a Receipt file field and an Open dispute button.', caption: 'A customer who does not recognise a purchase opens a dispute from the transaction’s page.' })}
@@ -81,6 +81,7 @@ test('pick a receipt, then change your mind', async ({ page }) => {
 ` })}
 <p>“Not my purchase” is 15 characters, so the counter must say <code>15/500</code>. For the file field, <code>toHaveValue</code> checks the name of the chosen file, and <code>setInputFiles([])</code>, with an empty list, clears it. In the pattern <code>/receipt\\.png/</code>, the backslash makes the dot mean a real dot.</p>
 
+${mixUp('<p>“After clicking Open dispute, the test is done.” The click only proves a button was pressed. The confirmation message, the DISPUTE OPEN badge and the Dispute button going away together prove the dispute was really opened.</p>')}
 ${keyIdea('<p>Fill a form the way a customer would, upload files with <code>setInputFiles</code>, and check the business result: the confirmation, the new status, and what the customer can no longer do. A test that changes data gets its own fresh customer.</p>')}
 
 <h2>Form actions at a glance</h2>
@@ -95,8 +96,31 @@ ${table(['To', 'Use'], [
 
 ${testerEye('<p>A form has many more cases than the happy one: a missing reason, a note at exactly 500 characters, a file that is too big or the wrong type, a double click on the submit button. Many of those rules are faster and steadier to check through the API, as the <a href="/learn/py-negative-tests/">API track</a> does. Keep the UI tests for what only the screen can show: the fields, the messages and the result the customer sees.</p>')}
 
+${predict('Two tests open a dispute on the same purchase of a shared customer. What happens to the second one?', '<p>It fails, because CardVault refuses a second open dispute on the same purchase. Which of the two fails can depend on the order they run in. That is why each test in this file starts with its own new customer and purchase.</p>')}
+
+${checkYourself([
+  {
+    q: 'How does a test put a receipt into the file field?',
+    options: ['It clicks the field and picks a file in the dialog', '`setInputFiles(path)` on the field’s locator', '`fill(path)`', 'It uploads through the API'],
+    answer: 1,
+    why: '<p>A test cannot use the computer’s file picker. <code>setInputFiles</code> puts the file into the field directly, as if the customer had picked it.</p>',
+  },
+  {
+    q: 'Why is the toast checked straight after the click?',
+    options: ['Toasts are slow to appear', 'It is visible for only 4 seconds, and the check must see it while it is there', 'Toasts block the page', 'It is the last thing on the page'],
+    answer: 1,
+    why: '<p>The web-first assertion retries while waiting for it, but if other slow steps came first, the toast might already have gone.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the line that checks the note counter after typing a 40-character note.</p>',
+  hint: '<p>The counter shows the count, a slash and the limit.</p>',
+  answer: '<p><code>await expect(page.getByTestId(\'dispute-note-count\')).toHaveText(\'40/500\');</code> The 500 comes from the requirement for notes, not from the screen.</p>',
+})}
+
 ${interview({
-  say: `<p>“For forms I use fill, selectOption and check, and setInputFiles for uploads, since a test can’t drive the operating system’s file picker. I assert the business outcome, such as the confirmation toast, the new status badge and the action that is no longer offered, not just that the submit was clicked. Tests that change data create their own customer through the API first, so they are independent and repeatable.”</p>`,
+  say: `<p>“In my practice project, for forms I use fill, selectOption and check, and setInputFiles for uploads, since a test can’t drive the operating system’s file picker. I assert the business outcome, such as the confirmation toast, the new status badge and the action that is no longer offered, not just that the submit was clicked. Tests that change data create their own customer through the API first, so they are independent and repeatable.”</p>`,
   qa: [
     ['How do you upload a file in Playwright?', '<p>Call <code>setInputFiles(path)</code> on the file input, or on its locator found by label. It sets the file directly without opening the system dialog. A list of paths uploads several files, and an empty list clears the field.</p>'],
     ['Why not use a shared demo user for every test?', '<p>Tests that change data would affect each other: a second run or a parallel test could find a dispute already open. A fresh customer per test gives a known starting state, so the test is repeatable and can run in parallel.</p>'],

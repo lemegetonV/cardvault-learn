@@ -1,10 +1,10 @@
-import { code, terminal, figure, interview, table, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, terminal, figure, interview, table, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 import { retryTimeline } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 12,
-  lede: 'An assertion is the line that decides whether a test passes. In a browser, the answer is often not ready yet: a list is still loading, a badge is about to change. Playwright’s web-first assertions solve this by checking again and again until the page matches. This lesson shows how they work and the ones you will use most.',
-  youWill: 'You will be able to choose the right web-first assertion and explain why it does not need a wait.',
+  lede: 'An assertion is the line that decides whether a test passes. In a browser, the answer is often not ready yet: a list is still loading, a badge is about to change. Playwright’s web-first assertions solve this by checking again and again until the page matches. This page shows how they work and the ones you will use most.',
   body: `
 <h2>The problem with checking once</h2>
 <p>Imagine a check that reads the page once: “is the wallet heading on the screen right now?” If CardVault is a little slow today and the heading appears 300 milliseconds later, the check fails, even though the app is fine. Add a fixed pause before it and the test becomes slow every day, and still fails on a slower day. This is the classic cause of <strong>flaky</strong> UI tests: tests that pass and fail at random without any change.</p>
@@ -12,7 +12,7 @@ export default {
 <h2>Web-first assertions</h2>
 <p>Playwright’s assertions about the page, such as <code>expect(locator).toBeVisible()</code>, work differently. They find the element and check it, and if it does not match yet, they check again, and again, until it matches or a timeout passes. By default that timeout is 5 seconds. Playwright calls them <strong>web-first assertions</strong>; you may also hear “auto-retrying assertions”.</p>
 ${figure({ svg: retryTimeline(), caption: 'An illustration: the check runs several times while the page is loading and passes at the first check after the page changes.' })}
-<p>You can see the retries in a real failure. When a soft check in this lesson’s file was changed to expect the wrong text, the call log said:</p>
+<p>You can see the retries in a real failure. With one soft check in this page’s test file changed on purpose to expect the wrong text, the call log says:</p>
 ${terminal([['npx playwright test', `    Error: expect(locator).toContainText(expected) failed
 
     Locator: getByRole('listitem').filter({ hasText: '4417' })
@@ -27,7 +27,16 @@ ${terminal([['npx playwright test', `    Error: expect(locator).toContainText(ex
            - unexpected value "CREDIT •••• 4417Expires 06/29ENROLLEDRemove from wallet"`]], 'Real output, with one expected value changed on purpose')}
 <p><code>13 ×</code> means Playwright found the card and compared its text 13 times in 5 seconds before giving up. <code>Received string</code> is all the text inside the card, joined together.</p>
 
-<h2>The assertions in this lesson’s file</h2>
+<h3>Try it small: once versus web-first</h3>
+<p>A pretend wallet badge says PENDING, then ENROLLED 400 milliseconds later, as a real one does when the wallet company confirms. One check looks once; the other keeps looking, like <code>toHaveText</code>.</p>
+${runTs({
+  file: 'ts_expect.ts',
+  output: `check once: failed: got PENDING
+web-first:  passed`,
+  task: '<p>Give the web-first check less time than the app needs: change <code>toHaveText(\'ENROLLED\')</code> to <code>toHaveText(\'ENROLLED\', 300)</code>. Run it: <code>failed after 300 ms: got PENDING</code>, the same shape as a real Playwright failure, which tells you what it last saw.</p>',
+})}
+
+<h2>The assertions in this page’s test file</h2>
 <p>Every test signs in as alice first and finishes on her wallet page. They only read the page.</p>
 ${code({ lang: 'typescript', title: 'tests/ui/learn/assertions.spec.ts', src: `
 test('visible, and the text it shows', async ({ page }) => {
@@ -90,6 +99,7 @@ expect(count).toBe(4);
 ` })}
 <p>The second form reads the page once, at that moment, and then compares a plain number. If the list is still loading, <code>count</code> may be 0 and the test fails. Prefer the web-first form whenever you are checking the page.</p>
 
+${mixUp('<p>“<code>expect(await locator.count()).toBe(4)</code> is the same as <code>toHaveCount(4)</code>.” The first reads the page once and compares a plain number, so it fails if the list is still loading. <code>await expect(locator).toHaveCount(4)</code> retries until there are four.</p>')}
 ${keyIdea('<p>Assertions on a locator or the page retry until they pass or 5 seconds go by. Use them instead of reading a value and comparing it, and never put a fixed wait in front of them.</p>')}
 
 <h2>The assertions you will use most</h2>
@@ -110,8 +120,31 @@ ${table(['Assertion', 'Passes when'], [
 
 ${testerEye('<p>Retrying is not the same as being lenient. The assertion still checks exactly what you wrote; it only gives the page time to get there. If the badge never turns to ENROLLED, the test fails after 5 seconds with the value it actually saw. A bigger timeout is right only when the product is allowed to take longer.</p>')}
 
+${predict('You forget `await` in front of `expect(page.getByText(\'Saved\')).toBeVisible()`. What can happen?', '<p>The test moves on without waiting for the check, and can finish before the check has a result. A failure may then be lost or appear as a confusing error later. Web-first assertions return promises, so they always need <code>await</code>.</p>')}
+
+${checkYourself([
+  {
+    q: 'A card’s status changes from PENDING to ENROLLED 2 seconds after the page loads. Which check passes reliably?',
+    options: ['`expect(await badge.textContent()).toBe(\'ENROLLED\')`', '`await expect(badge).toHaveText(\'ENROLLED\')`', '`await page.waitForTimeout(1000)` then read the text', 'Any of them'],
+    answer: 1,
+    why: '<p>The web-first assertion retries for up to 5 seconds, so it passes once the status changes. Reading the text once, with or without a 1-second pause, can still see PENDING.</p>',
+  },
+  {
+    q: 'What does `expect.soft` change?',
+    options: ['It retries longer', 'A failure is recorded and the test carries on, still failing at the end', 'It never fails', 'It skips the check'],
+    answer: 1,
+    why: '<p>Soft checks report every problem in one run. The test is still marked failed if any soft check failed.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write a check that alice’s wallet shows exactly 4 cards, using a locator for the list items.</p>',
+  hint: '<p>Use a web-first assertion about a group.</p>',
+  answer: '<p><code>await expect(page.getByRole(\'listitem\')).toHaveCount(4);</code> It retries until there are four, so it does not fail while the list is still loading.</p>',
+})}
+
 ${interview({
-  say: `<p>“Playwright’s web-first assertions, like toBeVisible, toHaveText and toHaveURL, take a locator or the page and retry until the condition holds or the timeout passes, 5 seconds by default. That removes most timing flakiness without sleeps. I use plain expect only on values I already have, use expect.soft when I want every failure in one run, and keep timeouts at the default unless the requirement allows something slower.”</p>`,
+  say: `<p>“In my practice project I use Playwright’s web-first assertions, like toBeVisible, toHaveText and toHaveURL, take a locator or the page and retry until the condition holds or the timeout passes, 5 seconds by default. That removes most timing flakiness without sleeps. I use plain expect only on values I already have, use expect.soft when I want every failure in one run, and keep timeouts at the default unless the requirement allows something slower.”</p>`,
   qa: [
     ['What is a web-first assertion?', '<p>An assertion on a locator or page that re-checks the condition until it passes or times out. Because the web page changes over time, checking repeatedly is more reliable than checking once after a guessed delay.</p>'],
     ['What is the difference between toHaveText and toContainText?', '<p><code>toHaveText</code> checks the whole text of the element, <code>toContainText</code> checks that the text includes a substring. Both accept a regular expression and both retry.</p>'],
