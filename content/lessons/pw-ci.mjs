@@ -1,9 +1,9 @@
-import { code, terminal, interview, keyIdea, testerEye, table } from '../../src/components.mjs';
+import { code, terminal, interview, keyIdea, testerEye, table, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'A suite that only runs on your computer protects nothing while you sleep. Continuous integration, CI, runs it on a fresh machine every time someone proposes a change, and blocks the change if a test fails. CardVault’s Playwright suite runs in GitHub Actions. This lesson reads its workflow file step by step and shows what you get when a run fails.',
-  youWill: 'You will be able to read a Playwright CI workflow, say why each step is there, and find the report and traces of a failed run.',
+  lede: 'A suite that only runs on your computer protects nothing while you sleep. Continuous integration, CI, runs it on a fresh machine every time someone proposes a change, and blocks the change if a test fails. CardVault’s Playwright suite runs in GitHub Actions. This page reads its workflow file step by step and shows what you get when a run fails.',
   body: `
 <h2>When it runs</h2>
 <p>GitHub Actions reads workflow files from <code>.github/workflows/</code>. The pytest track met the idea in <a href="/learn/py-ci/">running in CI</a>; this file does the same for the browser tests.</p>
@@ -123,6 +123,7 @@ ${terminal([['(GitHub Actions log, the test step)', `  ✘  62 [learn] › learn
 <li>Open the report with <code>npx playwright show-report playwright-report</code>, or a trace with <code>npx playwright show-trace</code>, as in <a href="/learn/pw-debugging/">debugging</a>. The trace shows what the CI browser saw at every step.</li>
 </ol>
 
+${mixUp('<p>“If CI is red, the code is broken.” A red run is a question. The cause can be the code, the test or the environment. Check whether the same test fails on <code>main</code>, read the trace from the artifact, then decide.</p>')}
 ${keyIdea('<p>CI starts a fresh copy of the app, installs exact versions, checks types, runs every project with one retry, and uploads the reports and traces even when tests fail. A failed run is investigated from the downloaded trace, not by guessing.</p>')}
 
 <h2>When the suite grows</h2>
@@ -130,8 +131,31 @@ ${keyIdea('<p>CI starts a fresh copy of the app, installs exact versions, checks
 
 ${testerEye('<p>A red CI run is a question, not a verdict. Check whether the same test fails on <code>main</code>, read the trace, then decide: a real bug to report, a test to fix, or an environment problem. Never make a run green by removing or skipping the test that failed.</p>')}
 
+${predict('A test fails on CI. Does the report upload step still run?', '<p>Yes. It has <code>if: always()</code>, so it runs after a failure and saves the reports, screenshots and traces as an artifact for 14 days.</p>')}
+
+${checkYourself([
+  {
+    q: 'What does the `concurrency` block in the workflow do?',
+    options: ['Runs tests in parallel', 'Cancels an older run when a newer commit arrives on the same pull request', 'Limits the number of workers', 'Retries the job'],
+    answer: 1,
+    why: '<p>Only the latest code matters, so an older run still going is stopped.</p>',
+  },
+  {
+    q: 'Why do the visual tests run in Playwright’s Docker image on CI?',
+    options: ['It is cheaper', 'Their baselines were made there, so the fonts and browser build match', 'GitHub requires it', 'To run faster'],
+    answer: 1,
+    why: '<p>Screenshots differ a little between machines. Comparing on the same image as the baselines removes that difference.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the three steps you take when the ui-tests check is red on a pull request.</p>',
+  hint: '<p>Log, artifact, trace.</p>',
+  answer: '<p>Read the error in the log; download the <code>ui-test-report</code> artifact; open the report or the trace with <code>npx playwright show-report</code> or <code>show-trace</code> and find the cause.</p>',
+})}
+
 ${interview({
-  say: `<p>“Our Playwright suite runs in GitHub Actions on every pull request and on main. The job starts a fresh copy of the app with Docker Compose, installs exact package versions with npm ci and Chromium with its system libraries, type-checks, and runs all projects with one retry on CI. Visual tests run in Playwright’s Docker image. The HTML report, screenshots and traces are uploaded as an artifact even on failure, so I debug a CI failure by opening its trace locally.”</p>`,
+  say: `<p>“In my practice project, our Playwright suite runs in GitHub Actions on every pull request and on main. The job starts a fresh copy of the app with Docker Compose, installs exact package versions with npm ci and Chromium with its system libraries, type-checks, and runs all projects with one retry on CI. Visual tests run in Playwright’s Docker image. The HTML report, screenshots and traces are uploaded as an artifact even on failure, so I debug a CI failure by opening its trace locally.”</p>`,
   qa: [
     ['How do you run Playwright tests in CI?', '<p>Check out the code, start or point to the app, install dependencies with <code>npm ci</code>, install browsers with <code>npx playwright install --with-deps</code>, run <code>npx playwright test</code>, and upload the report and traces with <code>if: always()</code>.</p>'],
     ['What is the difference between npm ci and npm install?', '<p><code>npm ci</code> installs exactly what the lock file says and fails if it does not match <code>package.json</code>, so every run uses the same versions. <code>npm install</code> may update versions and the lock file.</p>'],

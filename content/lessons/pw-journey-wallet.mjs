@@ -1,9 +1,9 @@
-import { code, interview, sequence, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, interview, sequence, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'So far each framework test checked one thing on one page. A customer does more than that: they open the wallet, read the terms, add a card, wait for it to be confirmed, and maybe remove it later. A journey test follows one of those paths from start to finish, the way a customer would. This lesson builds the wallet journey from the framework’s pieces, including a new one for the consent dialog.',
-  youWill: 'You will be able to write a journey test from page objects and components, wait for a status that changes in the background, and say what a journey proves that smaller tests do not.',
+  lede: 'So far each framework test checked one thing on one page. A customer does more than that: they open the wallet, read the terms, add a card, wait for it to be confirmed, and maybe remove it later. A journey test follows one of those paths from start to finish, the way a customer would. This page builds the wallet journey from the framework’s pieces, including a new one for the consent dialog.',
   body: `
 <h2>The journey</h2>
 <p>Adding a card to the checkout wallet is CardVault’s main feature, described in <a href="/learn/flow-add-to-wallet/">adding a card to the wallet</a>. In the browser it looks like this:</p>
@@ -94,6 +94,7 @@ test('add a card to the wallet, then remove it', { tag: '@phone' }, async ({ cus
 <li>The tag <code>@phone</code> also runs this journey on a phone, which <a href="/learn/pw-phones-browsers/">phones and other browsers</a> explains.</li>
 </ul>
 
+${mixUp('<p>“A journey test should check everything it passes.” A journey proves one business result. Extra checks on every label make it slow and fragile; those belong in small feature tests. Each assertion in a journey should serve the sentence it is there to prove.</p>')}
 ${keyIdea('<p>A journey test follows one customer path from start to finish, built from page objects and components. Check the starting state first, name the stages with <code>test.step</code>, and wait for background changes with a web-first assertion and a deliberate timeout.</p>')}
 
 <h2>What a journey adds</h2>
@@ -101,8 +102,31 @@ ${keyIdea('<p>A journey test follows one customer path from start to finish, bui
 
 ${testerEye('<p>Write down the business result a journey must prove before writing the steps. Here it is “the card ends up in the wallet, and once removed it stays out”. Every assertion should serve that sentence; anything else belongs in a smaller test.</p>')}
 
+${predict('The wallet company takes 7 seconds to confirm the card. The ENROLLED check uses the default 5-second timeout. What happens?', '<p>The check fails while the card still says PENDING. That is why this one check has <code>{ timeout: 10_000 }</code>: the delay is part of the product, so a longer limit fits here and nowhere else.</p>')}
+
+${checkYourself([
+  {
+    q: 'Why does the journey check `NOT ADDED` before doing anything?',
+    options: ['To make it longer', 'To prove the starting state, so a pass means the test changed it', 'Because the page needs it', 'For the phone project'],
+    answer: 1,
+    why: '<p>If the card were already in the wallet, ENROLLED at the end would prove nothing. Checking the start makes the end meaningful.</p>',
+  },
+  {
+    q: 'What does `waitFor()` do in `acceptTerms()`?',
+    options: ['Compares text', 'Waits until “Thank you.” is on screen, or times out', 'Clicks the button', 'Retries the test'],
+    answer: 1,
+    why: '<p>It waits for the element without checking anything else, so the next step starts only when the frame has answered.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the business result this journey proves, in one sentence, as you would before writing its steps.</p>',
+  hint: '<p>What happens to the card, from the customer’s point of view?</p>',
+  answer: '<p>“The card ends up in the wallet, and once removed it stays out.” Every check in the test serves that sentence.</p>',
+})}
+
 ${interview({
-  say: `<p>“For the wallet I have a journey test: a fresh customer from a fixture, add the card through the consent dialog, whose terms are in an iframe, wait for the status to go from pending to enrolled, then remove it and check it is not eligible again. The dialog has its own component class, the stages are test.steps, and the background confirmation is a web-first assertion with a longer timeout. Smaller tests cover details like the disabled Add card button.”</p>`,
+  say: `<p>“In my practice project, for the wallet I have a journey test: a fresh customer from a fixture, add the card through the consent dialog, whose terms are in an iframe, wait for the status to go from pending to enrolled, then remove it and check it is not eligible again. The dialog has its own component class, the stages are test.steps, and the background confirmation is a web-first assertion with a longer timeout. Smaller tests cover details like the disabled Add card button.”</p>`,
   qa: [
     ['What is the difference between a journey test and a regular UI test?', '<p>A journey follows a whole user path across several screens and checks the business outcome; a regular test checks one behaviour. Journeys catch integration problems but are slower, so you keep a few for critical paths.</p>'],
     ['How do you handle a status that changes asynchronously?', '<p>With a web-first assertion that retries, such as <code>toHaveText(\'ENROLLED\')</code>, and a timeout that matches the product’s expected delay. Never a fixed sleep.</p>'],

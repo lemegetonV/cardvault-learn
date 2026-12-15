@@ -1,9 +1,9 @@
-import { code, interview, table, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, interview, table, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'The second journey starts where a worried customer starts: on the wallet page, with a purchase they do not recognise. They find it in the transaction list, open it, dispute it, and expect the list to show the dispute from then on. This lesson builds that journey, adds the menu as a component, and looks at a business rule that deserves its own small test.',
-  youWill: 'You will be able to write a journey that moves between pages through the navigation, and check a consequence on a different page from the action.',
+  lede: 'The second journey starts where a worried customer starts: on the wallet page, with a purchase they do not recognise. They find it in the transaction list, open it, dispute it, and expect the list to show the dispute from then on. This page builds that journey, adds the menu as a component, and looks at a business rule that deserves its own small test.',
   body: `
 <h2>Moving through the app like a customer</h2>
 <p>A customer reaches the transactions through the main menu, not by typing an address. The journey does the same, which also tests the navigation. On a wide screen the menu’s links are always visible; on a phone they hide behind a Menu button. One component handles both:</p>
@@ -66,6 +66,7 @@ test('a purchase can only be disputed once', async ({ customer, transactionsPage
 ` })}
 <p>“One open dispute per purchase” is a business rule, and a rule gets a test whose name states it. If it breaks, the failing test’s name says which rule, without reading the journey. This test skips the menu and goes straight to the list, because the route there is not what it checks. It proves the customer is no longer offered a second dispute; that the services refuse one is checked by an API test.</p>
 
+${mixUp('<p>“More journeys means better coverage.” Journeys are the slowest, most fragile tests. A few for the paths that matter most, with rules in small tests and most rules and errors in the API suite, cover more for less.</p>')}
 ${keyIdea('<p>Journeys move the way a customer does, through the menu, and check the outcome where the customer would look for it, often on another page. Business rules get small tests of their own, named after the rule.</p>')}
 
 <h2>How many journeys?</h2>
@@ -79,8 +80,31 @@ ${table(['Kind of test', 'How many', 'Example'], [
 
 ${testerEye('<p>When a journey fails, its steps tell you where. A failure in “the list shows the open dispute” after a toast that said “Dispute opened” is a different bug from a failure in the form itself, and the report shows which before you open any code.</p>')}
 
+${predict('“One open dispute per purchase” breaks. Which test fails, and what does its name tell you?', '<p>“a purchase can only be disputed once” fails, and its name states the broken rule. The longer journey might pass, because it disputes only once.</p>')}
+
+${checkYourself([
+  {
+    q: 'Why does the dispute journey go to Transactions through the menu?',
+    options: ['It is faster', 'Because a customer would, so the journey also checks the way there', 'Because goto is broken', 'For the visual tests'],
+    answer: 1,
+    why: '<p>A journey moves the way a customer does. Tests of single rules can go straight to the page.</p>',
+  },
+  {
+    q: 'Where are most business rules and error cases cheapest to check?',
+    options: ['In journeys', 'Through the API', 'In visual tests', 'By hand'],
+    answer: 1,
+    why: '<p>An API test needs no browser, so it is quicker and steadier. The UI suite keeps what only a browser can show.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Name a rule test you would add for disputes, as a test title.</p>',
+  hint: '<p>State the rule in the name.</p>',
+  answer: '<p>For example: <code>a dispute needs a reason before it can be sent</code>. The name says which rule failed without reading the code.</p>',
+})}
+
 ${interview({
-  say: `<p>“The dispute journey starts as a fresh customer with a purchase, made through the API. It goes to Transactions through the menu component, which works on desktop and phone, opens the purchase, checks the amount, disputes it, checks the toast and badge, and then checks the list shows the dispute, because the effect must be visible where the customer looks. Rules like one dispute per purchase get their own short tests.”</p>`,
+  say: `<p>“In my practice project, the dispute journey starts as a fresh customer with a purchase, made through the API. It goes to Transactions through the menu component, which works on desktop and phone, opens the purchase, checks the amount, disputes it, checks the toast and badge, and then checks the list shows the dispute, because the effect must be visible where the customer looks. Rules like one dispute per purchase get their own short tests.”</p>`,
   qa: [
     ['How many end-to-end journeys should a suite have?', '<p>Few: the critical paths. Most behaviour is covered by smaller UI tests and, below them, API and unit tests, which are faster and fail more precisely.</p>'],
     ['Why check the list after disputing on the details page?', '<p>Because the customer sees the result there, and bugs often live between pages: stale data, missing refresh, a badge not shown. An action is only proven by its visible effect.</p>'],

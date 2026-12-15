@@ -1,10 +1,10 @@
-import { code, interview, figure, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, interview, figure, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 import { fixtureChain } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 11,
-  lede: 'Page objects need someone to make them: <code>new LoginPage(page)</code> at the top of every test would bring back the repetition the framework removed. Playwright’s answer is the same mechanism that gives you <code>page</code> and <code>request</code>: fixtures. You can add your own, and a test receives them just by naming them. This lesson reads CardVault’s <code>fixtures.ts</code>.',
-  youWill: 'You will be able to write a custom fixture with test.extend, explain use(), and say when a fixture is built and by whom.',
+  lede: 'Page objects need someone to make them: <code>new LoginPage(page)</code> at the top of every test would bring back the repetition the framework removed. Playwright’s answer is the same mechanism that gives you <code>page</code> and <code>request</code>: fixtures. You can add your own, and a test receives them just by naming them. This page reads CardVault’s <code>fixtures.ts</code>.',
   body: `
 <h2>Fixtures, again</h2>
 <p>In <a href="/learn/pw-builtin-fixtures/">built-in fixtures</a> a test listed what it needed, <code>async ({ page, request }) =&gt; ...</code>, and Playwright created each one for that test. A <strong>custom fixture</strong> works the same way, except that you write the code that creates it. Tests cannot tell the difference.</p>
@@ -24,8 +24,22 @@ type CardVaultFixtures = {
   ...
 };
 ` })}
-<p>The <code>...</code> lines hide four more names that Module 7 adds: three component objects (<code>toast</code>, <code>consentDialog</code>, <code>menu</code>) and <code>customerWithCard</code>.</p>
+<p>The <code>...</code> lines hide four more names that the journey pages add: three component objects (<code>toast</code>, <code>consentDialog</code>, <code>menu</code>) and <code>customerWithCard</code>.</p>
 <p><code>type</code> gives a name to the shape of an object: here, which fixture names exist and what type each value has. TypeScript uses it to check that a test asking for <code>loginPage</code> really gets a <code>LoginPage</code>, and to suggest the page object’s methods as you type.</p>
+
+<h3>Try it small: built on demand</h3>
+<p>This toy builds fixtures the way Playwright does. Each fixture lists what it needs. A test names the fixtures it wants, and only those, plus what they need, are built, each once per test.</p>
+${runTs({
+  file: 'ts_extend.ts',
+  output: `test 1 asks for { customer, loginPage }
+  built api: an API client
+  built page: a fresh page
+  built loginPage: a LoginPage
+  built customer: a new customer, signed in
+test 2 asks for { page }
+  built page: a fresh page`,
+  task: '<p>Change test 2 to ask for <code>[\'customer\']</code> and run it. All four fixtures are built again, because every test gets new ones. Notice also that in test 1, <code>loginPage</code> is built only once, even though both the test and <code>customer</code> need it.</p>',
+})}
 
 <h2>Building them</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/fixtures.ts', src: `
@@ -80,6 +94,7 @@ ${code({ lang: 'typescript', title: 'tests/ui/tests/transactions.spec.ts', src: 
 ` })}
 <p>The test never uses the <code>customer</code> variable, yet it names it. Naming it is how the test says “I need a new customer with a purchase, signed in”; the fixture does the rest before the first line runs.</p>
 
+${mixUp('<p>“Fixtures are just another kind of beforeEach.” A <code>beforeEach</code> runs for every test in its file. A fixture runs only for tests that name it, can depend on other fixtures, and keeps its clean-up next to its set-up. That is why the framework uses fixtures for page objects and customers.</p>')}
 ${keyIdea('<p><code>base.extend&lt;Types&gt;({ ... })</code> adds fixtures. Each one lists the fixtures it needs, builds a value, and passes it to <code>use()</code>; code after <code>use()</code> cleans up. Fixtures are built on demand, once per test, and fresh for the next test.</p>')}
 
 <h2>Fixtures or beforeEach?</h2>
@@ -87,8 +102,31 @@ ${keyIdea('<p><code>base.extend&lt;Types&gt;({ ... })</code> adds fixtures. Each
 
 ${testerEye('<p>A test customer here is never deleted: the test environment can be reset, and every test makes its own, so leftovers do not get in the way. Where data must be removed, put the clean-up after <code>await use(...)</code> in the fixture. It runs even when the test fails, which a last line in the test would not.</p>')}
 
+${predict('A test asks only for `{ cardsPage }` and uses alice’s saved login. Is a new customer created for it?', '<p>No. Fixtures are built on demand. The test does not name <code>customer</code>, and <code>cardsPage</code> does not need it, so no customer is made.</p>')}
+
+${checkYourself([
+  {
+    q: 'In a fixture, what does the code after `await use(value)` do?',
+    options: ['Runs before the test', 'Runs after the test, even if it failed', 'Never runs', 'Runs only if the test passed'],
+    answer: 1,
+    why: '<p><code>use</code> hands the value to the test and waits while it runs. Code after it is clean-up, and Playwright runs it whatever the result.</p>',
+  },
+  {
+    q: 'Why does a test name `customer` even if it never uses the variable?',
+    options: ['TypeScript needs it', 'Naming it is how the test asks for the set-up', 'To print it', 'It is a mistake'],
+    answer: 1,
+    why: '<p>The name in the braces is the request. The fixture creates the customer, makes the purchase and signs in before the test’s first line.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write a fixture <code>profilePage</code> that builds a <code>ProfilePage</code> from the page.</p>',
+  hint: '<p>Copy the shape of <code>loginPage</code>.</p>',
+  answer: '<p><code>profilePage: async ({ page }, use) =&gt; { await use(new ProfilePage(page)); },</code> plus <code>profilePage: ProfilePage;</code> in the <code>CardVaultFixtures</code> type.</p>',
+})}
+
 ${interview({
-  say: `<p>“We extend Playwright’s test with test.extend. Our fixtures create the page objects, an API client, and a customer fixture that creates a fresh customer with a purchase through the API and signs them in. Tests import test and expect from our fixtures file and simply name what they need. Fixtures are lazy, built once per test and isolated between tests, and any clean-up goes after use, so it runs even if the test fails.”</p>`,
+  say: `<p>“In my practice project we extend Playwright’s test with test.extend. Our fixtures create the page objects, an API client, and a customer fixture that creates a fresh customer with a purchase through the API and signs them in. Tests import test and expect from our fixtures file and simply name what they need. Fixtures are lazy, built once per test and isolated between tests, and any clean-up goes after use, so it runs even if the test fails.”</p>`,
   qa: [
     ['How would you share an expensive set-up between tests, or run a fixture without asking for it?', '<p>Give the fixture <code>{ scope: \'worker\' }</code>: it is built once per worker and shared by that worker’s tests, which suits something slow and read-only, such as a test account. <code>{ auto: true }</code> makes a fixture run for every test even when no test names it, which suits logging or checks around each test. CardVault’s fixtures are per test, because each builds something a single test owns.</p>'],
     ['How do you create a custom fixture in Playwright?', '<p>Call <code>test.extend</code> with an object of fixture functions. Each takes the fixtures it depends on and a <code>use</code> function, builds its value, calls <code>await use(value)</code>, and does any teardown afterwards. Export the new <code>test</code> and import it in specs.</p>'],
