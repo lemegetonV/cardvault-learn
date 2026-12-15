@@ -34,10 +34,13 @@ export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Inline markup for short strings: `code`, **bold** and [links](url). Input is trusted lesson text. */
-export const md = (s) => esc(s)
+const mdPart = (s) => esc(s)
   .replace(/`([^`]+)`/g, '<code>$1</code>')
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   .replace(/\[([^\]]+)\]\(((?:https?:\/)?\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+// Glossary words from w() are already HTML: keep them as they are and format the text around them.
+const GLOSS = /(<span class="wd">[\s\S]*?<\/span><\/span>)/;
+export const md = (s) => String(s).split(GLOSS).map((part, i) => (i % 2 ? part : mdPart(part))).join('');
 
 // ---------------------------------------------------------------- SVG primitives
 

@@ -60,15 +60,8 @@ tests/test_wallet.py::test_add_a_card_to_the_wallet PASSED               [100%]
 ======================= 5 passed, 88 deselected in 3.72s =======================`]], 'Terminal')}
 <p><strong>Deselected</strong> means collected but not run because of your choice. Marker expressions can combine labels, such as <code>-m "smoke and not slow"</code>.</p>
 
-<h2>Other ways to choose</h2>
-${table(['Command', 'Runs'], [
-  ['`pytest tests/test_cards.py`', 'One file'],
-  ['`pytest tests/test_cards.py::test_get_one_card`', 'One test, by its node id: file, two colons, name'],
-  ['`pytest -k lost`', 'Tests whose name contains “lost” (8 today)'],
-  ['`pytest -k "lost and not wallet"`', 'Name expressions with and, or, not'],
-  ['`pytest --lf`', 'Only the tests that failed last time (last failed)'],
-  ['`pytest -x`', 'Everything, but stop at the first failure'],
-])}
+<h2>One more way to choose</h2>
+<p>You met the others in <a href="/learn/api-running-tests/">Choosing which tests run</a>: a file, a node id, <code>-k</code> by name and <code>-x</code> to stop early. The one left is <code>pytest --lf</code> (last failed), which runs only the tests that failed in the previous run.</p>
 <p><code>--lf</code> is the one to remember when fixing a failure: change the code, run only what failed, repeat, then run everything once at the end.</p>
 
 <p>Use <code>skip</code> and <code>xfail</code> sparingly and always with a reason. A skipped test checks nothing, and skips tend to be forgotten. <code>skipif</code> is a third built-in that skips only when a condition is true, such as running on Windows.</p>

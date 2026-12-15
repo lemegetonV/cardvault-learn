@@ -102,9 +102,9 @@ ${checkYourself([
 ])}
 
 ${doIt({
-  task: '<p>In the toy, add a third test that expects bob to have no cards: <code>assert response["body"]["items"] == []</code> after <code>list_cards("bob")</code>. Predict whether it passes before you run it.</p>',
+  task: '<p>In the toy, add a third test that expects an unknown user, <code>"nobody"</code>, to have no cards: <code>assert response["body"]["items"] == []</code> after <code>list_cards("nobody")</code>. Predict whether it passes before you run it.</p>',
   hint: '<p>Look at what <code>cards.get(username, [])</code> returns for a name that is not in the dictionary.</p>',
-  answer: '<p>It passes. <code>.get(username, [])</code> returns the second value, an empty list, when the name is missing, so bob gets <code>[]</code>. The run ends with <code>1 failed, 2 passed</code>, or <code>3 passed</code> if you already fixed the three-cards test.</p>',
+  answer: '<p>It passes. <code>.get(username, [])</code> returns the second value, an empty list, when the name is missing, so <code>"nobody"</code> gets <code>[]</code>. The run ends with <code>1 failed, 2 passed</code>, or <code>3 passed</code> if you already fixed the three-cards test.</p>',
 })}
 
 ${interview({

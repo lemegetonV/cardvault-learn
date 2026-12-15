@@ -6,7 +6,7 @@ export default {
   lede: 'Some of the most valuable tests follow one piece of work across several services: a purchase that holds money in one service and appears in another a moment later. These flow tests need one extra skill, waiting for a result that is not there yet. This page shows the waiting idea in a toy, then reads two real flow tests.',
   body: `
 <h2>One action, several services</h2>
-<p>In <a href="/learn/flow-purchase/">Flow: a purchase</a> you saw that the Cards service approves a purchase, then announces it as an event. The Transactions service hears the event and adds the purchase to the customer’s history. The customer, and the test, cannot see that second step happen. It simply arrives a moment later.</p>
+<p>In <a href="/learn/flow-purchase/">Paying with a wallet card</a> you saw that the Cards service approves a purchase, then announces it as an event. The Transactions service hears the event and adds the purchase to the customer’s history. The customer, and the test, cannot see that second step happen. It simply arrives a moment later.</p>
 
 ${sequence({
   id: 'flow-test',

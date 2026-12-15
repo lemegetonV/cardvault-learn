@@ -59,7 +59,7 @@ ${table(['Method', 'What it means', 'Idempotent'], [
   ['`PUT`', 'Replace the whole resource with the body sent. A field left out is cleared or reset', 'Yes'],
   ['`PATCH`', 'Change only the fields sent; everything else stays as it is', 'Not by definition; depends on the API'],
   ['`HEAD`', 'Like GET, but the answer has only the headers, no body. Used to check that something exists or has changed', 'Yes'],
-  ['`OPTIONS`', 'Ask which methods a resource supports. Browsers send it before some cross-site requests (see CORS in <a href=\"/learn/py-security/\">API security basics</a>)', 'Yes'],
+  ['`OPTIONS`', 'Ask which methods a resource supports. Browsers send it before some cross-site requests (see CORS in [API security basics](/learn/py-security/))', 'Yes'],
 ])}
 <p>CardVault’s profile is changed with <code>PATCH</code>: <code>ProfileApi.update_profile({"email": ...})</code> sends only the email, and the phone number stays as it was. It has no <code>PUT</code>, so a whole-profile replace cannot wipe a field by accident. A test can check that an unsupported method is refused cleanly:</p>
 ${code({ title: 'Example · an unsupported method', src: `
@@ -78,7 +78,7 @@ def test_put_is_not_allowed_on_the_profile(alice_token):
 
 ${mixUp('<p>“PUT and PATCH both update, so they are the same.” PUT replaces the whole resource, so a field left out is reset; PATCH changes only the fields sent. Testing PATCH means changing one field and checking the others did not move.</p>')}
 ${keyIdea('<p>Version checks: a stale version gets 412 and changes nothing. Rate limits: too soon gets 429 with a time to wait. An unsupported method gets 405, never a 500.</p>')}
-${testerEye('<p>For each behaviour, test both sides: the allowed case and the refused one, and check that a refusal changed nothing.</p>')}
+${testerEye('<p>Limits are easy to test badly: one request that happens to land under the limit proves nothing. Test just under the limit, at it and just over it, and check that the refused request did not count or change anything.</p>')}
 
 ${checkYourself([
   {

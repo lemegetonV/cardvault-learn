@@ -139,7 +139,7 @@ export function w(key, label = '') {
   const g = glossary[key];
   if (!g) { excerptProblems.push(`glossary has no entry for ${key}`); return esc(label || key); }
   const more = g.lesson ? `<a href="${lessonUrl(g.lesson)}">More</a>` : '';
-  return `<span class="wd"><button type="button" class="wd-btn" aria-expanded="false">${esc(label || key)}</button>`
+  return `<span class="wd"><button type="button" class="wd-btn" aria-expanded="false">${esc(label || g.word || key)}</button>`
     + `<span class="wd-pop" role="note" hidden><b>${esc(g.word || key)}</b> ${md(g.def)} ${more}</span></span>`;
 }
 

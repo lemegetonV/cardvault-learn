@@ -128,7 +128,7 @@ ${checkYourself([
 ])}
 
 ${doIt({
-  task: '<p>Set the suite up on your laptop, with CardVault running (see <a href="/learn/run-locally/">Running CardVault on your computer</a>): <code>cd tests/ui</code>, <code>npm install</code>, <code>npx playwright install chromium</code>, then <code>npx playwright --version</code>.</p>',
+  task: '<p>Set the suite up on your laptop, with CardVault running (see <a href="/learn/run-locally/">CardVault on your laptop</a>): <code>cd tests/ui</code>, <code>npm install</code>, <code>npx playwright install chromium</code>, then <code>npx playwright --version</code>.</p>',
   hint: '<p>If <code>npm</code> is not found, Node.js is not installed yet; install the LTS version from nodejs.org first.</p>',
   answer: '<p>The last command prints <code>Version 1.65.1</code>, the version pinned in package.json. You are ready to run <code>npx playwright test learn/first-test.spec.ts</code> on the next page.</p>',
 })}
