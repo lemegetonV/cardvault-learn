@@ -144,7 +144,7 @@ def test_a_refused_profile_update_writes_nothing():
     assert row["email"] == profile["email"]
     assert row["version"] == profile["version"]
 ` })}
-<p>The profile carries a version number, and an update that names the wrong version is refused with <code>412</code>; <a href="/learn/py-api-behaviours/">Pages, safe retries, versions and limits</a> explains version checks in full. The expected values come from the profile the test read before acting, so the check is “exactly what was there before”, whatever that was.</p>
+<p>The profile carries a version number, and an update that names the wrong version is refused with <code>412</code>; <a href="/learn/py-api-limits/">Versions, limits and methods</a> explains version checks in full. The expected values come from the profile the test read before acting, so the check is “exactly what was there before”, whatever that was.</p>
 
 <h2>Things to watch</h2>
 <ul>

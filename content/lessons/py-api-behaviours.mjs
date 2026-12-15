@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, table, tryIt } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, table, tryIt, checkYourself, mixUp } from '../../src/components.mjs';
+import { runPy, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
-  minutes: 16,
-  lede: 'Most real APIs share four behaviours: long lists come back in pages, a request can be repeated safely, an update cannot silently overwrite someone else’s change, and callers who ask too often are slowed down. CardVault has all four, and each needs its own kind of test.',
-  youWill: 'You will be able to explain pagination, idempotency keys, version checks with If-Match, and rate limits, how the suite tests each, and when to use PUT, PATCH, HEAD and OPTIONS.',
+  minutes: 10,
+  lede: 'Most real APIs share four behaviours: long lists come back in pages, a request can be repeated safely, an update cannot silently overwrite someone else’s change, and callers who ask too often are slowed down. CardVault has all four, and each needs its own kind of test. This page tests the first two; <a href="/learn/py-api-limits/">Versions, limits and methods</a> tests the other two.',
   body: `
 <h2>Four behaviours at a glance</h2>
 ${table(['Behaviour', 'The problem', 'CardVault’s answer', 'Status when refused'], [
@@ -56,78 +56,51 @@ def test_repeating_a_request_with_the_same_key_replays_the_first_answer(customer
     # This header shows the service replayed its answer instead of acting again.
     assert second.headers["Idempotent-Replayed"] == "true"
 ` })}
-<p>A second test reuses the same key for a different card and expects <code>422 IDEMPOTENCY_KEY_REUSED</code>, because one key must mean one request.</p>
+<h3>Try it small</h3>
+<p>This pretend Cards service remembers each key it has seen, with the request and the answer. A repeat with the same key gets the stored answer back; the work is not done again.</p>
+${runPy({
+  file: 'idempotency_toy.py',
+  output: `(200, 'card-1 is LOST')
+(200, 'card-1 is LOST (replayed)')
+(422, 'IDEMPOTENCY_KEY_REUSED')
+times the work was done: 1`,
+  task: '<p>Three calls, one piece of work. Now give the retry a new key, <code>"k-222"</code>, as a careless client might. Run it: the work is done twice (<code>times the work was done: 2</code>). For reporting a card lost that is harmless, but for a payment it would charge twice.</p>',
+})}
+${predict('Why does the third call, same key for a different card, get 422 instead of a replay?', '<p>Replaying card-1’s answer for a card-2 request would tell the caller card-2 was handled when it was not. One key must mean one request, so a mismatch is refused.</p>')}
 
-<h2>Version checks with If-Match</h2>
-<p>The profile carries a <code>version</code> number that goes up with each change. A client sends the version it last read in the <code>If-Match</code> header, and the service refuses the update if the profile has changed since:</p>
-${code({ title: 'tests/api/tests/test_api_behaviours.py', src: `
-def test_an_update_based_on_an_old_version_is_refused():
-    someone = create_logged_in_customer(cards=[])
-    profile_api = ProfileApi(someone["token"])
-    old_version = profile_api.get_profile().json()["version"]
-    # Someone else changes the profile first (for example in another browser tab).
-    profile_api.update_profile({"email": "first-change@example.com"})
+<p>In CardVault, a second test reuses the same key for a different card and expects <code>422 IDEMPOTENCY_KEY_REUSED</code>, because one key must mean one request.</p>
 
-    response = profile_api.update_profile(
-        {"email": "second-change@example.com"}, version=old_version
-    )
-
-    assert response.status_code == 412
-    assert response.json()["error_code"] == "VERSION_MISMATCH"
-    assert profile_api.get_profile().json()["email"] == "first-change@example.com"
-` })}
-<p>This is called <strong>optimistic locking</strong>: nobody is blocked while editing, and a conflict is caught at save time. The profile also sends the version as an <code>ETag</code> header, the standard HTTP name for “a tag for this version of the resource”. A partner test sends the current version and expects success and <code>version + 1</code>.</p>
-
-<h2>Rate limits</h2>
-${code({ title: 'tests/api/tests/test_api_behaviours.py', src: `
-def test_asking_for_a_second_code_too_soon_is_refused():
-    someone = create_logged_in_customer(cards=[], email_verified=False)
-    profile_api = ProfileApi(someone["token"])
-    profile_api.send_code("EMAIL")
-
-    response = profile_api.send_code("EMAIL")
-
-    # 429 Too Many Requests. The body says how long to wait before asking again.
-    assert response.status_code == 429
-    assert response.json()["error_code"] == "OTP_COOLDOWN"
-    assert response.json()["details"]["retry_after_seconds"] > 0
-` })}
-<p>A well-behaved client waits the number of seconds the error gives, then tries again. Testing what happens after the wait would need a 30-second pause, so the suite does not; that is a deliberate gap.</p>
-
-<h2>One more: the method itself</h2>
-<p>Interviewers often ask about HTTP methods beyond GET and POST. Four come up most:</p>
-${table(['Method', 'What it means', 'Idempotent'], [
-  ['`PUT`', 'Replace the whole resource with the body sent. A field left out is cleared or reset', 'Yes'],
-  ['`PATCH`', 'Change only the fields sent; everything else stays as it is', 'Not by definition; depends on the API'],
-  ['`HEAD`', 'Like GET, but the answer has only the headers, no body. Used to check that something exists or has changed', 'Yes'],
-  ['`OPTIONS`', 'Ask which methods a resource supports. Browsers send it before some cross-site requests (see CORS in the security lesson)', 'Yes'],
-])}
-<p>CardVault’s profile is changed with <code>PATCH</code>: <code>ProfileApi.update_profile({"email": ...})</code> sends only the email, and the phone number stays as it was. It has no <code>PUT</code>, so a whole-profile replace cannot wipe a field by accident. A test can check that an unsupported method is refused cleanly:</p>
-${code({ title: 'Example · an unsupported method', src: `
-def test_put_is_not_allowed_on_the_profile(alice_token):
-    response = http.put(
-        f"{config.PROFILE_URL}/v1/profile",
-        json={},
-        headers={"Authorization": f"Bearer {alice_token}"},
-        timeout=config.TIMEOUT,
-    )
-
-    assert response.status_code == 405
-    assert response.json()["error_code"] == "METHOD_NOT_ALLOWED"
-` })}
-<p><code>405 Method Not Allowed</code> is the right answer; a 500 would mean the server did not expect the request at all. The HTTP standard also says a 405 answer must carry an <code>Allow</code> header listing the methods the resource supports. CardVault’s says <code>Allow: GET</code>, although <code>PATCH</code> works too, which is the kind of small mismatch with a standard a careful tester notes. <code>HEAD</code> and <code>OPTIONS</code> also get 405 from CardVault’s services, which is allowed: not every API supports them.</p>
-
-${keyIdea('<p>Pagination: no item lost or repeated across pages. Idempotency: the same key replays, a reused key on a new request fails. Version checks: a stale version gets 412 and changes nothing. Rate limits: too soon gets 429 with a time to wait.</p>')}
+${mixUp('<p>“Idempotent means the second request is refused.” It means the second request has the same effect as the first: the service answers as before, here with the replayed 200, and does no extra work.</p>')}
+${keyIdea('<p>Pagination: no item lost or repeated across pages, and a size limit. Idempotency: the same key replays the first answer, and a reused key on a different request fails.</p>')}
 
 ${testerEye('<p>For each behaviour, test both sides: the allowed case and the refused one, and check that a refusal changed nothing.</p>')}
 
+${checkYourself([
+  {
+    q: 'A page-walking test gets 2 + 2 cards for alice. What else must it check to prove pagination works?',
+    options: ['That each page took under a second', 'That the four cards are all different and are exactly her four', 'That the cursor is a number', 'Nothing more'],
+    answer: 1,
+    why: '<p>A bug could return the same two cards twice, which still makes four. Comparing the sorted last4s with her known cards proves none was lost or repeated.</p>',
+  },
+  {
+    q: 'A payment request times out. The client is not sure it arrived. What makes a retry safe?',
+    options: ['Waiting longer before retrying', 'Sending the retry with the same Idempotency-Key', 'Sending it with a new key', 'Using GET instead'],
+    answer: 1,
+    why: '<p>With the same key, the service replays the first answer if the payment already happened, or does it now if it did not. A new key looks like a new payment.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>In the toy, add a fourth call: the original <code>card-1</code> request again with key <code>"k-111"</code>, after the 422. Predict the answer and the work count.</p>',
+  hint: '<p>The 422 call did not change what is stored for <code>k-111</code>.</p>',
+  answer: '<p><code>(200, \'card-1 is LOST (replayed)\')</code>, and the work count stays 1. The refused call stored nothing, so the key still belongs to the first request.</p>',
+})}
+
 ${interview({
-  say: `<p>“Beyond CRUD I test the cross-cutting behaviours. For cursor pagination I walk all pages and check nothing is lost or duplicated, plus the page-size limit. For idempotency I send the same Idempotency-Key twice and check the replayed answer, and that a key reused on a different request is rejected. For concurrency, an If-Match with a stale version must get 412 and change nothing. And rate limits must return 429 with a retry-after value.”</p>`,
+  say: `<p>“In my practice project, beyond CRUD, I test the cross-cutting behaviours. For cursor pagination I walk all pages and check nothing is lost or duplicated, plus the page-size limit. For idempotency I send the same Idempotency-Key twice and check the replayed answer, and that a key reused on a different request is rejected.”</p>`,
   qa: [
     ['Cursor or offset pagination?', '<p>Offset (page 3 of 20) is simple but can skip or repeat items when data changes between requests. A cursor marks the last item seen, so pages stay consistent. CardVault uses cursors.</p>'],
-    ['What is the difference between PUT and PATCH?', '<p>PUT replaces the whole resource with the body, so a field left out is reset. PATCH changes only the fields sent. To test PATCH, change one field and read the record back to check the others did not move.</p>'],
     ['Which HTTP methods are idempotent?', '<p>By definition GET, HEAD, OPTIONS, PUT and DELETE are; POST is not, and PATCH is not guaranteed to be. That is why APIs add idempotency keys to POST actions such as payments.</p>'],
-    ['What is optimistic locking?', '<p>Each record carries a version. An update must send the version it was based on, and the server rejects it with 412 or 409 if the record changed since, instead of overwriting.</p>'],
   ],
 })}
 `,

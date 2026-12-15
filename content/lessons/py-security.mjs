@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, table, realWorld } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, table, realWorld, checkYourself, mixUp } from '../../src/components.mjs';
+import { runPy, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 13,
-  lede: 'Security testing sounds like a specialist job, and deep penetration testing is. But a handful of security checks belong in every API suite, because they are cheap to write and catch the most common serious flaws. This lesson maps the industry’s top ten list to tests you can write in pytest.',
-  youWill: 'You will be able to name the OWASP API Security Top 10 in plain words, and explain the four checks the CardVault suite makes.',
+  lede: 'Security testing sounds like a specialist job, and deep penetration testing is. But a handful of security checks belong in every API suite, because they are cheap to write and catch the most common serious flaws. This page maps the industry’s top ten list to tests you can write in pytest.',
   body: `
 <h2>The OWASP API Security Top 10</h2>
 <p><strong>OWASP</strong> (the Open Worldwide Application Security Project) is a non-profit that publishes widely used security guidance. Its API Security Top 10, last updated in 2023, lists the most common serious API flaws. In plain words:</p>
@@ -55,8 +55,24 @@ def test_customer_cannot_mark_their_own_email_as_verified():
 ` })}
 <p>If this worked, a customer could skip email verification and get past a wallet rule. The test reads the profile back to prove the flag did not change.</p>
 
+<h3>Try it small: mass assignment</h3>
+<p>The fix for this flaw is a list of fields a customer may change, and the service ignores anything else. This toy has that list and two tests.</p>
+${runPy({
+  file: 'test_mass_assignment_toy.py',
+  pytest: '-v --no-header test_mass_assignment_toy.py',
+  output: `============================= test session starts ==============================
+collecting ... collected 2 items
+
+test_mass_assignment_toy.py::test_a_customer_can_change_their_phone PASSED [ 50%]
+test_mass_assignment_toy.py::test_a_customer_cannot_mark_their_email_as_verified PASSED [100%]
+
+============================== 2 passed in 0.01s ===============================`,
+  task: '<p>Introduce the flaw: in <code>update_profile</code>, delete the <code>if field in CHANGEABLE:</code> line and unindent the line under it, so every field sent is saved. Run it: the second test fails (<code>1 failed, 1 passed</code>), while the service still answered 200. Only reading the profile back caught it.</p>',
+})}
+${predict('If the second test checked only `status == 200`, would it catch the flaw?', '<p>No. The flawed service also answers 200. A security test must check the effect, here that the flag is still False, not just that the request was accepted.</p>')}
+
 <h2>4. Limits on what one caller can ask for</h2>
-<p>Two tests check limits. Asking for a page of 101 cards is refused, because the documented maximum is 100. Asking for a second verification code within 30 seconds gets <code>429 Too Many Requests</code>. Both are in <a href="/learn/py-api-behaviours/">the next lesson</a>.</p>
+<p>Two tests check limits. Asking for a page of 101 cards is refused, because the documented maximum is 100. Asking for a second verification code within 30 seconds gets <code>429 Too Many Requests</code>. Both are in <a href="/learn/py-api-behaviours/">Pages and safe retries</a> and <a href="/learn/py-api-limits/">Versions, limits and methods</a>.</p>
 
 <h2>CORS, from a tester’s point of view</h2>
 <p>Browsers have a safety rule called the <strong>same-origin policy</strong>: a page loaded from one site may send requests to another site, but may not read the answers unless that other site agrees. <strong>CORS</strong> (cross-origin resource sharing) is how a server agrees: it answers with an <code>Access-Control-Allow-Origin</code> header naming the sites whose pages may read its responses.</p>
@@ -85,14 +101,36 @@ def test_another_website_is_not_allowed_to_read_the_cards(alice_token):
 <li><strong>Sensitive data</strong>: card numbers appear only as the last four digits in every response.</li>
 </ul>
 
+${mixUp('<p>“Security testing is for specialists, not the API suite.” Deep penetration testing is, but the most common serious flaws, such as reaching another customer’s record or setting a forbidden field, are a few lines of pytest each, and they belong in every suite.</p>')}
 ${keyIdea('<p>Every API suite should check four things: one user cannot reach another’s data, forged or reused credentials fail, protected fields cannot be set, and there are limits on what one caller can ask for.</p>')}
 
 ${realWorld('<p>Banks add specialist testing on top: penetration tests by outside experts, automated scanners such as OWASP ZAP in the pipeline, and code reviews focused on security. Functional security tests in the suite catch regressions between those reviews.</p>')}
 
 ${testerEye('<p>Write security tests the same way as any other: one clear claim, a known starting state, and a check of the result. The difference is only the point of view: you are the attacker.</p>')}
 
+${checkYourself([
+  {
+    q: 'A customer changes the card ID in a URL from their own card to another customer’s and gets the card back. Which OWASP item is that?',
+    options: ['Security misconfiguration', 'Broken object level authorisation (BOLA)', 'Unrestricted resource consumption', 'Server-side request forgery'],
+    answer: 1,
+    why: '<p>Reaching someone else’s record by changing an ID is BOLA, number one on the list, because every endpoint that takes an ID must check ownership itself.</p>',
+  },
+  {
+    q: 'Why does the faked-token test change the last character of the token?',
+    options: ['The last part is the expiry', 'The last part is the signature, and any change must make the token worthless', 'To make it shorter', 'It is random'],
+    answer: 1,
+    why: '<p>The signature is the third part. If the service accepted a token with a changed signature, anyone could forge tokens.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Add a third test to the toy: a customer sends <code>{"phone": "+447700900999", "email_verified": True}</code> together. The phone should change and the flag should not.</p>',
+  hint: '<p>Assert two things after the call: the new phone, and <code>email_verified is False</code>.</p>',
+  answer: '<p>Both asserts pass and the run ends <code>3 passed</code>: the service saved the allowed field and quietly ignored the other. Mixing a forbidden field into a normal request is how attackers usually try it.</p>',
+})}
+
 ${interview({
-  say: `<p>“I map the OWASP API Top 10 to functional tests. For object-level authorisation I use two real customers and check that one gets 404 on the other’s card and that nothing changed. For authentication, tampered, missing and reused tokens and account lockout. For property-level authorisation, a mass-assignment test that tries to set email_verified. And for resource limits, a maximum page size and a rate limit. Deeper testing like scanning and pen tests sits on top.”</p>`,
+  say: `<p>“In my practice project I map the OWASP API Top 10 to functional tests. For object-level authorisation I use two real customers and check that one gets 404 on the other’s card and that nothing changed. For authentication, tampered, missing and reused tokens and account lockout. For property-level authorisation, a mass-assignment test that tries to set email_verified. And for resource limits, a maximum page size and a rate limit. Deeper testing like scanning and pen tests sits on top.”</p>`,
   qa: [
     ['What is BOLA or IDOR, and how do you test it?', '<p>Reaching another user’s object by changing its ID in the request. Log in as two users, have one request the other’s resource, and check for 403 or 404 and that nothing changed.</p>'],
     ['What is mass assignment?', '<p>Sending extra fields the user may not set, such as a role or a verified flag, hoping the server saves them. The test sends one and reads the record back to confirm it was ignored.</p>'],

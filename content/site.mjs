@@ -174,8 +174,10 @@ const parts = [
         blurb: 'What interviewers ask beyond the basics, each shown on CardVault.',
         lessons: [
           ['py-auth', 'Authentication and authorisation', true],
+          ['py-auth-more', 'Cookies, OAuth and API keys', true],
           ['py-security', 'API security basics', true],
-          ['py-api-behaviours', 'Pages, safe retries, versions and limits', true],
+          ['py-api-behaviours', 'Pages and safe retries', true],
+          ['py-api-limits', 'Versions, limits and methods', true],
         ],
       },
     ],

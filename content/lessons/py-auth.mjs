@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, table, sequence, tryIt } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, table, sequence, tryIt, checkYourself, mixUp } from '../../src/components.mjs';
+import { runPy, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
-  minutes: 16,
-  lede: 'Two questions guard every API call: who are you, and are you allowed to do this? They sound alike, interviewers love to ask about the difference, and they fail in different ways. This lesson covers both, with CardVault’s tokens as the example.',
-  youWill: 'You will be able to explain authentication and authorisation, how access and refresh tokens work, how the suite tests each, and how cookies and OAuth 2.0 fit in.',
+  minutes: 11,
+  lede: 'Two questions guard every API call: who are you, and are you allowed to do this? They sound alike, interviewers love to ask about the difference, and they fail in different ways. This page covers both, with CardVault’s tokens as the example; <a href="/learn/py-auth-more/">Cookies, OAuth and API keys</a> covers the other ways you will hear about.',
   body: `
 <h2>Two different questions</h2>
 ${table(['', 'Authentication', 'Authorisation'], [
@@ -15,6 +15,18 @@ ${table(['', 'Authentication', 'Authorisation'], [
 <h2>Access and refresh tokens</h2>
 <p>Logging in returns two tokens. The <strong>access token</strong> goes in the <code>Authorization</code> header of every call and lasts 15 minutes. The <strong>refresh token</strong> is used only to get a new access token, and lasts 7 days. A short-lived access token limits the damage if one leaks; the refresh token saves the customer from typing their password every 15 minutes.</p>
 <p>CardVault’s access token is a <strong>JWT</strong> (JSON Web Token): three parts separated by dots. The first two are readable JSON, saying who the token is for and when it expires. The third is a <strong>signature</strong> that only the Login service can make, so no one can change the first two parts without being caught.</p>
+
+<h3>Try it small: what is inside a JWT</h3>
+<p>This toy makes a tiny JWT, reads it, and then forges one. You do not need to follow <code>encode</code>, <code>decode</code> and <code>sign</code> line by line; they are the standard building blocks. Watch what each <code>print</code> shows. The toy signs with a shared secret (HS256) to stay short; CardVault’s Login service signs with a private key (RS256), and the idea is the same.</p>
+${runPy({
+  file: 'jwt_toy.py',
+  output: `token: eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9...
+payload: {'sub': 'alice', 'exp': 1765800000}
+genuine: True
+forged genuine: False`,
+  task: '<p>Two lessons in four lines. The payload is readable by anyone who has the token, so a token must never carry secrets. And changing the payload to <code>bob</code> breaks the signature, so a forged token is refused. Try forging the expiry instead: change only <code>exp</code> in <code>forged_body</code> to a later number. Still <code>False</code>.</p>',
+})}
+${predict('A tester copies a real access token, changes `"sub": "alice"` to `"sub": "bob"` in the middle part, and calls the API with it. What should CardVault answer?', '<p><code>401</code>: the signature no longer matches, so the token is not genuine and the caller is not authenticated. The suite’s security tests send exactly this kind of faked token.</p>')}
 
 ${sequence({
   id: 'refresh',
@@ -71,53 +83,37 @@ def test_customer_cannot_change_another_customers_card():
 ` })}
 <p><code>make_owner_and_intruder()</code> is a small function at the top of the file that creates both customers and returns them as a pair; <code>owner, intruder = ...</code> unpacks the pair into two names. CardVault answers 404 rather than 403, so an intruder cannot even learn that the card ID exists. The last line matters most: it checks with the owner’s token that nothing changed.</p>
 
-<h2>Tokens in a browser: cookies</h2>
-<p>The suite sends the access token itself, in the <code>Authorization</code> header. A web page could do the same, but then the token would sit where the page’s JavaScript can read it, and any script injected into the page could steal it. CardVault’s web app avoids that. When a customer logs in, the web app’s own server keeps the tokens in <strong>cookies</strong>: small values the browser stores and sends back automatically with every request to the same site. The cookies are marked <code>HttpOnly</code>, which means page scripts cannot read them. Every call from the page goes to the web app’s server, which adds the token and passes the call on to the right service.</p>
-${table(['', 'Token in a header', 'Token in an HttpOnly cookie'], [
-  ['Who sends it', 'The caller’s code, on every request', 'The browser, automatically'],
-  ['Readable by page scripts', 'Yes, if the page stores it', 'No'],
-  ['Typical user', 'Programs, mobile apps, API tests', 'Web pages'],
-  ['Extra risk to test', 'Leaks in logs or storage', 'Forged requests from other sites, so state-changing calls need an anti-forgery check'],
-])}
-<p>For an API tester the difference is mostly where the token comes from: an API test logs in and sets the header, while a UI test logs in through the page and the browser handles the cookie.</p>
-
-<h2>OAuth 2.0 in one picture</h2>
-<p>CardVault has its own login, but interviewers often ask about <strong>OAuth 2.0</strong>, the standard way to let one application act for a user at another without ever seeing the user’s password. “Sign in with” buttons and bank data-sharing apps use it. The most common form, the <strong>authorization code flow</strong>, goes like this:</p>
-${sequence({
-  id: 'oauth-code',
-  label: 'The OAuth 2.0 authorization code flow (general, not CardVault)',
-  actors: [
-    { id: 'u', label: 'user’s browser', kind: 'plain' },
-    { id: 'app', label: 'the app', kind: 'plain' },
-    { id: 'as', label: 'authorization server', kind: 'plain' },
-    { id: 'api', label: 'the API', kind: 'plain' },
-  ],
-  steps: [
-    { from: 'u', to: 'app', label: 'Sign in with…', note: 'The user wants the app to use their data held somewhere else.' },
-    { from: 'app', to: 'u', label: 'go to the login page', kind: 'reply', note: 'The app sends the browser to the authorization server, saying which app it is and what access it wants (the scopes).' },
-    { from: 'u', to: 'as', label: 'log in, approve', note: 'The user types their password at the authorization server only, never into the app, and approves the access.' },
-    { from: 'as', to: 'u', label: 'back to the app with a code', kind: 'reply', note: 'The browser returns to the app carrying a one-time code.' },
-    { from: 'app', to: 'as', label: 'swap code for tokens', note: 'The app’s server exchanges the code, plus its own secret, for an access token and usually a refresh token.' },
-    { from: 'app', to: 'api', label: 'call with Bearer token', note: 'From here it looks like CardVault: the access token goes in the Authorization header.' },
-  ],
-  caption: 'The user’s password goes only to the authorization server. The app ends up with a token limited to the access the user approved.',
-})}
-<p>Things a tester checks in an OAuth set-up: a code works only once and expires quickly, a token is refused for a scope it was not given, and an expired or revoked token gets 401. Once the token exists, API tests use it exactly as the CardVault suite uses its access token.</p>
-
-<h2>Roles, API keys and Basic auth</h2>
-<p>CardVault’s customers all have the same rights, so its rule is ownership. Many systems also have <strong>roles</strong>, such as customer, support agent and admin, and need tests that each role can do only its own actions. Two other ways of authenticating come up often. An <strong>API key</strong> is a long secret string sent in a header, common for program-to-program calls. <strong>Basic auth</strong> sends a username and password in the <code>Authorization</code> header on every request, encoded but not encrypted, so it is only safe over HTTPS. requests supports it with <code>auth=("user", "password")</code>.</p>
-
+${mixUp('<p>“A JWT is encrypted, so it can hold private data.” A standard JWT is only encoded: anyone can read the payload, as the toy shows. The signature stops changes; it does not hide anything.</p>')}
 ${keyIdea('<p>Authentication proves who you are; authorisation decides what you may do. Test authentication with good, bad, missing, forged and expired credentials. Test authorisation with two valid users, one trying to reach the other’s data.</p>')}
 
 ${testerEye('<p>Authorisation bugs are the most common serious API flaw, because every endpoint must check ownership on its own. One test per endpoint that takes an ID is a good habit.</p>')}
 
+${checkYourself([
+  {
+    q: 'alice is logged in and asks for bob’s card by its ID. Which status does CardVault return, and which question failed?',
+    options: ['401, authentication', '404, authorisation', '403, authentication', '200, neither'],
+    answer: 1,
+    why: '<p>alice is authenticated, so it is not 401. She is not allowed bob’s card, which is authorisation, and CardVault answers 404 so she cannot even learn the card exists.</p>',
+  },
+  {
+    q: 'Why does the authorisation test check the owner’s card afterwards with the owner’s token?',
+    options: ['To log the owner in', 'Because a 404 alone does not prove nothing changed; reading the card back does', 'To test the refresh token', 'It is not needed'],
+    answer: 1,
+    why: '<p>An app could answer 404 and still have changed the card. Reading it back as the owner proves the business result: the card is still ACTIVE.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>In the toy, add a check that the token is not expired: write <code>is_expired(token, now)</code> that reads <code>exp</code> from the payload and returns <code>True</code> when <code>now</code> is past it. Try <code>now = 1765800001</code>.</p>',
+  hint: '<p>Read the payload as the toy already does, then compare <code>payload["exp"] &lt; now</code>.</p>',
+  answer: '<p><code>payload = json.loads(decode(token.split(".")[1]))</code>, then <code>return payload["exp"] &lt; now</code>. It prints <code>True</code> one second after expiry. A real service checks both: genuine signature and not expired.</p>',
+})}
+
 ${interview({
-  say: `<p>“Authentication is who you are, authorisation is what you may do. CardVault issues a 15-minute JWT access token and a 7-day refresh token that rotates on every use, and reusing an old refresh token revokes the whole session, which I test. For authorisation I create two customers and check that one gets 404 on the other’s card, and that the owner’s data is unchanged afterwards.”</p>`,
+  say: `<p>“In my practice project I keep two questions apart: authentication is who you are, authorisation is what you may do. CardVault issues a 15-minute JWT access token and a 7-day refresh token that rotates on every use, and reusing an old refresh token revokes the whole session, which I test. For authorisation I create two customers and check that one gets 404 on the other’s card, and that the owner’s data is unchanged afterwards.”</p>`,
   qa: [
     ['401 or 403?', '<p>401 means the caller is not authenticated: no token or a bad one. 403 means authenticated but not allowed. Some APIs return 404 for other people’s resources to hide that they exist.</p>'],
     ['Why have refresh tokens at all?', '<p>So access tokens can be short-lived, limiting the damage if one leaks, while the user stays logged in. Rotation means a stolen refresh token is detected the moment both parties use it.</p>'],
-    ['What is OAuth 2.0 for?', '<p>Letting one application act for a user at another service without seeing the user’s password. The user logs in at the authorization server, the app receives a code and swaps it for a token limited to the approved scopes, then calls the API with that token.</p>'],
-    ['How would you test role-based access?', '<p>A table of roles against actions, with a test per cell: each role is allowed exactly its own actions and refused the rest, including the data of other users with the same role.</p>'],
   ],
 })}
 `,
