@@ -1,10 +1,10 @@
-import { figure, interview, keyIdea, testerEye, table, realWorld } from '../../src/components.mjs';
+import { figure, interview, keyIdea, testerEye, table, realWorld, checkYourself, mixUp } from '../../src/components.mjs';
+import { runPy, predict, doIt } from '../../src/blocks.mjs';
 import { loadShapes, percentiles } from '../diagrams/perf.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Every test so far asks whether CardVault gives the right answer. Performance testing asks whether it gives that answer fast enough, and keeps doing so when many customers use it at once. This lesson covers the kinds of performance test and the few numbers that matter, before the next lessons write and run one.',
-  youWill: 'You will be able to name the kinds of performance test, explain response time percentiles, throughput and error rate, and say why the average response time misleads.',
+  lede: 'Every test so far asks whether CardVault gives the right answer. Performance testing asks whether it gives that answer fast enough, and keeps doing so when many customers use it at once. This page covers the kinds of performance test and the few numbers that matter, before the next pages write and run one.',
   body: `
 <h2>Right, but slow, is still broken</h2>
 <p>A customer who taps “Cards” and waits eight seconds will think the app is down, even if the list is perfectly correct when it arrives. And an app that answers in 10 ms for one person may slow to a crawl when a thousand people open it at nine in the morning. Functional tests, like the 93 in the suite, run one request at a time, so they cannot see either problem.</p>
@@ -37,17 +37,51 @@ ${table(['Number', 'What it means'], [
 ${figure({ svg: percentiles(), caption: 'The median says a typical request took 11 ms. The 95th percentile says 1 request in 20 took 180 ms or more. The average says 31 ms, which no request took.' })}
 <p>So performance results are given as <strong>percentiles</strong>. The 95th percentile, written <strong>p95</strong>, is the time that 95% of requests were faster than. The <strong>median</strong> (p50) is the middle: half were faster, half slower. Teams set targets on p95 or p99, such as “95% of card list requests answer within 300 ms”, because those describe the slow experiences real customers have. The average hides them.</p>
 
+<h3>Try it small</h3>
+<p>Here are the twenty times from the chart. The toy works out the average and two percentiles; <code>sorted</code> puts the times in order, and the percentile is simply the value at that position.</p>
+${runPy({
+  file: 'percentiles_toy.py',
+  output: `average: 31.05
+p50 (median): 11
+p95: 180
+slowest: 240`,
+  task: '<p>Make the slowest request ten times slower: change <code>240</code> to <code>2400</code>. The average jumps to <code>139.05</code>, while the median and p95 do not move. One extreme request dragged the average to a number that describes no customer at all.</p>',
+})}
+${predict('Undo that, then replace the two slow times `180, 240` with `17, 18`. What happens to p95?', '<p>It drops from 180 to 17, and the average to 11.8. p95 is exactly the number that tells you whether the slowest customers had a bad time; the median, still 11, would not have noticed either change.</p>')}
+
 ${realWorld('<p>Banks set performance targets, often called service level objectives, for each customer journey, and test against them before big releases. Load tests run against an environment built like production, never against production itself without careful planning, because the test traffic is real traffic to the servers.</p>')}
 
 <h2>Tools, and who does it</h2>
 <p>Common tools include <strong>JMeter</strong>, <strong>k6</strong>, <strong>Gatling</strong> and <strong>Locust</strong>. They all simulate many users and report the numbers above. This track uses Locust because its tests are plain Python, the same language as the API suite. In many companies an SDET writes and runs load tests for their own services, while a dedicated performance team handles large, system-wide tests.</p>
 
+${mixUp('<p>“The average response time was fine, so performance is fine.” A handful of very slow requests can hide inside a good-looking average, and those are the customers who complain. Check p95 or p99, and the error rate, too.</p>')}
 ${keyIdea('<p>Performance testing checks speed under load. Load, stress, spike and soak tests differ in the traffic they apply and the question they answer. Judge results by percentiles such as p95, throughput and error rate, never by the average alone.</p>')}
 
 ${testerEye('<p>A performance number means nothing without its conditions. “p95 is 40 ms” needs “with 20 users, on this environment, for 5 minutes” beside it, or it cannot be compared with anything.</p>')}
 
+${checkYourself([
+  {
+    q: 'A report says p95 = 300 ms. What does that mean?',
+    options: ['The average was 300 ms', '95 requests took 300 ms', '95% of requests took 300 ms or less', 'The slowest request took 300 ms'],
+    answer: 2,
+    why: '<p>p95 is the time that 95% of requests were at or under. It says nothing directly about the average or the very slowest request.</p>',
+  },
+  {
+    q: 'You want to know whether CardVault survives a sudden jump to ten times the traffic when a promotion starts. Which kind of test?',
+    options: ['Soak test', 'Spike test', 'Load test', 'Functional test'],
+    answer: 1,
+    why: '<p>A spike test applies a sudden jump. A load test holds the expected traffic, and a soak test runs normal traffic for hours.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Add a line to the toy that prints p99 for the original twenty times. Predict it first.</p>',
+  hint: '<p>With 20 requests, 99% of 20 rounds to 20, so the position is the last one.</p>',
+  answer: '<p><code>print("p99:", percentile(times, 99))</code> prints <code>p99: 240</code>, the slowest request. With only 20 samples, p99 is just the maximum; you need many more requests before high percentiles mean much.</p>',
+})}
+
 ${interview({
-  say: `<p>“Besides functional API tests, I have a Locust load test for CardVault. It simulates customers logging in and browsing their cards, transactions and profile, and checks two budgets: 95% of requests under 500 ms and under 1% errors. I judge results by p95 and error rate, not the average, because a few slow requests hide inside an average. I know the main kinds of test: load at expected traffic, stress to find the breaking point, spike for sudden jumps, and soak for long runs.”</p>`,
+  say: `<p>“In my practice project, besides functional API tests, I have a Locust load test for CardVault. It simulates customers logging in and browsing their cards, transactions and profile, and checks two budgets: 95% of requests under 500 ms and under 1% errors. I judge results by p95 and error rate, not the average, because a few slow requests hide inside an average. I know the main kinds of test: load at expected traffic, stress to find the breaking point, spike for sudden jumps, and soak for long runs.”</p>`,
   qa: [
     ['Have you done performance testing?', '<p>Yes, with Locust: a load test for the CardVault API with budgets on p95 response time and error rate, run for 30 seconds in CI after the functional tests, and run by hand with more users locally. I also have a single-request response-time check in the API suite.</p>'],
     ['Why use p95 instead of the average?', '<p>Response times are skewed: most are fast and a few are very slow. The average blends them into a number no request had, and hides the slow ones. p95 says what the slowest 5% of customers experience.</p>'],

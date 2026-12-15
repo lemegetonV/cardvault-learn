@@ -1,9 +1,9 @@
-import { terminal, shot, interview, keyIdea, testerEye, table, perfButton } from '../../src/components.mjs';
+import { terminal, shot, interview, keyIdea, testerEye, table, perfButton, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'A locustfile does nothing until Locust runs it, and then it produces a lot of numbers. This lesson runs the CardVault load test two ways, with Locust’s web page and from the command line, and reads the results: which numbers to look at first, and what they say.',
-  youWill: 'You will be able to start a load test from the web UI and headless, choose users and ramp-up, save HTML and CSV results, and read the statistics table and charts.',
+  lede: 'A locustfile does nothing until Locust runs it, and then it produces a lot of numbers. This page runs the CardVault load test two ways, with Locust’s web page and from the command line, and reads the results: which numbers to look at first, and what they say.',
   body: `
 <h2>Install and start</h2>
 ${terminal([
@@ -32,6 +32,8 @@ ${shot({ src: 'locust-stats.png', alt: 'Locust’s statistics table after about 
 </ol>
 <p>That last check is worth making a habit. If the throughput is far below what the users and waits predict, the users are stuck waiting for slow responses.</p>
 
+${predict('You run 40 users, each waiting 1 to 3 seconds between tasks. About how many requests per second should Locust show, if the app keeps up?', '<p>About 20: 40 users ÷ 2 seconds average wait. If the table shows far fewer, the users are spending their time waiting for slow answers, which is the first sign the app is struggling.</p>')}
+
 <h2>The charts</h2>
 ${shot({ src: 'locust-charts.png', alt: 'Two Locust charts over 45 seconds: requests per second climbing to about 10 as users ramp up, with zero failures; response times with the median steady near 8 ms and the 95th percentile high at the start, then settling around 15 to 25 ms', caption: 'Throughput climbs as users start, then holds. Response times spike at the start, while every user logs in, then settle.' })}
 <p>Charts show what a table cannot: change over time. A healthy load test looks like this one, flat once the ramp is over. Trouble looks like a 95th percentile line that keeps climbing while the user count stays flat, which means something is filling up, or failures that appear only after a certain number of users.</p>
@@ -57,18 +59,40 @@ ${table(['Option', 'What it does'], [
   ['`--html report.html`', 'Save a report page with the table and the charts'],
   ['`--csv results`', 'Save the numbers as CSV files, for a spreadsheet or another program'],
 ])}
-<p>The <code>PASSED</code> line is not from Locust itself. It comes from a check in the locustfile that the next lesson, <a href="/learn/py-perf-pass-fail/">Pass or fail: budgets and CI</a>, explains.</p>
+<p>The <code>PASSED</code> line is not from Locust itself. It comes from a check in the locustfile that the next page, <a href="/learn/py-perf-pass-fail/">Pass or fail: budgets and CI</a>, explains.</p>
 
 <h2>Try it on the live app</h2>
 <p>This button runs the same locustfile against CardVault on the server, with 5 users for 20 seconds. A panel shows the totals as they grow, then the results table and the verdict. The run is kept small on purpose because the server is shared and small, so it shows how a load test works rather than how much CardVault can take.</p>
 <p>${perfButton()}</p>
 
+${mixUp('<p>“Login is slow at 120 ms, so that is a performance bug.” Checking a password is made slow on purpose, so a stolen password store is hard to crack. Know what each number should be before calling it a problem, and keep slow-by-design steps out of every task.</p>')}
 ${keyIdea('<p>Use the web UI to explore and headless mode to repeat. Read failures first, then p95 per request, then check throughput against what the users and waits predict. Charts show whether the system stays steady over time.</p>')}
 
 ${testerEye('<p>Run the same load test twice before believing a difference. Response times vary from run to run, especially on a laptop or a shared machine, so a 10% change in one run is often noise.</p>')}
 
+${checkYourself([
+  {
+    q: 'In the results table, what do you read first?',
+    options: ['The average response time', 'The number of failures', 'The maximum time', 'The request names'],
+    answer: 1,
+    why: '<p>Failures come first, because a fast error is not a success. Then p95 per request, then throughput.</p>',
+  },
+  {
+    q: 'You want exactly the same run in CI every time. Which mode?',
+    options: ['The web UI', 'Headless, with users, spawn rate and run time on the command line', 'Either, they are the same', 'Neither, CI cannot run Locust'],
+    answer: 1,
+    why: '<p>Headless mode takes every setting on the command line and stops by itself, so the run is repeatable and needs nobody to press Start.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the headless command for a 2-minute run with 30 users, started 3 per second, saving an HTML report called <code>load.html</code>.</p>',
+  hint: '<p>The options are in the table above; minutes are written <code>2m</code>.</p>',
+  answer: '<p><code>locust --headless --users 30 --spawn-rate 3 --run-time 2m --only-summary --html load.html</code>. It takes 10 seconds to reach 30 users, then holds them.</p>',
+})}
+
 ${interview({
-  say: `<p>“I explore with Locust’s web UI and run repeatable tests headless: <code>--users</code>, <code>--spawn-rate</code> and <code>--run-time</code> on the command line, with an HTML report and CSV files saved. I read failures first, then the 95th percentile per request, and I sanity-check throughput against the user count and think time. On CardVault, login is the slow request by design, so the test logs in once per user.”</p>`,
+  say: `<p>“In my practice project I explore with Locust’s web UI and run repeatable tests headless: <code>--users</code>, <code>--spawn-rate</code> and <code>--run-time</code> on the command line, with an HTML report and CSV files saved. I read failures first, then the 95th percentile per request, and I sanity-check throughput against the user count and think time. On CardVault, login is the slow request by design, so the test logs in once per user.”</p>`,
   qa: [
     ['What does spawn rate mean in Locust?', '<p>How many new users start per second until the target is reached. It controls the ramp-up: 100 users at 10 per second reach full load after 10 seconds.</p>'],
     ['Your load test shows low throughput but few users seem busy. What is happening?', '<p>The users are probably waiting on slow responses. With known users and think time you can predict throughput; if the real figure is far lower, look at the response times and at the server for a bottleneck.</p>'],
