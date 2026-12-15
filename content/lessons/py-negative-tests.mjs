@@ -114,10 +114,10 @@ ${testerEye('<p>When you find a negative case, ask what the requirement says sho
 
 ${checkYourself([
   {
-    q: 'A test sends a wrong password and asserts only `status_code == 401`. What could it miss?',
-    options: ['Nothing, 401 is specific', 'A 401 for a different reason, such as a missing header, would also pass', 'The response time', 'The password'],
+    q: 'A card has 5,000 cents available. Which pair of purchases tests the limit on both sides?',
+    options: ['4,000 and 6,000', '5,000 and 5,001', '0 and 5,000', '1 and 10,000'],
     answer: 1,
-    why: '<p>Many problems produce 401. Checking <code>error_code == "INVALID_CREDENTIALS"</code> proves the refusal happened for the reason the test is about.</p>',
+    why: '<p>Exactly the available amount should be approved and one cent more declined, so a mistake such as <code>&lt;</code> written instead of <code>&lt;=</code> fails one of them. 4,000 and 6,000 are both far from the edge and would pass with that mistake.</p>',
   },
   {
     q: 'Which test proves a declined purchase is harmless?',

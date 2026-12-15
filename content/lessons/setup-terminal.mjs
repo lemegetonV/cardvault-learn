@@ -3,7 +3,7 @@ import { predict, doIt, w } from '../../src/blocks.mjs';
 
 export default {
   minutes: 8,
-  lede: 'Every developer tool you will use from here on, Git, Python, pytest and Docker, starts with a short line typed into a terminal. You do not need to memorise dozens of commands. Five are enough to move around your laptop with confidence.',
+  lede: 'Every developer tool you will use from here on, Git, Python, pytest and Docker, starts with a short line typed into a terminal. You do not need to memorise dozens of commands. Four, plus one key, are enough to move around your laptop with confidence.',
   body: `
 <h2>Why a terminal</h2>
 <p>Finder lets you click into folders one window at a time. A ${w('terminal')} works on the exact same folders and files, except you type short commands and read text answers back. Testers use it because running a test suite, installing a library or starting CardVault takes one typed line that works the same way every time.</p>
@@ -22,8 +22,8 @@ ${table(['Shortcut', 'What it means'], [
   ['`..`', 'The parent folder, one level up.'],
 ])}
 
-<h2>See it: five commands in action</h2>
-<p>These five commands cover almost every move you make in a terminal:</p>
+<h2>See it: four commands in action</h2>
+<p>These four commands cover almost every move you make in a terminal:</p>
 ${table(['Command', 'Stands for', 'What it does'], [
   ['`pwd`', 'print working directory', 'Prints the full path of the folder you are in.'],
   ['`ls`', 'list', 'Lists the files and folders here. `ls -a` also shows hidden names that start with a dot, such as `.git` and `.venv`.'],

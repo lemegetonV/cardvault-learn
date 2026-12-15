@@ -146,7 +146,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“In my practice project I treat new tabs, dialogs and downloads are events, so I set up the wait before the click: waitForEvent popup for a new tab, page.once dialog with accept or dismiss for a native confirm, and waitForEvent download for files. For a download I read the file and assert on its content, not just its name. Custom modal dialogs are part of the DOM, so I test them with getByRole('dialog') like any element.”</p>`,
+  say: `<p>“In my practice project I treat new tabs, dialogs and downloads as events, so I set up the wait before the click: waitForEvent popup for a new tab, page.once dialog with accept or dismiss for a native confirm, and waitForEvent download for files. For a download I read the file and assert on its content, not just its name. Custom modal dialogs are part of the DOM, so I test them with getByRole('dialog') like any element.”</p>`,
   qa: [
     ['How do you handle a JavaScript confirm dialog?', '<p>Register a handler before the action: <code>page.once(\'dialog\', d =&gt; d.accept())</code> or <code>d.dismiss()</code>. Check <code>d.message()</code> if the wording matters. Without a handler, Playwright dismisses dialogs automatically.</p>'],
     ['How do you test a link that opens a new tab?', '<p>Start <code>page.waitForEvent(\'popup\')</code>, click the link, then await the promise to get the new page. Assert on that page, and on the original page if it should stay where it was.</p>'],

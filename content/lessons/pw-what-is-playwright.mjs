@@ -35,7 +35,7 @@ ${table(['Word', 'What it is', 'Think of it as'], [
   ['Context', 'A fresh, empty browser profile inside it: no cookies, no history, no saved sign-in', 'A brand-new private window'],
   ['Page', 'One tab inside a context', 'A tab'],
 ])}
-${figure({ svg: contexts(), caption: 'Playwright gives every test its own context, so one test can never see another test’s cookies or sign-in. Data stored by the app itself is shared; <a href="/learn/pw-forms/">forms and uploads</a> shows how tests deal with that.' })}
+${figure({ svg: contexts(), caption: 'Playwright gives every test its own context, so one test can never see another test’s cookies or sign-in. Data saved on the server, such as a dispute, is still shared by every test; <a href="/learn/pw-forms/">forms and uploads</a> shows how tests deal with that.' })}
 <p>Starting a browser is slow; creating a context takes a few milliseconds. So Playwright starts the browser once and gives <strong>every test a new context</strong>. That is why one test can sign in as alice while the next starts signed out, with nothing leaking between them. The lesson on <a href="/learn/pw-hooks-isolation/">test isolation</a> goes deeper.</p>
 
 <h3>Try it small: a new context per test</h3>

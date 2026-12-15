@@ -140,11 +140,11 @@ ${checkYourself([
 ${doIt({
   task: '<p>Write a check that alice’s wallet shows exactly 4 cards, using a locator for the list items.</p>',
   hint: '<p>Use a web-first assertion about a group.</p>',
-  answer: '<p><code>await expect(page.getByRole(\'listitem\')).toHaveCount(4);</code> It retries until there are four, so it does not fail while the list is still loading.</p>',
+  answer: '<p><code>await expect(page.getByTestId(\'wallet-cards\').getByRole(\'listitem\')).toHaveCount(4);</code> The test id narrows the search to the wallet’s list, and the check retries until there are four, so it does not fail while the list is still loading.</p>',
 })}
 
 ${interview({
-  say: `<p>“In my practice project I use Playwright’s web-first assertions, like toBeVisible, toHaveText and toHaveURL, take a locator or the page and retry until the condition holds or the timeout passes, 5 seconds by default. That removes most timing flakiness without sleeps. I use plain expect only on values I already have, use expect.soft when I want every failure in one run, and keep timeouts at the default unless the requirement allows something slower.”</p>`,
+  say: `<p>“In my practice project I use Playwright’s web-first assertions, like toBeVisible, toHaveText and toHaveURL, which take a locator or the page and retry until the condition holds or the timeout passes, 5 seconds by default. That removes most timing flakiness without sleeps. I use plain expect only on values I already have, use expect.soft when I want every failure in one run, and keep timeouts at the default unless the requirement allows something slower.”</p>`,
   qa: [
     ['What is a web-first assertion?', '<p>An assertion on a locator or page that re-checks the condition until it passes or times out. Because the web page changes over time, checking repeatedly is more reliable than checking once after a guessed delay.</p>'],
     ['What is the difference between toHaveText and toContainText?', '<p><code>toHaveText</code> checks the whole text of the element, <code>toContainText</code> checks that the text includes a substring. Both accept a regular expression and both retry.</p>'],

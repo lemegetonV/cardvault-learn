@@ -130,7 +130,7 @@ def test_contact_details_are_checked(case):
 ${mixUp('<p>“A loop inside one test does the same job.” A loop stops at the first failing value, so you see one failure and the rest never run. Parametrize makes each row a separate test with its own result and name.</p>')}
 ${keyIdea('<p>Parametrize turns one test function into many tests, one per row of data. Use it when tests differ only in their inputs and expected results, and give every row a readable id.</p>')}
 
-${testerEye('<p>This is <strong>data-driven testing</strong>. Rows can also come from a file, read into a list before the decorator, as the contact-details test in <a href="/learn/py-test-data/">Test data</a> does with JSON. Keep the rows visible in the test when there are only a few, because the data is the test.</p>')}
+${testerEye('<p>This is <strong>data-driven testing</strong>. Rows can also come from a file, read into a list before the decorator, as the contact-details test above does with JSON. Keep the rows visible in the test when there are only a few, because the data is the test.</p>')}
 
 ${checkYourself([
   {

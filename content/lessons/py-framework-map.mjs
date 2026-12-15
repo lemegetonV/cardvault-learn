@@ -56,7 +56,7 @@ ${table(['Layer', 'Files', 'Answers the question'], [
 <p>Because of this split, a test reads like a description of behaviour. If the Cards service changes an address, you change one line in <code>cards_api.py</code> or <code>config.py</code>, and no test changes at all.</p>
 
 <h2>Before and after</h2>
-<p>Here is the “alice has four cards” test from the last lesson, as it looks in the framework:</p>
+<p>Here is the “alice has four cards” test from <a href="/learn/api-reading-failure/">When a test fails</a>, as it looks in the framework:</p>
 ${code({ title: 'tests/api/tests/test_cards.py', src: `
 @pytest.mark.smoke
 def test_alice_has_her_four_cards(alice_token):

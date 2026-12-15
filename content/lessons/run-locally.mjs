@@ -43,7 +43,7 @@ ${predict('You finish for the day, run `make down`, and run `make up` again tomo
 
 <p>CardVault’s API suite points at <code>localhost</code> by default, so once your local copy is up and your <a href="/learn/setup-python/">Python virtual environment</a> is active in <code>cardvault/tests/api</code>, running <code>pytest</code> tests your laptop copy with no extra settings.</p>
 
-${mixUp('<p>“A local copy is the same as stage, so a local pass means stage will pass.” It runs the same code, but not the same data, settings, load or other users. A local pass rules out your test; a stage failure then points at the environment differences.</p>')}
+${mixUp('<p>“A local copy is the same as stage, so a local pass means stage will pass.” It runs the same code, but not the same data, settings, load or other users. If the same test passes locally and fails on stage, the test code is probably fine, so look at what differs between the two environments.</p>')}
 ${keyIdea('<p>Your local copy runs the same services as stage, but only you use it. When a test fails locally, the test or your change is the first suspect.</p>')}
 ${testerEye(`<ul>
 <li>Run <code>make reset</code> before a test run you want to trust, so every customer and card starts in the expected state.</li>

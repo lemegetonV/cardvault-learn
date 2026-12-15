@@ -7,7 +7,7 @@ export default {
   body: `
 <h2>The dispute form</h2>
 ${shot({ src: 'dispute.png', alt: 'A transaction detail page with the dispute form: a Reason select box, a Note text area with a character count, a Receipt file field and an Open dispute button.', caption: 'A customer who does not recognise a purchase opens a dispute from the transaction’s page.' })}
-<p>A customer opens a purchase, presses <strong>Dispute</strong>, chooses a reason, may add a note of up to 500 characters and a receipt (a PDF, PNG or JPEG up to 5 MB), and presses <strong>Open dispute</strong>. A short message confirms it, and the transaction is marked “Dispute open”. Only one dispute can be open per transaction.</p>
+<p>A customer opens a purchase, presses <strong>Dispute</strong>, chooses a reason, may add a note of up to 500 characters and a receipt (a PDF, PNG or JPEG up to 5 MB), and presses <strong>Open dispute</strong>. A short message confirms it, and the transaction is marked with a DISPUTE OPEN badge. Only one dispute can be open per transaction.</p>
 
 <h2>A test that changes data needs its own customer</h2>
 <p>Every test so far only read alice’s data, so they could share her. Opening a dispute changes data, and CardVault refuses a second open dispute on the same purchase. If tests opened disputes on alice’s purchases, the second run would fail, and two tests running at once could trip over each other.</p>
@@ -53,7 +53,7 @@ test('open a dispute with a reason, a note and a receipt', async ({ page }) => {
 <li><code>selectOption({ label: 'Wrong amount' })</code> chooses by the text the customer sees, which reads better here than the hidden value.</li>
 <li><code>getByLabel(/Receipt/)</code> matches the start of the long label “Receipt (optional: PDF, PNG or JPEG, up to 5 MB)”. As with the link, <code>'Receipt'</code> would work too.</li>
 <li><code>setInputFiles('learn/files/receipt.png')</code> puts a file into the file field without opening the computer’s file picker, which a test cannot click. The path is relative to the folder you run the tests from, <code>tests/ui</code>. The file is a small picture kept in the suite for this purpose.</li>
-<li>Three checks prove the business result, not just that a button was pressed: the confirmation message (a <strong>toast</strong>: a short message with <code>role="status"</code> that disappears after 4 seconds), the “Dispute open” badge, and the Dispute button gone, because a second dispute is not allowed.</li>
+<li>Three checks prove the business result, not just that a button was pressed: the confirmation message (a <strong>toast</strong>: a short message with <code>role="status"</code> that disappears after 4 seconds), the DISPUTE OPEN badge, and the Dispute button gone, because a second dispute is not allowed.</li>
 </ol>
 <p>The toast check comes straight after the click for a reason. It is visible for only 4 seconds, and the web-first assertion catches it while it is there.</p>
 

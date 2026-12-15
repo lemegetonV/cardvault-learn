@@ -45,7 +45,7 @@ ${code({ lang: 'typescript', title: 'tests/ui/learn/api-requests.spec.ts', src: 
     await expect(cardList).toContainText(\`•••• \${card.last4}\`);
   }
 ` })}
-<p>This is the end of a <strong>hybrid</strong> test, one that uses the API and the browser together. It first asks the cards service which cards alice has (the same two requests as above, keeping <code>items</code> as <code>apiCards</code>), then signs in on the page and opens <code>/cards</code>. The page must list as many cards as the API returned, and show each card’s last four digits. The <code>for...of</code> loop, from <a href="/learn/pw-typescript-basics/">TypeScript basics</a>, runs one assertion per card.</p>
+<p>This is the end of a <strong>hybrid</strong> test, one that uses the API and the browser together. It first asks the cards service which cards alice has (the same two requests as above, keeping <code>items</code> as <code>apiCards</code>), then signs in on the page and opens <code>/cards</code>. The page must list as many cards as the API returned, and show each card’s last four digits. The <code>for...of</code> loop, from <a href="/learn/pw-typescript-functions/">Functions, loops and imports</a>, runs one assertion per card.</p>
 <p>The expected values come from the API, not from the page, so the test checks that the web app shows the bank’s data faithfully. It would catch a page that dropped a card or mixed up numbers.</p>
 
 <h2>page.request versus request</h2>

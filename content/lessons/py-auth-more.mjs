@@ -65,7 +65,7 @@ ${checkYourself([
 ${doIt({
   task: '<p>A system has three roles: customer, support agent and admin, and three actions: view own cards, view any customer’s cards, delete a customer. Sketch the table of tests: which cells are allowed?</p>',
   hint: '<p>One row per role, one column per action, and a test for every cell, allowed or refused.</p>',
-  answer: '<p>Customer: own cards only. Support agent: own and any customer’s cards, no delete. Admin: all three, if the requirement says so. That is nine tests, and the six refusals matter as much as the three allowed cells.</p>',
+  answer: '<p>Customer: own cards only. Support agent: own and any customer’s cards, no delete. Admin: all three, if the requirement says so. That is nine tests: six allowed cells and three refusals (the customer’s two and the support agent’s delete). The refusals matter as much as the allowed cells.</p>',
 })}
 
 ${interview({

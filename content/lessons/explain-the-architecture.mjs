@@ -42,7 +42,7 @@ ${walk({
   ],
   caption: 'Draw in this order, talking as you go. If you are short of time, the browser, web app, a column of services and the two partners are enough.',
 })}
-<p>Draw while you talk, in the same order as the answer. Keep the labels short. If you are short of time, the browser, web app, a column of services and the two partners are enough.</p>
+<p>Keep the labels short: a word or two per box. The sentences belong in what you say.</p>
 
 ${keyIdea('<p>Always finish by connecting the architecture to testing. “Because purchases reach the history through events, our tests wait for them” shows far more understanding than another box on the diagram.</p>')}
 

@@ -35,7 +35,7 @@ def cards_running_low(cards):
 def test_cards_running_low():
     assert cards_running_low(cards_response["items"]) == ["4417"]
 ` })}
-<p>Card 2045 has $1,579.28 of $2,500.00 left, more than half; 4417 has $1,379.74 of $5,000.00, less than half. Once the loop works, you can offer the shorter form, a <a href="/learn/py-api-behaviours/">list comprehension</a>, which builds the same list in one line:</p>
+<p>Card 2045 has $1,579.28 of $2,500.00 left, more than half; 4417 has $1,379.74 of $5,000.00, less than half. Once the loop works, you can offer the shorter form, a <a href="/learn/py-parametrize/">list comprehension</a>, which builds the same list in one line:</p>
 ${code({ title: 'Example · task 1, shorter', src: `
 def cards_running_low(cards):
     return [card["last4"] for card in cards if card["available"] < card["limit"] / 2]
