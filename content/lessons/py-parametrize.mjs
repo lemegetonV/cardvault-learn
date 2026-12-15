@@ -1,14 +1,34 @@
-import { code, terminal, interview, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runPy, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 9,
   lede: 'The wallet has eight rules that can keep a card out. Writing eight almost identical tests would bury the rules in repeated code. pytest’s parametrize writes the test once and runs it once per row of data.',
-  youWill: 'You will be able to read and write a parametrized test, name its cases, and explain when parametrize helps.',
   body: `
 <h2>The repetition problem</h2>
 <p>Each eligibility test would do the same three things: create a customer with one card, ask the wallet about that card, and check the reason. Only the card, the verification flags and the expected reason change. That is a table of data, so pytest lets you write it as one.</p>
 
-<h2>The test</h2>
+<h2>Try it small</h2>
+<p>Here are four of the phone cases from <a href="/learn/py-test-design/">Test design techniques</a>, written once as a table. <code>@pytest.mark.parametrize</code> is a decorator, like <code>@pytest.fixture</code>; it tells pytest to run the test once per row.</p>
+${runPy({
+  file: 'test_phone_param_toy.py',
+  pytest: '-v --no-header test_phone_param_toy.py',
+  output: `============================= test session starts ==============================
+collecting ... collected 4 items
+
+test_phone_param_toy.py::test_phone_rule[valid] PASSED                   [ 25%]
+test_phone_param_toy.py::test_phone_rule[spaces] PASSED                  [ 50%]
+test_phone_param_toy.py::test_phone_rule[fewest-digits] PASSED           [ 75%]
+test_phone_param_toy.py::test_phone_rule[too-few-digits] PASSED          [100%]
+
+============================== 4 passed in 0.01s ===============================`,
+  task: '<p>Put a wrong expectation in one row: change <code>("+1", False)</code> to <code>("+1", True)</code>. Run it: only <code>test_phone_rule[too-few-digits] FAILED</code>, with <code>1 failed, 3 passed</code>. The id tells you which case broke, and the other rows still ran.</p>',
+})}
+<p>One function, four tests. Each row is its own test that passes or fails alone, which a <code>for</code> loop inside one test would not give you: there, the first failing value would stop the loop and hide the rest.</p>
+${predict('Delete the whole `ids=[...]` argument (and the comma before it) and run. What do the test names look like now?', '<p>pytest builds names from the values, such as <code>test_phone_rule[+447700900123-True]</code>. That works, but a readable id like <code>too-few-digits</code> says which rule failed without decoding values.</p>')}
+
+<h2>See it in CardVault</h2>
+<h3>The wallet eligibility test</h3>
 ${code({ title: 'tests/api/tests/test_wallet.py', src: `
 # Each row: the card and customer we create, and the reason we expect.
 # The rules come from the wallet's eligibility requirements.
@@ -107,12 +127,34 @@ def test_contact_details_are_checked(case):
 </ul>
 <p>JSON suits this suite because Python reads it with no extra library. Teams also use CSV files, which open in a spreadsheet, or YAML. The pattern is the same: the file holds the values, the test holds the steps.</p>
 
+${mixUp('<p>“A loop inside one test does the same job.” A loop stops at the first failing value, so you see one failure and the rest never run. Parametrize makes each row a separate test with its own result and name.</p>')}
 ${keyIdea('<p>Parametrize turns one test function into many tests, one per row of data. Use it when tests differ only in their inputs and expected results, and give every row a readable id.</p>')}
 
 ${testerEye('<p>This is <strong>data-driven testing</strong>. Rows can also come from a file, read into a list before the decorator, as the contact-details test in <a href="/learn/py-test-data/">Test data</a> does with JSON. Keep the rows visible in the test when there are only a few, because the data is the test.</p>')}
 
+${checkYourself([
+  {
+    q: 'A parametrized test has 6 rows and the 3rd fails. What does pytest report?',
+    options: ['1 failed, and the other rows are skipped', '1 failed, 5 passed', 'The whole test failed once', '6 failed'],
+    answer: 1,
+    why: '<p>Each row is a separate test, so the other five still run and pass. Only a loop inside one test would stop at the first failure.</p>',
+  },
+  {
+    q: 'In `@pytest.mark.parametrize("phone, expected", [...])`, what must match the names `phone` and `expected`?',
+    options: ['The ids', 'The test function’s parameter names', 'The file name', 'Nothing, they are labels'],
+    answer: 1,
+    why: '<p>pytest passes each row’s values into the parameters with those names. The ids only name the runs.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Add the two edge rows for the top of the range to the toy: 15 digits <code>"+123456789012345"</code> and 16 digits <code>"+1234567890123456"</code>, with ids <code>most-digits</code> and <code>too-many-digits</code>.</p>',
+  hint: '<p>Each row needs a value in the list and an id in the same position in <code>ids</code>. The rule allows at most 15 digits.</p>',
+  answer: '<p>Rows <code>("+123456789012345", True)</code> and <code>("+1234567890123456", False)</code>, and the two ids at the end of the list. The run shows six PASSED lines and <code>6 passed</code>.</p>',
+})}
+
 ${interview({
-  say: `<p>“I use pytest.mark.parametrize for data-driven tests. The wallet has a list of eligibility rules, so one test function takes the card set-up and the expected rejection reason, with one row per rule and readable ids. pytest reports each row as its own test, so a failure names the exact rule.”</p>`,
+  say: `<p>“In my practice project I use pytest.mark.parametrize for data-driven tests. The wallet has a list of eligibility rules, so one test function takes the card set-up and the expected rejection reason, with one row per rule and readable ids. pytest reports each row as its own test, so a failure names the exact rule.”</p>`,
   qa: [
     ['What does parametrize do?', '<p>It runs the same test function once for each set of arguments you list, reporting each run as a separate test.</p>'],
     ['Why give ids to parameters?', '<p>So test names and failure reports say which case it was, such as <code>[never-used]</code>, instead of a string built from the values.</p>'],
