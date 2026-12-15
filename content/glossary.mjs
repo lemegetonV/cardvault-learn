@@ -50,4 +50,12 @@ export const glossary = {
   idempotent: { word: 'idempotent', def: 'Safe to apply more than once: handling the same request or event twice leaves the data in the same state as once.', lesson: 'app-events' },
   dlq: { word: 'dead-letter queue', def: 'A side topic (such as `enrollment.dlq`) where a consumer sends an unreadable event so healthy events can keep moving.', lesson: 'app-events' },
   projection: { word: 'local copy', def: 'A service’s own copy of facts owned by another service, kept up to date from Kafka events instead of cross-database reads.', lesson: 'app-data' },
+  terminal: { word: 'terminal', def: 'A text window where you type commands for your computer to run and read its answers back.', lesson: 'setup-terminal' },
+  path: { word: 'path', def: 'The address of a folder or file on your computer, with names separated by `/`, such as `~/cardvault/tests/api`.', lesson: 'setup-terminal' },
+  repository: { word: 'repository', def: 'A project folder tracked by Git, holding both the files and the history of every change.', lesson: 'setup-git' },
+  clone: { word: 'clone', def: 'Downloading a full copy of a Git repository onto your computer, ready to run or edit.', lesson: 'setup-git' },
+  commit: { word: 'commit', def: 'One saved snapshot of changes in a Git repository, with a short ID and a message saying why.', lesson: 'setup-git' },
+  'virtual environment': { word: 'virtual environment', def: 'A private folder (usually `.venv`) holding one project’s Python libraries so projects do not clash with each other.', lesson: 'setup-python' },
+  pip: { word: 'pip', def: 'Python’s package installer: it downloads libraries listed in `requirements.txt` into your virtual environment.', lesson: 'setup-python' },
+  container: { word: 'container', def: 'A small, sealed box that Docker runs with a program and everything it needs inside, so it behaves the same on any laptop.', lesson: 'run-locally' },
 };
