@@ -101,7 +101,7 @@ export function sleepVsWait() {
     l += `<rect class="box-plain" x="${x0}" y="${y + 6}" width="${at(ready) - x0}" height="28" rx="6"/>`;
     l += text(x0 + 10, y + 25, 'rows loading', 't-mono', 'start');
     l += `<rect class="${cls}" x="${at(stop) - 3}" y="${y}" width="6" height="40" rx="3"/>`;
-    l += text(at(Math.max(ready, stop)) + 12, y + 26, note, `t-sm ${cls === 'box-stop' ? 't-stop' : 't-accent'}`, 'start');
+    l += text(at(Math.max(ready, stop)) + 12, y + 26, note, `t-sm t-halo ${cls === 'box-stop' ? 't-stop' : 't-accent'}`, 'start');
     return l;
   };
   b += lane(50, 'Sleep 2 s, quick day', 0.8, 2, 'box-bank', 'passes, 1.2 s wasted');
@@ -211,14 +211,14 @@ export function classAnatomy() {
   b += `<rect class="zone" x="300" y="16" width="540" height="308" rx="16"/>`;
   b += text(320, 42, 'export class LoginPage', 't-sm', 'start');
   b += text(320, 60, 'a template; each new LoginPage(page) makes one object', 't-mono', 'start');
-  b += box(320, 76, 500, 66, 'Fields', { kind: 'plain', sub: 'what it holds: page, username, password, signInButton, error' });
-  b += box(320, 156, 500, 66, 'constructor(page)', { kind: 'plain', sub: 'runs once, on new: builds each locator and stores it' });
-  b += box(320, 236, 500, 66, 'Methods', { kind: 'plain', sub: 'what it does: open(), signIn(username, password)' });
-  b += box(20, 156, 220, 66, 'new LoginPage(page)', { kind: 'plain', sub: 'a fixture makes it', cls: 't-md' });
-  b += arrow([[240, 189], [316, 189]]);
-  b += box(20, 236, 220, 66, 'a test', { kind: 'plain', sub: 'loginPage.signIn(...)', cls: 't-md' });
-  b += arrow([[240, 269], [316, 269]]);
-  b += arrow([[570, 156], [570, 146]]);
-  b += text(580, 151, 'fills', 't-sm t-muted', 'start');
+  b += box(320, 76, 500, 60, 'Fields', { kind: 'plain', sub: 'what it holds: page, username, password, signInButton, error' });
+  b += box(320, 162, 500, 60, 'constructor(page)', { kind: 'plain', sub: 'runs once, on new: builds each locator and stores it' });
+  b += box(320, 248, 500, 60, 'Methods', { kind: 'plain', sub: 'what it does: open(), signIn(username, password)' });
+  b += box(20, 162, 220, 60, 'new LoginPage(page)', { kind: 'plain', sub: 'a fixture makes it', cls: 't-md' });
+  b += arrow([[240, 192], [316, 192]]);
+  b += box(20, 248, 220, 60, 'a test', { kind: 'plain', sub: 'loginPage.signIn(...)', cls: 't-md' });
+  b += arrow([[240, 278], [316, 278]]);
+  b += arrow([[570, 162], [570, 140]]);
+  b += text(580, 155, 'fills', 't-sm t-muted', 'start');
   return svg(W, H, 'A class has three parts. Fields are the values each object holds. The constructor runs once when new LoginPage(page) is called and fills the fields with locators. Methods are the actions a test calls, such as signIn.', b);
 }
