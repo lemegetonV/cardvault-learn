@@ -13,13 +13,13 @@ export function business() {
   b += arrow([[160, 125], [296, 125]]);
   b += text(228, 115, 'uses the app');
   b += arrow([[490, 108], [540, 108], [540, 48], [606, 48]], 'ln', 'ah', { start: true });
-  b += text(548, 38, 'add a card · confirm', 't-sm', 'start');
+  b += text(532, 40, 'add a card · confirm', 't-sm', 'end');
   b += arrow([[606, 202], [540, 202], [540, 142], [494, 142]]);
-  b += text(548, 222, 'approve this purchase?', 't-sm', 'start');
+  b += text(532, 222, 'approve this purchase?', 't-sm', 'end');
   return svg(W, H, 'The customer uses CardVault Bank. The bank talks to the wallet company and the card network.', b);
 }
 
-/** The whole system: browser, web app, five services, database, message bus, partners. */
+/** The whole system: browser, web app, six services, database, message bus, partners. */
 export function system() {
   const W = 900, H = 490;
   const sx = 400, sw = 240, sh = 48;
@@ -51,13 +51,13 @@ export function system() {
   b += box(sx + 128, bottom + 30, 112, 52, 'Message bus', { kind: 'event', cls: 't-md', sub: 'Kafka' });
   // Outside companies.
   const cardsY = sy(1) + sh / 2, walletY = sy(3) + sh / 2;
-  b += box(730, cardsY - 28, 150, 56, 'Card network', { kind: 'mock', cls: 't-md', sub: 'outside' });
-  b += box(730, walletY - 28, 150, 56, 'Wallet company', { kind: 'mock', cls: 't-md', sub: 'outside' });
-  b += arrow([[730, cardsY], [sx + sw + 4, cardsY]]);
-  b += text(686, cardsY - 8, 'purchases', 't-sm');
-  b += arrow([[726, walletY], [sx + sw + 4, walletY]], 'ln', 'ah', { start: true });
-  b += text(686, walletY - 8, 'enrol cards', 't-sm');
-  return svg(W, H, 'The browser talks to the web app, which calls five backend services. The services share a database server and a message bus. The card network and the wallet company are outside.', b);
+  b += box(752, cardsY - 28, 140, 56, 'Card network', { kind: 'mock', cls: 't-md', sub: 'outside' });
+  b += box(752, walletY - 28, 140, 56, 'Wallet company', { kind: 'mock', cls: 't-md', sub: 'outside' });
+  b += arrow([[752, cardsY], [sx + sw + 4, cardsY]]);
+  b += text(708, cardsY - 8, 'purchases', 't-sm t-halo');
+  b += arrow([[748, walletY], [sx + sw + 4, walletY]], 'ln', 'ah', { start: true });
+  b += text(708, walletY - 8, 'enrol cards', 't-sm t-halo');
+  return svg(W, H, 'The browser talks to the web app, which calls six backend services. The services share a database server and a message bus. The card network and the wallet company are outside.', b);
 }
 
 /** Two ways services talk: a direct call, and an event on the message bus. */
@@ -215,12 +215,12 @@ export function systemWalk() {
     + box(sx, bottom + 30, 112, 52, 'Database', { kind: 'plain', cls: 't-md', sub: 'Postgres' })
     + box(sx + 128, bottom + 30, 112, 52, 'Message bus', { kind: 'event', cls: 't-md', sub: 'Kafka' }));
   const cardsY = sy(1) + sh / 2, walletY = sy(3) + sh / 2;
-  b += at(4, box(730, cardsY - 28, 150, 56, 'Card network', { kind: 'mock', cls: 't-md', sub: 'outside' })
-    + arrow([[730, cardsY], [sx + sw + 4, cardsY]])
-    + text(686, cardsY - 8, 'purchases', 't-sm')
-    + box(730, walletY - 28, 150, 56, 'Wallet company', { kind: 'mock', cls: 't-md', sub: 'outside' })
-    + arrow([[726, walletY], [sx + sw + 4, walletY]], 'ln', 'ah', { start: true })
-    + text(686, walletY - 8, 'enrol cards', 't-sm'));
+  b += at(4, box(752, cardsY - 28, 140, 56, 'Card network', { kind: 'mock', cls: 't-md', sub: 'outside' })
+    + arrow([[752, cardsY], [sx + sw + 4, cardsY]])
+    + text(708, cardsY - 8, 'purchases', 't-sm t-halo')
+    + box(752, walletY - 28, 140, 56, 'Wallet company', { kind: 'mock', cls: 't-md', sub: 'outside' })
+    + arrow([[748, walletY], [sx + sw + 4, walletY]], 'ln', 'ah', { start: true })
+    + text(708, walletY - 8, 'enrol cards', 't-sm t-halo'));
   return svg(W, H, 'The browser talks to the web app, which calls six backend services. The services share a database server and a message bus. The card network and the wallet company are outside the bank.', b);
 }
 
