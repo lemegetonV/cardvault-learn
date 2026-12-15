@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, table } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, table, checkYourself, mixUp } from '../../src/components.mjs';
+import { runPy, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'A phone number field accepts millions of possible values, and you can test perhaps ten. Test design techniques are the reasoning that picks those ten, so each test checks something the others do not. Interviewers ask for them by name, and this lesson shows each one on CardVault.',
-  youWill: 'You will be able to explain equivalence partitioning, boundary value analysis, decision tables and state transition testing, and apply each to a CardVault rule.',
+  lede: 'A phone number field accepts millions of possible values, and you can test perhaps ten. Test design techniques are the reasoning that picks those ten, so each test checks something the others do not. Interviewers ask for them by name, and this page shows each one on CardVault.',
   body: `
 <h2>Why pick tests on purpose</h2>
 <p>Testing every possible input is impossible, and testing random inputs wastes effort: ten valid phone numbers check the same thing ten times. The techniques below all do the same job. They split the inputs into groups the app should treat the same way, then pick the few values most likely to expose a mistake. Every expected result comes from the rule, which is why you always start by reading the rule.</p>
@@ -30,7 +30,22 @@ ${table(['Digits', 'Example', 'Expected', 'Why'], [
   ['15', '`+123456789012345`', 'Accepted', 'The highest allowed'],
   ['16', '`+1234567890123456`', 'Refused', 'One above the highest'],
 ])}
-<p>The suite keeps all of these cases, partitions and boundaries together, in one data file, and runs them with one test. You met that test in <a href="/learn/py-test-data/">Test data</a>:</p>
+<h2>Try it small</h2>
+<p>Here is the rule as a pattern, and the values from the two tables above. Run it and check that each answer matches the table.</p>
+${runPy({
+  file: 'phone_rule.py',
+  output: `accepted +447700900123
+refused  447700900123
+refused  +05550100101
+refused  +44 7700 900123
+refused  +1
+accepted +12
+accepted +123456789012345
+refused  +1234567890123456`,
+  task: '<p>Pretend a developer made a mistake: change <code>{1,14}</code> to <code>{1,13}</code> and run it. Only one line changes, <code>+123456789012345</code> becomes <code>refused</code>. A test with a “typical” 12-digit number would never notice; the boundary value does.</p>',
+})}
+<p>The pattern is written with <code>re</code>, Python’s module for text patterns; you do not need to read it closely. What matters is that each case was chosen by a technique, and its expected result came from the rule, before running anything.</p>
+<p>The suite keeps these cases, partitions and boundaries together, in one data file. <a href="/learn/py-parametrize/">Many cases with parametrize</a> shows the one test that runs them all:</p>
 ${code({ title: 'tests/api/data/contact_details.json', lang: 'json', src: `
   {"case": "phone with 16 digits, one too many", "changes": {"phone": "+1234567890123456"}, "expected_status": 422},
   {"case": "phone with 15 digits, the most allowed", "changes": {"phone": "+123456789012345"}, "expected_status": 200},
@@ -60,12 +75,35 @@ ${table(['Technique', 'Idea', 'When it helps'], [
   ['Error guessing', 'Use experience to try what often breaks: empty values, very long text, special characters, a repeated request', 'After the systematic techniques, as a final sweep'],
 ])}
 
+${predict('A discount code field accepts 4 to 8 letters. Using boundary value analysis, which lengths do you test?', '<p>3, 4, 8 and 9: the lowest and highest allowed, and one beyond each. Add one partition per way of being wrong, such as digits or an empty value, and you have a small set where every test has a reason.</p>')}
+${mixUp('<p>“More test cases means better testing.” Ten valid phone numbers test the same partition ten times. Eight well-chosen values, one per partition plus the boundaries, find more mistakes with less code to maintain.</p>')}
 ${keyIdea('<p>Split the inputs into groups the rule treats alike and test one of each (partitions), test both sides of every edge (boundaries), list the combinations of conditions (decision tables), and test the allowed and forbidden moves between statuses (state transitions).</p>')}
 
 ${testerEye('<p>Each technique gives you a reason for every test. When a reviewer asks why a test exists, “it is the upper boundary of the digit count” is a better answer than “it seemed like a good idea”.</p>')}
 
+${checkYourself([
+  {
+    q: 'The limit is 10,000 cents. Which pair of purchases best tests the edge?',
+    options: ['5,000 and 50,000', '10,000 and 10,001', '0 and 10,000', '9,000 and 11,000'],
+    answer: 1,
+    why: '<p>10,000 is on the edge and must be approved; 10,001 is just beyond and must be declined. The other pairs would pass even if the code used <code>&lt;</code> instead of <code>&lt;=</code>.</p>',
+  },
+  {
+    q: 'Why does each row of the eligibility decision table change only one condition from the eligible row?',
+    options: ['To keep the table short', 'So a refusal can only be caused by that one condition, which proves it is checked', 'Because the API takes one condition at a time', 'Because 32 rows would not fit'],
+    answer: 1,
+    why: '<p>If a row changed two conditions, a refusal would not tell you which one the app checked. Changing one at a time proves each condition on its own; shortness is a side effect.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Add two error-guessing cases to the toy’s list: an empty value <code>""</code> and a number with a dash, <code>"+44-7700900123"</code>. Decide the expected answer from the rule before you run it.</p>',
+  hint: '<p>The rule allows only a <code>+</code> followed by digits.</p>',
+  answer: '<p>Both print <code>refused</code>: the empty value has no <code>+</code>, and a dash is not a digit. Your expectation came from the rule, and the run confirmed it.</p>',
+})}
+
 ${interview({
-  say: `<p>“I choose cases with the standard techniques. For a phone field I split the inputs into equivalence partitions, one valid and one per way of being invalid, and test the boundaries of the length: 1, 2, 15 and 16 digits. For rules with several conditions, like wallet eligibility, I use a decision table where each row flips one condition. For anything with statuses, like a card, I test the allowed and forbidden transitions. In the suite those cases are data rows, run by one parametrized test.”</p>`,
+  say: `<p>“In my practice project I choose cases with the standard techniques. For a phone field I split the inputs into equivalence partitions, one valid and one per way of being invalid, and test the boundaries of the length: 1, 2, 15 and 16 digits. For rules with several conditions, like wallet eligibility, I use a decision table where each row flips one condition. For anything with statuses, like a card, I test the allowed and forbidden transitions. In the suite those cases are data rows, run by one parametrized test.”</p>`,
   qa: [
     ['What is the difference between equivalence partitioning and boundary value analysis?', '<p>Partitioning groups inputs the app should treat alike and tests one value per group. Boundary analysis then tests the edges of each range, and just beyond them, because off-by-one mistakes happen there. They are used together.</p>'],
     ['A field accepts ages from 18 to 65. Which values do you test?', '<p>Boundaries 17, 18, 65 and 66, one typical valid value such as 30, and invalid partitions such as empty, negative, a decimal and text.</p>'],
