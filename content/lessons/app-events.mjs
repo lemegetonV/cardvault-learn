@@ -1,33 +1,51 @@
-import { code, figure, interview, keyIdea, shot, table, testerEye } from '../../src/components.mjs';
+import { code, figure, interview, checkYourself, keyIdea, mixUp, shot, table, testerEye } from '../../src/components.mjs';
+import { walk, runPy, predict, doIt, w } from '../../src/blocks.mjs';
+import { eventWalk } from '../diagrams/journeys.mjs';
 import { topicMap } from '../diagrams/app.mjs';
 
 export default {
   minutes: 9,
-  lede: 'In the purchase and wallet flows you saw gold arrows: events on the message bus. This lesson opens up that bus. It covers the five kinds of news CardVault’s services share, what one event looks like, and why events can arrive late, twice or out of step.',
-  youWill: 'You will be able to name CardVault’s topics, say who sends and who listens to each, and explain what that means for tests.',
+  lede: 'In the wallet and purchase flows you saw gold arrows on the message bus. This page opens up how CardVault’s services share news through Kafka, what one event envelope looks like, and why every consumer must ignore duplicates.',
   body: `
-<h2>Why services announce things</h2>
-<p>When a card is reported lost, Wallet must pause the card in the checkout wallet. Cards could call Wallet directly, but then Cards would need to know every service that cares, and it would fail whenever one of them was down.</p>
-<p>Instead, Cards <strong>announces</strong> the change once, on the message bus, and carries on. Any service that cares listens and reacts in its own time. CardVault’s message bus is <strong>Kafka</strong>. Locally and on stage it runs as <strong>Redpanda</strong>, a program that speaks the same language as Kafka, so every Kafka tool works with it.</p>
+<h2>Why services announce events</h2>
+<p>When alice reports card <code>4417</code> lost, Wallet must suspend that card in the checkout wallet. Cards could call Wallet directly, but then Cards would need to know every service that cares and would struggle whenever one was down.</p>
+<p>Instead, Cards publishes an ${w('event')} on a Kafka ${w('topic')} and moves on. Any interested service listens and reacts in its own time. Locally and on ${w('stage')}, CardVault runs Redpanda, a broker that speaks the Kafka protocol so standard Kafka tools work with it.</p>
 
-<h2>The words you need</h2>
-${table(['Word', 'What it means in CardVault'], [
-  ['Event', 'One short message about something that already happened, such as “card 4417 was reported lost”.'],
-  ['Topic', 'A named stream of one kind of event, such as `card.lifecycle`. Services send to a topic and listen to a topic, never to each other.'],
-  ['Producer and consumer', 'The service that sends to a topic, and a service that listens to it.'],
-  ['Key', 'A label on each event that decides its place in the topic. CardVault uses the card’s ID, so all events about one card stay in order.'],
-  ['Partition', 'A topic is split into parts (three in CardVault) so it can be read in parallel. Events with the same key always go to the same part.'],
-])}
+<h2>One event from producer to consumer</h2>
+<p>Press <b>Start</b> to trace a <code>CARD_LOST</code> event from Cards to Wallet, including what happens on a repeat or a bad message.</p>
+${walk({
+  id: 'event-walk',
+  svg: eventWalk(),
+  steps: [
+    {
+      title: 'Producer wraps the event',
+      note: 'Cards (`card-service`) wraps the `CARD_LOST` facts in CardVault’s standard JSON envelope with a fresh `event_id` and tags the message with key `card_id`.',
+    },
+    {
+      title: 'Kafka picks a partition by key',
+      note: 'Each CardVault topic has three partitions. Kafka hashes the key (`card_id` on card topics, `customer_id` on `contact.updated`) so every event for the same card lands in the same partition and stays in order.',
+    },
+    {
+      title: 'Consumer reads at-least-once',
+      note: 'Wallet (`enrollment-service`) reads from `card.lifecycle`. Kafka promises at-least-once delivery: after a restart or timeout, the same event can arrive again.',
+    },
+    {
+      title: 'Consumer checks its inbox of seen IDs',
+      note: 'Wallet records each handled `event_id` in its database. If the ID is new, it updates its local card copy and suspends the wallet card. If it was already seen, it skips the repeat.',
+    },
+    {
+      title: 'Unreadable events go to the DLQ',
+      note: 'If an event fails schema checks or has an unknown envelope version, the consumer retries three times and then moves it to the dead-letter queue (`enrollment.dlq` or `wallet.txn.dlq`) so healthy events are not blocked.',
+    },
+  ],
+  caption: 'Green is CardVault Bank, gold is Kafka, plain is the consumer’s database, and red is the dead-letter queue.',
+})}
 
-<h2>The five topics</h2>
-${figure({ svg: topicMap(), caption: 'Green boxes are services, gold boxes are topics. Cards is the busiest sender; Wallet listens to two topics.' })}
-<p>Read each row as a sentence. <em>Cards tells Wallet about card changes</em>, so a lost card is paused in the wallet. <em>Cards tells Transactions about every purchase decision and every settlement</em>, which is how alice’s transaction list is built. <em>Profile tells Wallet when an email or phone changes</em>, because an unverified contact makes cards leave the wallet. <em>Wallet tells Cards when a wallet status changes</em>, so Cards knows which wallet cards may pay.</p>
-<p>Two more topics exist as safety nets: <code>enrollment.dlq</code> and <code>wallet.txn.dlq</code>. A <strong>dead-letter queue</strong> (DLQ) is where a consumer puts an event it cannot read, instead of getting stuck on it forever.</p>
-
-<h2>What one event looks like</h2>
-${shot({ src: 'kafka-message.png', alt: 'Redpanda Console showing one card.lifecycle message: key is the card ID, partition 0, offset 0, and the JSON value with payload, version, event_id, event_type, occurred_at and correlation_id.', caption: 'One event in Redpanda Console on a local stack: a card became active when the demo data was loaded.' })}
-<p>Every CardVault event has the same outer shape, called the <strong>envelope</strong>, with the details inside <code>payload</code>:</p>
-${code({ lang: 'json', title: 'An event on card.lifecycle (shortened)', src: `
+<h2>The five topics and the envelope</h2>
+${figure({ svg: topicMap(), caption: 'CardVault’s five main topics (3 partitions each), plus two dead-letter queues: enrollment.dlq and wallet.txn.dlq.' })}
+<p>All four card, purchase and wallet topics use <code>card_id</code> as their key; <code>contact.updated</code> uses <code>customer_id</code>. Every event shares the same six-field outer envelope, with topic details inside <code>payload</code>:</p>
+${shot({ src: 'kafka-message.png', alt: 'Redpanda Console showing one card.lifecycle message: key is the card ID, partition 0, offset 0, and the JSON value with payload, version, event_id, event_type, occurred_at and correlation_id.', caption: 'A real card.lifecycle event in Redpanda Console on a local stack.' })}
+${code({ lang: 'json', title: 'An event on card.lifecycle', src: `
 {
   "event_id": "3adab5c0-74cd-4f0e-9a9c-aaf7cf10e1ef",
   "event_type": "card.lifecycle",
@@ -35,49 +53,86 @@ ${code({ lang: 'json', title: 'An event on card.lifecycle (shortened)', src: `
   "occurred_at": "2026-11-28T09:17:52.286929Z",
   "correlation_id": "a425f1b3-1fa6-4dab-a234-cf113dc913ba",
   "payload": {
-    "event": "CARD_ACTIVATED",
     "card_id": "ca4d0000-a11c-4000-8000-000000000001",
     "customer_id": "a11ce000-0000-4000-8000-000000000001",
-    "product": "CREDIT",
+    "event": "CARD_ACTIVATED",
     "status": "ACTIVE",
-    "last4": "4417"
+    "product": "CREDIT",
+    "last4": "4417",
+    "expiry": "2029-06",
+    "last_used_at": "2026-11-26T09:17:52Z"
   }
 }` })}
-<ul>
-<li><code>event_id</code> is unique for every event. Consumers remember the IDs they have handled, so a repeat is ignored.</li>
-<li><code>event_type</code> is the topic name, and <code>version</code> is the version of the payload’s shape.</li>
-<li><code>correlation_id</code> is shared by everything one customer action caused, across every service, so you can follow a single action through the logs.</li>
-<li>The payload of <code>card.lifecycle</code> says what happened: <code>CARD_ACTIVATED</code>, <code>CARD_LOST</code>, <code>CARD_REISSUED</code>, <code>CARD_CLOSED</code> or <code>CARD_USED</code>. Notice there is no card number: only the last four digits ever leave Cards.</li>
-</ul>
-<p>The exact shape of every payload is published as a JSON Schema in the CardVault repository (<code>docs/events/</code>), which is what a contract test checks events against.</p>
+${table(['Envelope field', 'What it is for'], [
+  ['`event_id`', 'Unique UUID for this event. Consumers check it to ignore duplicates.'],
+  ['`event_type`', 'The topic name, such as `card.lifecycle` or `txn.cleared`.'],
+  ['`version`', 'Schema version of the envelope (currently `1`).'],
+  ['`occurred_at`', 'When the event happened, in UTC.'],
+  ['`correlation_id`', 'Shared across every call and event caused by one customer action, so you can trace it in logs.'],
+  ['`payload`', 'The event’s facts. On `card.lifecycle`, `event` is `CARD_ACTIVATED`, `CARD_LOST`, `CARD_REISSUED`, `CARD_CLOSED` or `CARD_USED`, with only `last4` (never the full card number).'],
+])}
+${mixUp('<p>“Kafka guarantees every event is delivered once and in global order.” Neither is true. Delivery is <strong>at-least-once</strong> (so consumers must be ' + w('idempotent') + '), and order holds only inside one ' + w('partition') + ' (same key), never across different cards.</p>')}
 
-${keyIdea('<p>Events are facts about the past, keyed by card. A service announces once, and every interested service reacts later, in order for each card.</p>')}
+<h2>Try it small: why duplicates must be ignored</h2>
+<p>Suppose Kafka delivers the same <code>$10.00</code> refund event (<code>evt-102</code>) twice after a consumer restart. Press <b>Run</b> to see how checking <code>event_id</code> keeps the refund total accurate.</p>
+${runPy({
+  file: 'event_inbox.py',
+  output: `apply evt-101 (SETTLE 2500) -> refunded=0
+apply evt-102 (REFUND 1000) -> refunded=1000
+skip  evt-102 (REFUND 1000) - already handled
+apply evt-103 (REFUND 500) -> refunded=1500
+Final: cleared=2500 cents, refunded=1500 cents`,
+  task: '<p>Press <b>Change the code</b> and change <code>CHECK_DUPLICATES = True</code> to <code>CHECK_DUPLICATES = False</code>. Run it again: <code>evt-102</code> is applied twice and <code>Final: cleared=2500 cents, refunded=2500 cents</code>. Ignoring duplicates prevented a $10.00 over-refund.</p>',
+})}
+${predict('With `CHECK_DUPLICATES = True`, change the third row’s `"event_id"` from `"evt-102"` to `"evt-104"` (same `REFUND` and `1000`). What does `Final` print?', '<p><code>Final: cleared=2500 cents, refunded=2500 cents</code>. A new <code>event_id</code> means a genuinely separate refund of $10.00, not a redelivery of <code>evt-102</code>, so the consumer applies it.</p>')}
 
-<h2>Late, twice, or in order</h2>
-<p>Three behaviours follow from this design, and each one shapes how you test:</p>
-<ul>
-<li><strong>Late.</strong> A consumer reads an event a moment after it was sent, usually well under a second. Until then the screens show the old state.</li>
-<li><strong>Twice.</strong> Kafka promises every event arrives <em>at least once</em>. After a crash, an event can arrive again, so every consumer must ignore one it has already handled. A purchase must never appear twice in the list.</li>
-<li><strong>In order, per card.</strong> Events with the same key stay in order, so “card lost” is never handled after “card reissued” for the same card. There is no order promise between two different cards.</li>
-</ul>
+${keyIdea('<p>Services share facts through five keyed Kafka topics using one six-field envelope. Because delivery is at-least-once and asynchronous, consumers ignore duplicate <code>event_id</code>s, send broken messages to a ' + w('dlq') + ', and tests wait with a timeout.</p>')}
+${testerEye('<p>Never assert on an event-driven change immediately: poll until it arrives or times out. Verify the topic, key and schema, and replay an event to confirm nothing is applied twice. You will write these tests in <a href="/learn/py-kafka-events/">Testing Kafka and event flows</a>.</p>')}
 
-<h2>Seeing the events yourself</h2>
-<p>On a local stack, Redpanda Console runs at <code>http://localhost:8080</code>. Open <strong>Topics</strong>, pick one, and every event is listed with its key, partition and value. Report a card lost in the app and a new <code>CARD_LOST</code> event appears on <code>card.lifecycle</code>, then an <code>enrollment.changed</code> with <code>SUSPENDED</code> a couple of seconds later. On the stage server the console is not public.</p>
+${checkYourself([
+  {
+    q: 'Why does CardVault key `card.lifecycle` events by `card_id`?',
+    options: [
+      'So all events for every customer stay in one global order',
+      'So all events about the same card go to the same partition and are handled in order',
+      'So Kafka deletes duplicate events automatically',
+      'So the full card number does not need to be stored',
+    ],
+    answer: 1,
+    why: '<p>Kafka routes identical keys to the same partition, preserving order per card (for example <code>CARD_LOST</code> before <code>CARD_REISSUED</code>). Order across different cards is not guaranteed, and consumers still deduplicate by <code>event_id</code>.</p>',
+  },
+  {
+    q: 'A consumer receives a message on `card.lifecycle` whose `payload` is missing required fields. What happens?',
+    options: [
+      'The consumer crashes and stops the whole service',
+      'The consumer silently deletes it on the first try',
+      'After three retries, the consumer moves it to `enrollment.dlq` so other events keep moving',
+      'Cards sends a `422` error back to the browser',
+    ],
+    answer: 2,
+    why: '<p>Malformed events are retried three times and then sent to the dead-letter queue (<code>enrollment.dlq</code> or <code>wallet.txn.dlq</code>). That stops one bad message from blocking the partition forever.</p>',
+  },
+  {
+    q: 'Which field in the envelope lets you follow one customer action across logs and events in different services?',
+    options: ['`event_id`', '`version`', '`correlation_id`', '`occurred_at`'],
+    answer: 2,
+    why: '<p><code>correlation_id</code> stays the same across every request and event triggered by one customer action. <code>event_id</code> is unique per event (used for deduplication), <code>version</code> is the schema version, and <code>occurred_at</code> is the UTC timestamp.</p>',
+  },
+])}
 
-${testerEye(`<ul>
-<li>Never check a result that depends on an event straight away. Wait for it, with a time limit.</li>
-<li>Check the event itself: right topic, right key, right payload, and a shape that matches the schema.</li>
-<li>Repeat an event, or stop a consumer and start it again, and check nothing is applied twice.</li>
-</ul>
-<p>The API track turns each of these into tests in <a href="/learn/py-kafka-events/">Testing Kafka and event flows</a>.</p>`)}
+${doIt({
+  task: '<p>In <code>event_inbox.py</code>, keep <code>CHECK_DUPLICATES = True</code> and append a copy of <code>evt-101</code> (<code>{"event_id": "evt-101", "event_type": "txn.cleared", "kind": "SETTLE", "amount": 2500}</code>) to the end of <code>EVENTS</code>. Predict the new line and <code>Final</code>, then press <b>Run</b>.</p>',
+  hint: '<p><code>seen</code> already contains <code>"evt-101"</code> from the first event, so the loop hits <code>continue</code>.</p>',
+  answer: `<pre><code>skip  evt-101 (SETTLE 2500) - already handled
+Final: cleared=2500 cents, refunded=1500 cents</code></pre><p>Because <code>evt-101</code> is already in <code>seen</code>, it is skipped and the final totals do not change.</p>`,
+})}
 
 ${interview({
-  say: `<p>“Services share state changes through Kafka. There are five topics. Card lifecycle changes go from the card service to the enrolment service, which suspends or removes wallet cards. Purchase decisions and settlements go from cards to the transactions service, which builds the customer’s history. Contact changes go from profile to enrolment, and wallet status changes go back to cards.</p>
-<p>Events use one envelope with an event ID, type, version, timestamp and correlation ID, and they are keyed by card ID so order holds per card. Delivery is at-least-once, so consumers dedupe by event ID, and tests wait for results instead of checking once.”</p>`,
+  say: `<p>“CardVault services share state changes through five Kafka topics with three partitions each: card.lifecycle, auth.decided, txn.cleared, contact.updated and enrollment.changed, plus two dead-letter queues. Every message uses one envelope with event_id, event_type, version, occurred_at, correlation_id and payload. Card topics are keyed by card_id for per-card order. Delivery is at-least-once, so consumers deduplicate by event_id, and tests poll rather than checking immediately.”</p>`,
   qa: [
-    ['Why use events instead of calling the other service?', '<p>The sender does not need to know who cares, and it keeps working when a listener is down: the event waits on the topic until the listener comes back. The cost is that results appear a moment later, and the system has to cope with repeats.</p>'],
-    ['What does at-least-once delivery mean for a tester?', '<p>The same event can arrive more than once, so the consumer must be idempotent: handling it twice has the same effect as once. I would test it by replaying an event and checking that the record did not change and nothing was duplicated.</p>'],
-    ['How do you keep events about one card in order?', '<p>Use the card ID as the key. Kafka sends every event with the same key to the same partition, and a partition is read in order. Events about different cards can still be processed in any order.</p>'],
+    ['What does at-least-once delivery mean for your tests?', '<p>The same event can arrive twice after a restart or retry, so consumers must be idempotent. I test it by replaying an event and asserting that balances, counts and rows do not duplicate.</p>'],
+    ['Why send malformed events to a dead-letter queue instead of retrying forever?', '<p>A message with a bad schema will never pass validation. Retrying forever would block every healthy event behind it in that partition; moving it to the DLQ keeps the queue moving and preserves the evidence.</p>'],
+    ['How do you keep events for one card in order?', '<p>Use <code>card_id</code> as the Kafka message key. Every event with the same key lands in the same partition, and a partition is consumed in order.</p>'],
   ],
 })}
 `,

@@ -1,88 +1,139 @@
-import { sequence, interview, table, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
+import { interview, checkYourself, table, keyIdea, shot, testerEye, mixUp, tryIt, watchIt } from '../../src/components.mjs';
+import { walk, runPy, predict, doIt, w } from '../../src/blocks.mjs';
+import { purchaseWalk } from '../diagrams/journeys.mjs';
 
 export default {
-  minutes: 10,
-  lede: 'A purchase is where the money moves. This lesson follows one wallet payment from the shop’s checkout to the customer’s transactions list, and explains the two stages every card payment goes through: approval and settlement.',
-  youWill: 'You will be able to explain how a purchase is approved, held, settled and recorded.',
+  minutes: 9,
+  lede: 'A purchase is where the money moves. Every card payment has two stages: an instant approval that holds the money, and a later clearing step that settles, reverses or refunds it. This page walks through both and lets you run CardVault’s status rules in Python.',
   body: `
-<h2>Two stages: approve now, charge later</h2>
-<p>When you pay by card, the money does not leave your account at once. First the bank <strong>authorises</strong> the purchase: it says yes or no in a fraction of a second and puts the amount aside. This set-aside money is called a <strong>hold</strong>. Days later the shop’s payment is finalised and the bank <strong>settles</strong> it: the hold turns into a real charge, sometimes for a slightly different amount.</p>
-<p>That is why a card shows an <strong>available</strong> amount separate from its limit. Available is the limit minus everything that is held or charged.</p>
+<h2>Approve now, clear later</h2>
+<p>When alice taps a wallet card at a shop, the money does not leave her account straight away. First comes ${w('authorisation')}: the bank says <code>APPROVED</code> or <code>DECLINED</code> in milliseconds and puts a ${w('hold')} on the amount.</p>
+<p>Later, the card network sends a clearing record. Usually that is ${w('settlement')}, which turns the hold into a real charge (sometimes for a slightly different amount, like a tip or fuel). It can also be a reversal before settling, or a refund afterwards.</p>
 
-<h2>One purchase, step by step</h2>
-${sequence({
-  id: 'purchase-flow',
-  label: 'A wallet purchase from the shop to the transactions list',
-  actors: [
-    { id: 'n', label: 'Card network', kind: 'mock' },
-    { id: 'c', label: 'Cards', kind: 'bank' },
-    { id: 'k', label: 'Message bus', kind: 'event' },
-    { id: 't', label: 'Transactions', kind: 'bank' },
-    { id: 'b', label: 'Customer (web)', kind: 'plain' },
-  ],
+<h2>Six steps from checkout to your list</h2>
+<p>Press <b>Start</b> to follow a $25.00 wallet purchase from the shop to alice’s Transactions screen. Notice how Cards decides the money while Transactions builds the customer’s history from ${w('event', 'events')}.</p>
+${walk({
+  id: 'purchase-walk',
+  svg: purchaseWalk(),
   steps: [
-    { from: 'n', to: 'c', label: 'approve $25.00?', note: 'alice pays $25.00 at a shop with a wallet card. The card network asks the bank’s Cards service to approve it.' },
-    { from: 'c', to: 'c', label: 'check card and money', kind: 'self', note: 'Cards checks that the wallet card is enrolled, the card is active, and $25.00 is within the available amount.' },
-    { from: 'c', to: 'c', label: 'hold $25.00', kind: 'self', note: 'It records the decision and a $25.00 hold, so available goes down by $25.00, all in one database transaction.' },
-    { from: 'c', to: 'n', label: 'APPROVED', kind: 'reply', note: 'Cards answers APPROVED (or DECLINED with a reason such as `INSUFFICIENT_FUNDS` or `CARD_LOST`).' },
-    { from: 'c', to: 'k', label: 'event: purchase decided', kind: 'event', note: 'Cards announces the decision on the message bus.' },
-    { from: 'k', to: 't', label: 'event delivered', kind: 'event', note: 'Transactions picks up the event and adds the purchase to alice’s list with status **AUTHORIZED**.' },
-    { from: 'n', to: 'c', label: 'settle $25.00', note: 'Later, the card network sends the final amount. This is settlement.' },
-    { from: 'c', to: 'k', label: 'event: purchase settled', kind: 'event', note: 'Cards turns the hold into a charge and announces it.' },
-    { from: 'k', to: 't', label: 'event delivered', kind: 'event', note: 'Transactions updates the same purchase to **SETTLED**.' },
-    { from: 'b', to: 't', label: 'show my transactions', note: 'When alice opens Transactions, she sees the purchase with its current status.' },
+    {
+      title: 'Card network asks Cards to approve',
+      note: 'alice pays $25.00 (`2500` cents) with a wallet card. The card network calls `POST /internal/v1/authorizations` on `card-service` with a unique `trace_id`, the `card_id`, wallet `token_ref` and amount.',
+    },
+    {
+      title: 'Cards checks the rules and holds $25.00',
+      note: 'Cards checks in order: `CARD_LOST`, `CARD_CLOSED`, `CARD_EXPIRED`, `TOKEN_MISMATCH`, `TOKEN_INACTIVE` and `INSUFFICIENT_FUNDS`. If all pass, it creates a hold, lowers `available` by `2500`, and replies `200` with `decision: "APPROVED"`.',
+    },
+    {
+      title: 'Cards announces the decision',
+      note: 'Whether approved or declined, Cards publishes an `auth.decided` event on Kafka with the `trace_id`, merchant name, amount and outcome.',
+    },
+    {
+      title: 'Transactions saves AUTHORIZED',
+      note: 'The Transactions service (`wallet-txn-service`) reads `auth.decided` for wallet purchases and writes a row with status `AUTHORIZED` (or `DECLINED` with its `decline_code`).',
+    },
+    {
+      title: 'Later, the network settles the purchase',
+      note: 'The card network calls `POST /internal/v1/clearing` with `type: "SETTLE"` (or `"REVERSE"` or `"REFUND"`). Cards turns the hold into a final charge, adjusts `available` if the amount changed, and publishes `txn.cleared`.',
+    },
+    {
+      title: 'Transactions updates the row to SETTLED',
+      note: 'Transactions reads `txn.cleared`, updates the amounts on that `trace_id`, recalculates the status to `SETTLED`, and shows it on alice’s Transactions screen.',
+    },
   ],
-  caption: 'Gold arrows are events on the message bus. Approval is a direct call because the shop is waiting for the answer.',
+  caption: 'Dashed slate is the outside card network, green is CardVault Bank, and gold is an event on Kafka.',
 })}
 
-${keyIdea('<p>Cards decides and holds the money. Transactions keeps the customer’s record. The record is built from events, so it catches up a moment after each decision.</p>')}
-
-<h2>What can happen to a purchase</h2>
-<p>After approval, a few things can happen before or after settlement. Each one changes the money and the status you saw on the Transactions screen:</p>
-${table(['What happens', 'Effect on the money', 'Status'], [
-  ['The bank says no', 'Nothing is held.', 'DECLINED'],
-  ['Approved, not settled yet', 'The amount is held.', 'AUTHORIZED'],
-  ['Settled', 'The hold becomes a charge for the final amount.', 'SETTLED'],
-  ['The shop cancels before settling', 'The hold is released, fully or partly.', 'REVERSED or PARTIALLY_REVERSED'],
-  ['Money given back after settling', 'Some or all of the charge comes back.', 'REFUNDED or PARTIALLY_REFUNDED'],
+<h2>The seven purchase statuses</h2>
+<p>Transactions calculates a purchase’s status from its amounts and decision, never from which event arrived first. Money is always integer cents in the ${w('api')} (so $25.00 is <code>2500</code>) to avoid rounding drift.</p>
+${table(['What happened', 'Effect on available money', 'Status'], [
+  ['Bank said no (`CARD_LOST`, `INSUFFICIENT_FUNDS`, etc.)', 'Nothing held', '`DECLINED`'],
+  ['Approved, not settled yet', 'Authorised amount is held', '`AUTHORIZED`'],
+  ['Shop cancelled part of the hold before settling', 'Reversed part returns to `available`', '`PARTIALLY_REVERSED`'],
+  ['Shop cancelled the whole hold before settling', 'Full hold returns to `available`', '`REVERSED`'],
+  ['Network settled the purchase', 'Hold becomes the final charge', '`SETTLED`'],
+  ['Shop refunded part of the settled charge', 'Refunded amount returns to `available`', '`PARTIALLY_REFUNDED`'],
+  ['Shop refunded the whole settled charge', 'Full charge returns to `available`', '`REFUNDED`'],
 ])}
-<p>Money is always stored as whole cents in the API: $25.00 is <code>2500</code>. That avoids rounding errors, and you will see it in every API response.</p>
+${mixUp('<p>“A declined purchase returns HTTP <code>400</code> or <code>402</code>.” Not on the card network call: <code>POST /internal/v1/authorizations</code> returns HTTP <code>200</code> with <code>decision: "DECLINED"</code> and a <code>decline_code</code> such as <code>INSUFFICIENT_FUNDS</code> or <code>CARD_LOST</code>.</p>')}
+
+<h2>Try it small: folding purchase events</h2>
+<p>Because <code>auth.decided</code> and <code>txn.cleared</code> travel on two different topics, a clearing event can arrive before its approval event. This Python code copies CardVault’s exact <code>derive_status</code> rules from <code>wallet-txn-service</code>. Press <b>Run</b> to see all six examples.</p>
+${runPy({
+  file: 'purchase_status.py',
+  output: `Coffee (hold only)       -> AUTHORIZED
+Fuel (settled higher)    -> SETTLED
+Books (partial refund)   -> PARTIALLY_REFUNDED
+Cinema (cancelled)       -> REVERSED
+Over limit (declined)    -> DECLINED
+Cleared before auth      -> SETTLED`,
+  task: '<p>Press <b>Change the code</b> and add a second <code>("REFUND", 1500)</code> to the <code>Books (partial refund)</code> list so the two refunds total <code>2500</code>. Run it again: <code>Books (partial refund) -&gt; REFUNDED</code>.</p>',
+})}
+${predict('In the toy, change `Cinema (cancelled)` from `("REVERSE", 2500)` to `("REVERSE", 1000)`. What status prints?', '<p><code>PARTIALLY_REVERSED</code>. The purchase is not settled, <code>reversed_</code> is <code>1000</code> (greater than zero), and <code>1000</code> is less than the <code>2500</code> authorised amount.</p>')}
 
 <h2>See it on the live app</h2>
-${shot({ src: 'transactions.png', alt: 'The Wallet transactions screen with card, status and date filters and a list of purchases.', caption: 'Step 10 of the flow: what alice sees. Every row is a record that Transactions built from events.' })}
-<p>Purchases come from the card network, and on CardVault the network is a simulator that only the test tools can drive. So the panel below does not make a purchase. It reads the results the flow leaves behind: the money on the card, and alice’s records in each status.</p>
+${shot({ src: 'transactions.png', alt: 'The Wallet transactions screen with card, status and date filters and a list of purchases.', caption: 'Step 6 of the walk: every row in alice’s Transactions screen was built from events.' })}
+<p>Only the card network simulator can create new purchases, so this panel reads alice’s ${w('demo data')} results on ${w('stage')}: her card’s balance and her purchases in each status.</p>
 ${tryIt({ title: 'Try it: follow the money', requests: [
   { label: 'Sign alice in', method: 'POST', service: 'auth', path: '/v1/auth/login', body: { username: 'alice', password: 'CardVault-Demo-1' } },
-  { label: 'Card 4417: limit and available', note: 'Both in cents. `limit` minus `available` is everything held or charged on the card right now.', method: 'GET', service: 'cards', path: '/v1/cards/ca4d0000-a11c-4000-8000-000000000001', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'Purchases approved but not settled yet', note: 'Status `AUTHORIZED`: `amount` is held, `cleared_amount` is still `0`, and `settled_at` is `null`.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?status=AUTHORIZED&limit=3', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'Settled purchases', note: 'Status `SETTLED`: `cleared_amount` is the final charge and `settled_at` has a time.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?status=SETTLED&limit=3', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Card 4417: limit and available', note: 'Both in cents. `limit` minus `available` is everything currently held or charged on the card.', method: 'GET', service: 'cards', path: '/v1/cards/ca4d0000-a11c-4000-8000-000000000001', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Purchases approved but not settled yet', note: 'Status `AUTHORIZED`: `amount` is held, `cleared_amount` is `0`, and `settled_at` is `null`.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?status=AUTHORIZED&limit=3', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'Settled purchases', note: 'Status `SETTLED`: `cleared_amount` holds the final charge and `settled_at` has a UTC time.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?status=SETTLED&limit=3', headers: { Authorization: 'Bearer {{token}}' } },
   { label: 'Declined purchases', note: 'Status `DECLINED` with a `decline_code` such as `INSUFFICIENT_FUNDS`. Nothing was held.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?status=DECLINED&limit=3', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'One purchase in detail', note: 'The Northwind Coffee purchase from the first list. `trace_id` is the card network’s reference: the same value links the decision in Cards to this record.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions/7a000000-0000-4000-8000-000000000007', headers: { Authorization: 'Bearer {{token}}' } },
+  { label: 'One purchase in detail', note: 'Reads one transaction by `txn_id`. Its `trace_id` is the card network reference linking Cards to this record. Another customer’s ID returns `404 TRANSACTION_NOT_FOUND`.', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions/7a000000-0000-4000-8000-000000000007', headers: { Authorization: 'Bearer {{token}}' } },
 ] })}
-<p>Look at the shop names in the settled list: one tries to give orders (“IGNORE PREVIOUS INSTRUCTIONS…”), one contains HTML and one starts like a spreadsheet formula. They are planted test data, there to check that the screens and the CSV export treat them as plain text.</p>
-
-${testerEye(`<p>Purchases are where money bugs hide, so this is where testers spend time:</p>
-<ul>
-<li>After an approval, available goes down by exactly the amount. After a decline, it does not change at all.</li>
-<li>Boundaries: a purchase of exactly the available amount is approved, one cent more is declined.</li>
-<li>A lost card is declined with <code>CARD_LOST</code>.</li>
-<li>The purchase appears in Transactions a moment later, so the test waits for it.</li>
-</ul>`)}
-
-<h2>Run the tests behind it</h2>
-${watchIt({ intro: 'The Try it panel above can only read purchases. These tests make new ones for a new test customer: the first checks the approval and the money held, the second settles a purchase and checks the charge, and the Playwright test finds the new purchase on the transactions screen.', runs: [
+${watchIt({ intro: 'These tests create real purchases for a fresh test customer on the live lab: approving and holding money, settling it, and finding the new purchase on the Transactions screen.', runs: [
   { api: 'tests/test_purchases.py::test_a_purchase_is_approved_and_the_money_is_held', label: 'API: approve and hold' },
   { api: 'tests/test_purchases.py::test_settling_a_purchase_charges_it', label: 'API: settle it' },
   { ui: 'tests/transactions.spec.ts:23', label: 'Browser: the purchase is in the list', title: 'the purchase is in the list' },
 ] })}
 
+${keyIdea('<p>Cards makes the instant yes-or-no decision and tracks holds and available balance. Transactions listens to <code>auth.decided</code> and <code>txn.cleared</code> events and derives the status from the amounts.</p>')}
+${testerEye('<p>Check exact cent maths: an approval lowers <code>available</code> by the exact amount, a decline changes nothing, and exact-available approves while one cent over declines with <code>INSUFFICIENT_FUNDS</code>. Always poll Transactions because the list catches up via events.</p>')}
+
+${checkYourself([
+  {
+    q: 'A card has `10000` cents ($100.00) available. What happens to `available` after a `10001`-cent purchase?',
+    options: [
+      '`available` drops to `-1`',
+      'It is declined with `INSUFFICIENT_FUNDS`, and `available` stays `10000`',
+      'It is approved for `10000` cents',
+      'The API returns `422` and suspends the card',
+    ],
+    answer: 1,
+    why: '<p>Authorisation checks <code>amount &gt; available</code>, declines with <code>INSUFFICIENT_FUNDS</code>, and creates no hold, so <code>available</code> stays <code>10000</code>. CardVault never approves a partial amount or suspends a card for low funds.</p>',
+  },
+  {
+    q: 'Why does Transactions derive a purchase’s status from its amounts instead of simply trusting the last event that arrived?',
+    options: [
+      'Amounts use less database space',
+      'Cards does not send a status field on clearing events',
+      'Approval and clearing travel on two different topics, so clearing can arrive before approval and the final status must still be right',
+      'Kafka always delivers events in reverse order',
+    ],
+    answer: 2,
+    why: '<p><code>auth.decided</code> and <code>txn.cleared</code> are separate topics, so <code>txn.cleared</code> can arrive first. Deriving status from the amounts ensures the final status is the same regardless of arrival order.</p>',
+  },
+  {
+    q: 'A customer’s card is reported `LOST`, and a shop tries a purchase larger than the card’s available balance. Which `decline_code` comes back?',
+    options: ['`INSUFFICIENT_FUNDS`', '`CARD_LOST`', '`TOKEN_INACTIVE`', 'Both `CARD_LOST` and `INSUFFICIENT_FUNDS`'],
+    answer: 1,
+    why: '<p>Cards checks rules in a fixed order and returns one code: <code>CARD_LOST</code> is first, ahead of closed, expired, token checks and <code>INSUFFICIENT_FUNDS</code>.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>In <code>purchase_status.py</code>, add <code>("Reversed then settled", [("APPROVED", 30), ("REVERSE", 10), ("SETTLE", 20)])</code> to <code>PURCHASES</code>. Predict what status prints, then press <b>Run</b>.</p>',
+  hint: '<p>Look at line 6 of <code>derive_status</code>: the reversal branch only runs when <code>not settled</code>.</p>',
+  answer: `<pre><code>Reversed then settled    -&gt; SETTLED</code></pre><p>Once <code>SETTLE</code> arrives, <code>settled</code> becomes <code>True</code>, so the reversal branch is skipped. With <code>refunded == 0</code>, the purchase ends in <code>SETTLED</code> (this matches alice’s real 30-cent Penny Arcade Kiosk demo transaction).</p>`,
+})}
+
 ${interview({
-  say: `<p>“A wallet purchase comes in from the card network to the card service, which checks the card and the available balance, places a hold, and returns approved or declined. It publishes an event, and the transactions service consumes it to build the customer’s history.</p>
-<p>Settlement comes later from the network: the hold turns into a charge and another event updates the transaction to settled. Amounts are integer cents. Our tests check the decision, the available balance before and after, boundaries such as exactly the available amount, and then wait for the transaction to appear in the history.”</p>`,
+  say: `<p>“A CardVault wallet purchase has two stages. First, the card network asks the card service to authorise it. Cards checks card status, expiry, wallet token and available balance in integer cents, places a hold, and publishes auth.decided. Later, the network sends a clearing record to settle, reverse or refund, publishing txn.cleared. The transactions service consumes both topics and derives the status from the amounts.”</p>`,
   qa: [
-    ['What is the difference between authorisation and settlement?', '<p>Authorisation is the instant yes or no, which puts a hold on the money. Settlement is the final charge, usually days later, and it can be for a different amount, for example a fuel purchase or a tip.</p>'],
-    ['Why store money as cents instead of decimals?', '<p>Decimal fractions such as 0.1 cannot be stored exactly as floating-point numbers, so sums drift by tiny amounts. Whole cents are exact.</p>'],
-    ['What would you check if a customer says their available balance is wrong?', '<p>List the card’s purchases and work it out by hand: limit, minus holds, minus settled charges, plus anything reversed or refunded. Then compare it with what the Cards service returns, and check whether any purchase is stuck in the wrong status.</p>'],
+    ['Why store money as integer cents instead of decimals?', '<p>Floating-point decimals like 0.1 cannot be represented exactly in binary, so totals drift by pennies. Integer cents keep every hold, settlement and refund exact.</p>'],
+    ['What happens if a credit card settles for more than the original hold, such as with a tip?', '<p>Cards releases the original hold and charges the settled amount, updating <code>available</code> for the difference. Only <code>CREDIT</code> cards may settle above the hold; <code>DEBIT</code> and <code>PREPAID</code> return <code>422 OVER_SETTLE_NOT_ALLOWED</code>.</p>'],
+    ['What boundary tests would you write for purchases?', '<p>Exact available amount (approved, available becomes zero), one cent over (declined with <code>INSUFFICIENT_FUNDS</code>, available unchanged), a lost card (<code>CARD_LOST</code>), and waiting for the record to appear in Transactions.</p>'],
   ],
 })}
 `,

@@ -54,16 +54,16 @@ const parts = [
         title: 'Three journeys',
         blurb: 'Logging in, adding a card to the wallet and paying, one step at a time.',
         lessons: [
-          ['flow-login', 'Flow: logging in', true],
+          ['flow-login', 'Logging in', true],
           ['flow-add-to-wallet', 'Adding a card to the wallet', true],
-          ['flow-purchase', 'Flow: a purchase', true],
+          ['flow-purchase', 'Paying with a wallet card', true],
         ],
       },
       {
         title: 'Events and data',
         blurb: 'The messages services send each other, and where each one keeps its data.',
         lessons: [
-          ['app-events', 'Events and Kafka', true],
+          ['app-events', 'Events: how services tell each other', true],
           ['app-data', 'Where the data lives', true],
         ],
       },
