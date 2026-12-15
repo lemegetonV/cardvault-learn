@@ -1,10 +1,10 @@
-import { code, figure, interview, table, keyIdea, shot, testerEye } from '../../src/components.mjs';
+import { code, figure, interview, table, keyIdea, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 import { routeFlow } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 12,
-  lede: 'How does the transactions page look when there are none, or when the server is down? With real data those screens are hard to reach: alice always has 55 transactions and the services are usually up. Playwright can stand between the page and the server and answer requests itself. This lesson shows how to fake an answer, fake a failure and change one field of a real answer.',
-  youWill: 'You will be able to mock and modify network responses with page.route and explain what a mocked test does and does not prove.',
+  lede: 'How does the transactions page look when there are none, or when the server is down? With real data those screens are hard to reach: alice always has 55 transactions and the services are usually up. Playwright can stand between the page and the server and answer requests itself. This page shows how to fake an answer, fake a failure and change one field of a real answer.',
   body: `
 <h2>Standing in the middle</h2>
 <p>CardVault’s pages are client pages: they open first, then ask the web app for data with HTTP requests, such as <code>/api/wallet/transactions?limit=20</code> for the list. <code>page.route(pattern, handler)</code> tells Playwright: when this page sends a request that matches the pattern, give it to my handler instead of sending it. This is called <strong>mocking</strong> or <strong>intercepting</strong> the network. It only sees requests the <em>browser</em> sends: calls the web app’s server makes to the services behind it never pass through the browser, so they cannot be mocked this way. That is why the pattern targets the web app’s <code>/api/...</code> addresses.</p>
@@ -15,6 +15,17 @@ ${code({ lang: 'typescript', title: 'tests/ui/learn/network-mocking.spec.ts', sr
 const TRANSACTIONS_API = '**/api/wallet/transactions?*';
 ` })}
 <p>In this pattern, <code>**</code> matches any start of the address, and <code>?*</code> means a literal question mark followed by any query, such as <code>?limit=20</code>.</p>
+
+<h3>Try it small: a rule in the middle</h3>
+<p>This toy has a pretend server, a table of rules and a <code>pageFetch</code> that checks the table before going to the server. That is the whole idea of <code>page.route</code>: when a rule matches, the test answers; when none does, the request goes through.</p>
+${runTs({
+  file: 'ts_route.ts',
+  output: `no rule: 200 with 20 rows
+empty: 200 with 0 rows
+failure: 503 with 0 rows
+unroute: 200 with 20 rows`,
+  task: '<p>Delete the line <code>unroute(LIST);</code> and run it. The last line now says <code>503 with 0 rows</code>, because the failure rule is still in place. A route stays until you remove it or the page closes.</p>',
+})}
 
 <h2>Fake an empty list</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/learn/network-mocking.spec.ts', src: `
@@ -79,6 +90,7 @@ test('change one field in the real response', async ({ page }) => {
 ` })}
 <p><code>route.fetch()</code> sends the request to the real server and returns its response. The handler changes one merchant name and answers with <code>fulfill({ response, json })</code>: the real status and headers, with the changed body. Everything else is real data. This is handy for an edge case that is hard to create, such as a very long name, without building a whole fake answer.</p>
 
+${mixUp('<p>“A mocked test proves the feature works.” It proves the page handles the answer you gave it. It cannot prove the real service sends that answer. Keep a few unmocked tests, and check the mock’s shape against the real API, or the mock and the service can drift apart while every test stays green.</p>')}
 ${keyIdea('<p><code>page.route</code> catches matching requests before they leave the browser. <code>fulfill</code> answers with your data, <code>fetch</code> then <code>fulfill</code> changes a real answer, <code>abort</code> fails the request, and <code>unroute</code> stops catching.</p>')}
 
 <h2>What a mocked test proves</h2>
@@ -95,8 +107,31 @@ ${table(['To', 'Use'], [
 
 ${testerEye('<p>Mocking is how UI tests cover failure screens without breaking a shared environment. In an interview, say both halves: you mock to reach states the real system rarely shows, and you keep end-to-end tests on real data so a change in the API is still caught. Contract tests between the page and the API close the gap in between.</p>')}
 
+${predict('A test routes the transactions list to `route.fulfill({ json: { items: [], next_cursor: null } })` and opens the page. Does the request reach CardVault’s service?', '<p>No. <code>fulfill</code> answers inside the browser, so the request never leaves it. The page shows its empty message because the fake answer said there was nothing.</p>')}
+
+${checkYourself([
+  {
+    q: 'You want alice’s real transactions but with one merchant name made very long. Which tool fits?',
+    options: ['`route.fulfill` with a hand-written list', '`route.fetch()`, change the body, then `route.fulfill({ response, json })`', '`route.abort()`', '`page.unroute`'],
+    answer: 1,
+    why: '<p><code>fetch</code> gets the real answer, so everything else stays real. A hand-written list would replace all the data, and <code>abort</code> fails the request.</p>',
+  },
+  {
+    q: 'Why is the route set up before `page.goto`?',
+    options: ['It is not needed', 'So the page’s very first request is caught', 'Because routes need a page title', 'To make the page load faster'],
+    answer: 1,
+    why: '<p>The transactions page asks for its list as soon as it opens. A route added after <code>goto</code> could be too late for that first request.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write a route that makes every request to the transactions list fail as if the network was down.</p>',
+  hint: '<p>There is a route method that stops the request instead of answering it.</p>',
+  answer: '<p><code>await page.route(\'**/api/wallet/transactions?*\', (route) =&gt; route.abort());</code>. The page sees a failed request, with no status at all, which is different from a 503 answer.</p>',
+})}
+
 ${interview({
-  say: `<p>“I use page.route to intercept requests from the page. With fulfill I return my own JSON, for example an empty list or a 503 to check the empty and error states; with route.fetch I get the real response and change one field, for edge cases like a very long merchant name. Mocked tests prove how the UI handles a response, not that the backend is right, so most of my tests run against real data and mocking is for hard-to-reach states.”</p>`,
+  say: `<p>“In my practice project I use page.route to intercept requests from the page. With fulfill I return my own JSON, for example an empty list or a 503 to check the empty and error states; with route.fetch I get the real response and change one field, for edge cases like a very long merchant name. Mocked tests prove how the UI handles a response, not that the backend is right, so most of my tests run against real data and mocking is for hard-to-reach states.”</p>`,
   qa: [
     ['Can page.route mock the calls your backend makes to other services?', '<p>No. It only intercepts requests the browser sends. Server-to-server calls need a mock service or a test double on the server side.</p>'],
     ['How do you mock an API response in Playwright?', '<p>Call <code>page.route(pattern, route =&gt; route.fulfill({ status, json }))</code> before the page sends the request. Matching requests get your response and never reach the server.</p>'],

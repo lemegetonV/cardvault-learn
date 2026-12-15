@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, sequence, shot, testerEye } from '../../src/components.mjs';
+import { code, interview, keyIdea, sequence, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Some parts of a page are really another web page, shown in a window called an iframe: a payment form, a map, a video, a set of terms from a partner. Locators on the main page cannot see inside one. This lesson shows how Playwright reaches into a frame, using the wallet terms a customer must accept before adding a card.',
-  youWill: 'You will be able to find and use elements inside an iframe and check how the frame and the page work together.',
+  lede: 'Some parts of a page are really another web page, shown in a window called an iframe: a payment form, a map, a video, a set of terms from a partner. Locators on the main page cannot see inside one. This page shows how Playwright reaches into a frame, using the wallet terms a customer must accept before adding a card.',
   body: `
 <h2>The page: wallet terms from the wallet operator</h2>
 ${shot({ src: 'pw-consent-frame.png', alt: 'A dialog titled Add the card ending 4786. Inside a bordered box: the checkout wallet terms, an I agree checkbox and a Continue button. Below the box: a note, a Cancel button and a disabled Add card button.', caption: 'The bordered box is an iframe: a page served by the wallet operator, not by CardVault. Add card stays disabled until the terms are accepted inside it.' })}
@@ -78,12 +78,36 @@ test('Continue stays disabled until the box is ticked', async ({ page }) => {
 <p>The heading has a pattern because it ends with the terms version, which can change: “Checkout wallet terms (version 2026-01)”.</p>
 <p>You may also see the older form <code>page.frameLocator('[data-testid="terms-iframe"]')</code>. It does the same job with a CSS selector. <code>contentFrame()</code> lets you find the iframe with any locator, such as a test id or its title.</p>
 
+${mixUp('<p>“An iframe is just part of the page, so <code>page.getByLabel</code> will find what is inside it.” It will not. The frame holds a separate document, and page locators search only the main one. The locator waits, finds nothing and the test times out, which can look like a slow page rather than a wrong starting point.</p>')}
 ${keyIdea('<p>Elements inside an iframe need a frame locator: find the iframe, call <code>contentFrame()</code>, then use the usual locators from there. Check both sides when the frame and the page talk to each other.</p>')}
 
 ${testerEye('<p>The frame here comes from another address, the wallet operator’s, which browsers treat as a separate site. Playwright handles that for you, but it is worth testing that the main page ignores messages from anywhere else. That kind of rule is often easier to cover with a focused check by developers than through the UI.</p>')}
 
+${predict('A test runs `await page.getByLabel(\'I agree\').check();` on the Add to wallet dialog, where the box is inside the terms iframe. What happens?', '<p>The check waits for an element that the main page does not have, and the test fails when its time runs out. The fix is to start from the frame: <code>page.getByTestId(\'terms-iframe\').contentFrame().getByLabel(\'I agree\')</code>.</p>')}
+
+${checkYourself([
+  {
+    q: 'What does `contentFrame()` give you?',
+    options: ['A screenshot of the frame', 'A frame locator: a starting point for locators inside the frame', 'The frame’s HTML as text', 'A new browser tab'],
+    answer: 1,
+    why: '<p>It turns a locator for the <code>&lt;iframe&gt;</code> element into a starting point inside it. From there <code>getByRole</code>, <code>getByLabel</code> and the rest work as usual, with auto-waiting.</p>',
+  },
+  {
+    q: 'Why does the frames test check the main page after clicking Continue inside the frame?',
+    options: ['To make the test longer', 'Because the frame cannot be checked', 'To prove the page received the frame’s message and enabled Add card', 'Because Playwright needs it'],
+    answer: 2,
+    why: '<p>“Thank you.” proves the frame did its part. The status line and the enabled button prove CardVault heard about it. A bug in either half fails a different line.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write a check that the Continue button inside the terms frame is disabled.</p>',
+  hint: '<p>Find the iframe by its test id, step inside with <code>contentFrame()</code>, then use a web-first assertion.</p>',
+  answer: '<p><code>await expect(page.getByTestId(\'terms-iframe\').contentFrame().getByRole(\'button\', { name: \'Continue\' })).toBeDisabled();</code></p>',
+})}
+
 ${interview({
-  say: `<p>“For iframes I locate the iframe element and call contentFrame() to get a frame locator, then use getByRole and getByLabel inside it as usual; auto-waiting still applies. On CardVault the wallet terms come from the operator in a cross-origin iframe, which posts a message to the parent page. I act inside the frame, then assert on both sides: the frame’s confirmation and the parent page enabling the Add card button.”</p>`,
+  say: `<p>“In my practice project, for iframes I locate the iframe element and call contentFrame() to get a frame locator, then use getByRole and getByLabel inside it as usual; auto-waiting still applies. On CardVault the wallet terms come from the operator in a cross-origin iframe, which posts a message to the parent page. I act inside the frame, then assert on both sides: the frame’s confirmation and the parent page enabling the Add card button.”</p>`,
   qa: [
     ['What is the difference between page.frame() and a frame locator?', '<p><code>page.frame(...)</code> returns a <code>Frame</code> object for a frame that exists right now, found by name or address. A frame locator, from <code>locator.contentFrame()</code> or <code>page.frameLocator()</code>, is lazy like any locator: it finds the frame when you act, and waits for it. Prefer the frame locator in tests.</p>'],
     ['How do you interact with an element inside an iframe?', '<p>Get a frame locator, for example <code>page.getByTestId(\'terms-iframe\').contentFrame()</code> or <code>page.frameLocator(selector)</code>, then call locator methods on it. Page-level locators cannot see inside the frame.</p>'],

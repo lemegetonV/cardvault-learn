@@ -1,13 +1,24 @@
-import { code, interview, table, keyIdea, shot, testerEye } from '../../src/components.mjs';
+import { code, interview, table, keyIdea, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'Some behaviour depends on things a test does not normally control: how much time has passed, where in the world the customer is, and what device they hold. Waiting 14 real minutes for a session warning is not a test anyone would run. This lesson shows Playwright’s fake clock, its time zone and language settings, and its phone emulation.',
-  youWill: 'You will be able to test time-based behaviour with page.clock, local formats with locale and timezoneId, and phones with devices.',
+  lede: 'Some behaviour depends on things a test does not normally control: how much time has passed, where in the world the customer is, and what device they hold. Waiting 14 real minutes for a session warning is not a test anyone would run. This page shows Playwright’s fake clock, its time zone and language settings, and its phone emulation.',
   body: `
 <h2>The session warning</h2>
 ${shot({ src: 'pw-session-warning.png', alt: 'The wallet page dimmed behind a dialog: Your session is about to end. Signing out in 59 s. Buttons: Sign out and Stay signed in.', caption: 'One minute before the 15-minute session ends, CardVault warns the customer. Reached in a test by moving a fake clock, not by waiting.' })}
 <p>A CardVault session lasts 15 minutes. At 14 minutes the page shows a warning with a countdown; <strong>Stay signed in</strong> extends the session; at 15 minutes the page signs the customer out. The page measures this with the browser’s own clock and timers, which is exactly what Playwright can fake.</p>
+
+<h3>Try it small: a clock the test controls</h3>
+<p>The page decides what to show by asking the clock how much time has passed. In this toy the “clock” is a number that only <code>fastForward</code> changes, so 15 minutes pass in an instant. Playwright’s fake clock does the same for the browser’s own clock and timers.</p>
+${runTs({
+  file: 'ts_clock.ts',
+  output: `start:         signed in
+after 13 min:  signed in
+after 14 min:  warning shown
+after 15 min:  signed out`,
+  task: '<p>Change <code>minutes &gt;= 14</code> to <code>minutes &gt;= 10</code> and run it. The warning now shows after 13 minutes too. A test that moves the clock to exactly 14 minutes would catch that change in the rule.</p>',
+})}
 
 <h2>A fake clock</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/learn/time.spec.ts', src: `
@@ -89,6 +100,7 @@ test('tap the Menu button to reach the other pages', async ({ page }) => {
 ` })}
 <p>The device settings go at the top of the file because they include which browser to use, which Playwright can only set for a whole file or project. <code>tap()</code> needs a touch screen, which the Pixel 7 settings switch on. A second test in the file checks that the page never scrolls sideways at phone width. This is <strong>emulation</strong>: Chromium imitating a phone. It catches layout problems, but it is not a real phone or the phone’s own browser.</p>
 
+${mixUp('<p>“To test a 15-minute timeout, wait 15 minutes.” A real wait makes the test slow and still uncertain, because the timer and the test drift apart. Install a fake clock before the page opens and move it, so the test decides exactly when 14 and 15 minutes have passed.</p>')}
 ${keyIdea('<p>Install a fake clock before the page opens and move it with <code>fastForward</code>. Set <code>locale</code> and <code>timezoneId</code> to see the page as customers elsewhere do. Use <code>devices[...]</code> to emulate a phone. In each case, work out the expected result from the rules, not from the screen.</p>')}
 
 ${table(['To test', 'Use'], [
@@ -102,8 +114,31 @@ ${table(['To test', 'Use'], [
 
 ${testerEye('<p>Time zones are a classic source of bugs: a purchase late in the evening that shows on the wrong day, or a date filter that cuts off a few hours early. Pick test times near midnight and in zones far from UTC. A fake clock also lets you test what real time makes impractical, such as a code that expires after 30 seconds.</p>')}
 
+${predict('A test installs the fake clock, opens the wallet, then calls `fastForward` by 14 minutes. What does the page show?', '<p>The session warning with its countdown, because the page’s own timers now believe 14 minutes have passed. The test took a moment, not 14 minutes.</p>')}
+
+${checkYourself([
+  {
+    q: 'Why must the fake clock be installed before the page opens?',
+    options: ['It is faster', 'So the page’s timers are started on the fake clock from the beginning', 'Because locale needs it', 'It does not matter'],
+    answer: 1,
+    why: '<p>The page sets its session timer when it loads. If that happens on the real clock, moving the fake one later has nothing to move.</p>',
+  },
+  {
+    q: 'Which setting shows the page as a customer in another country would see dates and amounts?',
+    options: ['`viewport`', '`locale` and `timezoneId`', '`baseURL`', '`retries`'],
+    answer: 1,
+    why: '<p><code>locale</code> sets the language and number format, and <code>timezoneId</code> sets the time zone the browser reports. <code>viewport</code> is only the window size.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the line that makes the tests in one file run as a Pixel 7 phone.</p>',
+  hint: '<p>Use <code>test.use</code> with a ready-made device from <code>devices</code>.</p>',
+  answer: '<p><code>test.use({ ...devices[\'Pixel 7\'] });</code>. It sets the screen size, the touch support and the user agent in one go.</p>',
+})}
+
 ${interview({
-  say: `<p>“For time-based UI like a session timeout I install Playwright’s fake clock before the page loads and fastForward it, so a 15-minute rule runs in a second. For dates and currency I set locale and timezoneId per test group and feed the page a transaction at a known UTC time, so the expected local text is worked out from the rules. For mobile I emulate a device from the devices list, tap instead of click, and check there is no horizontal scroll.”</p>`,
+  say: `<p>“In my practice project, for time-based UI like a session timeout I install Playwright’s fake clock before the page loads and fastForward it, so a 15-minute rule runs in a second. For dates and currency I set locale and timezoneId per test group and feed the page a transaction at a known UTC time, so the expected local text is worked out from the rules. For mobile I emulate a device from the devices list, tap instead of click, and check there is no horizontal scroll.”</p>`,
   qa: [
     ['How do you test a session timeout without waiting?', '<p>Call <code>page.clock.install()</code> before the page opens, then <code>page.clock.fastForward(\'14:00\')</code> to jump ahead; each timer that came due fires once. Assert on the warning, then fast-forward past the limit and assert the sign-out.</p>'],
     ['How do you test that dates show in the user’s time zone?', '<p>Set <code>timezoneId</code> and <code>locale</code> with <code>test.use</code>, control the data so a timestamp is known, and assert the local text you work out from the zone’s offset. Repeat for a second zone to prove the conversion.</p>'],
