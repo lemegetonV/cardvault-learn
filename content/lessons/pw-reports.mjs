@@ -1,9 +1,9 @@
-import { code, terminal, interview, table, keyIdea, shot, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, table, keyIdea, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'A test run is only useful if someone can read its result: you now, a teammate tomorrow, a manager before a release. Playwright’s reporters turn a run into terminal output, an HTML report or files for other tools, and a test can add its own evidence. This lesson shows the reporters and how to make a report say more.',
-  youWill: 'You will be able to choose reporters and add steps, annotations and attachments that make a report useful.',
+  lede: 'A test run is only useful if someone can read its result: you now, a teammate tomorrow, a manager before a release. Playwright’s reporters turn a run into terminal output, an HTML report or files for other tools, and a test can add its own evidence. This page shows the reporters and how to make a report say more.',
   body: `
 <h2>Reporters</h2>
 <p>A <strong>reporter</strong> decides how a run’s results are shown or saved. CardVault’s config, from <a href="/learn/pw-config/">the config lesson</a>, uses two at once: <code>list</code> prints a line per test in the terminal, and <code>html</code> writes a report you open in a browser. You can swap them for one run on the command line:</p>
@@ -54,12 +54,36 @@ ${code({ lang: 'typescript', title: 'tests/ui/learn/reports.spec.ts', src: `
 </ul>
 <p><code>npx playwright show-report</code> opens the report of the last run. On CI it is uploaded as a file to download, which <a href="/learn/pw-ci/">running in CI</a> covers.</p>
 
+${mixUp('<p>“A report is just a list of passes and failures.” A good one also answers the next question a reader has: which step failed, what the page looked like, which feature it covers. That comes from names, steps, annotations and attachments that the test writer adds on purpose.</p>')}
 ${keyIdea('<p>Reporters decide how results are shown: <code>list</code> for the terminal, <code>html</code> to read and share, <code>junit</code> or <code>json</code> for other tools. Clear names, steps, tags, annotations and attachments turn a report into evidence.</p>')}
 
 ${testerEye('<p>Write test names and steps for the person reading the report, not for yourself. “the CSV export, with evidence” and a failed step called “export and keep the file” tell a developer where to look without opening the code. Attach evidence that would otherwise be lost, such as a downloaded file or an API response.</p>')}
 
+${predict('A run uses `--reporter=dot` with 5 tests, including the setup step, and all pass. What does the progress line show?', '<p>Five dots, one per test, then “5 passed” with the time. <code>dot</code> is the shortest reporter, useful for long runs and CI logs.</p>')}
+
+${checkYourself([
+  {
+    q: 'Which reporter suits a CI system or a test-management tool that reads results?',
+    options: ['`list`', '`dot`', '`junit`', '`line`'],
+    answer: 2,
+    why: '<p>JUnit XML is a standard format that many tools read. <code>list</code>, <code>dot</code> and <code>line</code> are for people watching a terminal.</p>',
+  },
+  {
+    q: 'What does `testInfo.attach` do?',
+    options: ['Adds a file or text to this test’s entry in the report', 'Uploads the report', 'Attaches a debugger', 'Adds a tag'],
+    answer: 0,
+    why: '<p>It copies evidence, such as a downloaded file, into the report, so a reader can open it next to the result.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Give a test the tag <code>@export</code> and an annotation that links it to the feature “Transactions: Export CSV”.</p>',
+  hint: '<p>Both go in the options object between the name and the function.</p>',
+  answer: '<p><code>{ tag: \'@export\', annotation: { type: \'feature\', description: \'Transactions: Export CSV\' } }</code></p>',
+})}
+
 ${interview({
-  say: `<p>“We run the list reporter locally and add the HTML report, which CI uploads with the run. A good report needs clear test names, test.step for the main stages, tags for filtering, annotations linking tests to features or tickets, and attachments such as a downloaded file. On failure the report already includes the error, screenshot and trace. For test-management tools we can add the junit reporter.”</p>`,
+  say: `<p>“In my practice project we run the list reporter locally and add the HTML report, which CI uploads with the run. A good report needs clear test names, test.step for the main stages, tags for filtering, annotations linking tests to features or tickets, and attachments such as a downloaded file. On failure the report already includes the error, screenshot and trace. For test-management tools we can add the junit reporter.”</p>`,
   qa: [
     ['Which reporters do you use and why?', '<p><code>list</code> for readable terminal output, <code>html</code> for a shareable report with steps, screenshots and traces, and <code>junit</code> when a CI or test-management tool needs a standard file. Several can run at once.</p>'],
     ['How do you add your own evidence to a report?', '<p>With <code>testInfo.attach(name, { body | path, contentType })</code>, for example a screenshot, a downloaded file or an API response. It appears under the test’s Attachments.</p>'],
