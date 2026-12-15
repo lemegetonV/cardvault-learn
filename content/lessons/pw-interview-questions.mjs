@@ -1,12 +1,12 @@
-import { interview, keyIdea, testerEye, reveal } from '../../src/components.mjs';
+import { interview, keyIdea, testerEye, reveal, checkYourself, mixUp } from '../../src/components.mjs';
+import {  } from '../../src/blocks.mjs';
 
 const q = (question, answer, lesson, title) =>
   reveal(question, `${answer}<p class="muted">More in <a href="/learn/${lesson}/">${title}</a>.</p>`, 'answer');
 
 export default {
   minutes: 12,
-  lede: 'This last lesson collects the Playwright questions interviewers ask most, grouped by topic. Each answer is short enough to say in under a minute and points back to the lesson that explains it. Try answering out loud before opening each one; the gaps you find are the lessons to reread.',
-  youWill: 'You will be able to answer the common Playwright interview questions briefly, with an example from CardVault for each.',
+  lede: 'This page collects the Playwright questions interviewers ask most, grouped by topic. Each answer is short enough to say in under a minute and points back to the page that explains it. Try answering out loud before opening each one; the gaps you find are the pages to reread.',
   body: `
 <h2>Basics</h2>
 ${q('What is Playwright, and how is it different from Selenium?', '<p>A library and test runner from Microsoft that drives Chromium, Firefox and WebKit. It talks to browsers over a direct protocol, waits automatically before actions, has web-first assertions that retry, and includes fixtures, parallel runs, tracing and reports. Selenium uses the WebDriver standard and needs more of that built around it.</p>', 'pw-what-is-playwright', 'What Playwright is')}
@@ -43,12 +43,13 @@ ${q('How do tests run in parallel, and what is sharding?', '<p>Workers run test 
 ${q('How do you run Playwright in CI?', '<p>Fresh app, <code>npm ci</code>, <code>npx playwright install --with-deps</code>, <code>npx playwright test</code>, and upload the report and traces with <code>if: always()</code>.</p>', 'pw-ci', 'Running in CI')}
 ${q('How do you do visual testing, and why can it fail on CI only?', '<p><code>toHaveScreenshot</code> compares with a saved baseline. Fonts and rendering differ between machines, so CardVault takes and compares screenshots inside Playwright’s Docker image everywhere.</p>', 'pw-visual', 'Visual comparisons')}
 
+${mixUp('<p>“Memorise these answers word for word.” A recited answer breaks at the first follow-up. Learn the idea and one CardVault example for each, then say it in your own words.</p>')}
 ${keyIdea('<p>Answer in three parts: what it is, how you use it, and a short CardVault example. A concrete example turns a textbook answer into experience.</p>')}
 
 ${testerEye('<p>Interviewers often follow an answer with “and when would you not do that?”. Prepare one limit for each topic: emulation is not a real phone, mocks can hide a broken API, retries can hide real bugs, visual tests fail on harmless changes.</p>')}
 
 ${interview({
-  say: `<p>“Playwright gives me isolated contexts, auto-waiting and web-first assertions, so tests have no sleeps. I structure the suite with page objects, custom fixtures and API set-up, debug from traces, and run it in CI with reports and traces uploaded on failure.”</p>`,
+  say: `<p>“In my practice project, Playwright gives me isolated contexts, auto-waiting and web-first assertions, so tests have no sleeps. I structure the suite with page objects, custom fixtures and API set-up, debug from traces, and run it in CI with reports and traces uploaded on failure.”</p>`,
   qa: [
     ['What has been the hardest part of UI automation for you?', '<p>Use a real story: in this suite, a Menu click that sometimes did nothing. The trace showed the page had drawn but its scripts had not started, so the fix was to wait for the page’s data before clicking, not to add time.</p>'],
     ['What would you never put in a UI test?', '<p>Fixed sleeps, CSS paths tied to layout, shared mutable data, and checks that belong at the API level, such as every validation rule.</p>'],

@@ -114,7 +114,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“While I work on a test I run just that one by its node id. To check an area I use -k with part of the test names, which is why I name tests after the behaviour they check. The suite also has markers, such as smoke for a five-test quick check, which I run with -m. Before I share a change I run the whole suite.”</p>`,
+  say: `<p>“In my practice project, while I work on a test I run just that one by its node id. To check an area I use -k with part of the test names, which is why I name tests after the behaviour they check. The suite also has markers, such as smoke for a five-test quick check, which I run with -m. Before I share a change I run the whole suite.”</p>`,
   qa: [
     ['How would you run a quick check after a deployment?', '<p>Run the tests marked smoke: a handful that cover the main features and finish in seconds. The full suite runs afterwards, or in CI.</p>'],
     ['How do you rerun only the tests that failed last time?', '<p><code>pytest --lf</code> (last failed). pytest remembers failures in a cache folder between runs.</p>'],
