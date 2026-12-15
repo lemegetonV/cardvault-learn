@@ -3,7 +3,7 @@
 export const site = {
   name: 'CardVault Learn',
   description: 'Interview prep for QA and SDET roles: understand the CardVault app, then learn to test it with pytest and Playwright.',
-  cardvaultCommit: '752c613',
+  cardvaultCommit: '687d52f',
   cardvaultRepo: 'https://github.com/lemegetonV/cardvault',
 };
 
@@ -18,16 +18,20 @@ const parts = [
       {
         title: 'The product',
         blurb: 'What CardVault does for its customers, and what each screen is for.',
+        canNow: 'You can describe CardVault in two minutes, use every screen, and say which demo customer shows which situation.',
         lessons: [
           ['what-is-cardvault', 'What CardVault is', true],
-          ['screen-tour', 'A tour of the screens', true],
+          ['tour-cards-wallet', 'Tour: signing in, cards and the wallet', true],
+          ['tour-transactions-profile', 'Tour: transactions, profile and help', true],
         ],
       },
       {
         title: 'Where it runs',
         blurb: 'The shared stage server and the live lab, which run real requests and tests for you.',
+        canNow: 'You can explain why a team has a shared stage, what is public on it, and how this site’s Send and Run buttons reach it safely.',
         lessons: [
-          ['stage-environment', 'The stage environment', true],
+          ['stage-environment', 'Stage: the shared copy', true],
+          ['live-lab', 'The live lab', true],
         ],
       },
     ],

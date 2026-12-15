@@ -1,5 +1,6 @@
 // Diagrams for the "Know the app" track.
 import { svg, box, arrow, text } from '../../src/components.mjs';
+import { at } from '../../src/blocks.mjs';
 
 /** Who is involved: the customer, the bank, and the two outside companies. */
 export function business() {
@@ -165,4 +166,22 @@ export function stageMap() {
   });
   b += text(485, 306, 'database, Kafka and test routes: not reachable', 't-sm t-muted');
   return svg(W, H, 'Your browser reaches only Caddy on the stage server. Caddy passes the app, docs, help and lab addresses to their parts. The database, Kafka and test routes cannot be reached.', b);
+}
+
+/** The live lab: how a Try it request or a Run button reaches stage, one step at a time. */
+export function labWalk() {
+  const W = 880, H = 220;
+  let b = '';
+  b += at(1, box(20, 40, 160, 64, 'Your browser', { kind: 'mock', sub: 'this page' })
+    + arrow([[180, 60], [316, 60]])
+    + text(248, 50, 'Send or Run', 't-sm')
+    + box(320, 40, 170, 64, 'This site', { kind: 'mock', sub: 'adds the lab key' }));
+  b += at(2, arrow([[490, 60], [626, 60]])
+    + text(558, 50, 'signed in', 't-sm')
+    + box(630, 40, 230, 64, 'Lab helper', { kind: 'bank', sub: 'on the stage server' }));
+  b += at(3, arrow([[745, 104], [745, 140]])
+    + box(630, 144, 230, 56, 'CardVault on stage', { kind: 'bank', sub: 'request or test run' }));
+  b += at(4, arrow([[626, 172], [100, 172], [100, 108]], 'ln-mock', 'ah-mock')
+    + text(360, 162, 'answer or test output, streamed back', 't-sm t-muted'));
+  return svg(W, H, 'Four steps. Your browser sends a request or a Run to this site. This site signs in to a lab helper on the stage server. The helper sends the request to CardVault, or runs the test against it. The answer or the test output comes back to your page.', b);
 }
