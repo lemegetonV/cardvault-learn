@@ -4,16 +4,16 @@ import { frameworkLayers } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Part 1 kept every test in one plain file, with every click written out. That is the clearest way to learn, and it stops scaling quickly: sign-in is written out dozens of times, and a renamed button means changing every file that clicks it. A test framework is the small set of shared pieces that fixes this. This page gives you the map of CardVault’s framework before the next four lessons open each piece.',
+  lede: 'So far every test was one plain file in <code>learn/</code>, with every click written out. That is the clearest way to learn, and it stops scaling quickly: sign-in is written out dozens of times, and a renamed button means changing every file that clicks it. A test framework is the small set of shared pieces that fixes this. This page gives you the map of CardVault’s framework before the next four lessons open each piece.',
   body: `
 <h2>The problem the framework solves</h2>
-<p>Count the sign-ins in Part 1: the same four lines open more than twenty test files. If the Sign in button were renamed tomorrow, every one of those files would need the same change.</p>
+<p>Count the sign-ins in the plain <code>learn/</code> tests: the same four lines open more than twenty test files. If the Sign in button were renamed tomorrow, every one of those files would need the same change.</p>
 <p>A framework puts each kind of knowledge in exactly one place. How to find things on a page lives in a page object. How to create a customer lives in an API client. Which values the tests use lives in a data file. Tests are left with one job: saying what they check.</p>
 
 <h2>The folders</h2>
 ${tree([
   ['playwright.config.ts', 1, 'Adds two projects for the tests/ folder: framework, and phone'],
-  ['config.ts', 1, 'Where the app is (from Part 1, unchanged)'],
+  ['config.ts', 1, 'Where the app is (as before, unchanged)'],
   ['fixtures.ts', 1, 'Our own fixtures: page objects, the API client, a new customer'],
   ['pages/', 1, 'One page object per page of the app'],
   ['LoginPage.ts', 2, 'Sign in'],
@@ -34,9 +34,9 @@ ${tree([
   ['transactions.spec.ts', 2, 'Filtering; a new customer’s purchase and dispute'],
   ['wallet-journey.spec.ts', 2, 'Add a card to the wallet and remove it (a journey page)'],
   ['dispute-journey.spec.ts', 2, 'Dispute a purchase from start to end (a journey page)'],
-  ['learn/', 1, 'Part 1, untouched'],
+  ['learn/', 1, 'The plain tests from earlier pages, untouched'],
 ], 'tests/ui')}
-<p>Part 1’s <code>learn/</code> folder stays as it was. The framework sits beside it, so you can compare a plain test with its framework version.</p>
+<p>The <code>learn/</code> folder stays as it was. The framework sits beside it, so you can compare a plain test with its framework version.</p>
 
 <h2>How the pieces depend on each other</h2>
 ${figure({ svg: frameworkLayers(), caption: 'Tests use fixtures and test data; fixtures build the page objects and the API client. Tests hold the steps and the checks; page objects hold the locators and never decide whether a test passed.' })}
@@ -89,7 +89,7 @@ ${terminal([['npx playwright test --project=framework', `Running 12 tests using 
   12 passed (9.7s)`]], 'Real output. The two journey files have pages of their own later in this part.')}
 <p>The framework has its own project in the config, so <code>--project=framework</code> runs only its tests, after the setup project that saves alice’s login. Plain <code>npx playwright test</code> runs both parts.</p>
 
-${testerEye('<p>A framework is worth its cost only while it stays simple. Every piece here exists because Part 1 showed the same thing repeated. Resist adding layers “in case”: a reader should be able to go from a test to the click it makes in one or two jumps.</p>')}
+${testerEye('<p>A framework is worth its cost only while it stays simple. Every piece here exists because the plain tests showed the same thing repeated. Resist adding layers “in case”: a reader should be able to go from a test to the click it makes in one or two jumps.</p>')}
 
 ${predict('The Sign in button is renamed Log in. In a well-built framework, how many files change?', '<p>One: <code>pages/LoginPage.ts</code>, where the button’s locator lives. The tests call <code>loginPage.signIn(...)</code> and never mention the button.</p>')}
 

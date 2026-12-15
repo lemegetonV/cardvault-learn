@@ -66,7 +66,7 @@ ${runTs({
   file: 'ts_listen.ts',
   output: `listen first: got /api/wallet/transactions?cursor=abc
 listen late:  no answer within 500 ms`,
-  task: '<p>The second attempt clicked first, so the answer arrived before anyone listened, and the wait gave up. In a real test that is a timeout after 30 seconds, on a page that worked perfectly. Swap the two lines of the second attempt so it listens first: both lines now say <code>got</code>.</p>',
+  task: '<p>The second attempt clicked first, so the answer arrived before anyone listened, and the wait gave up. In a real test that is a timeout after 30 seconds, on a page that worked perfectly. Fix the second attempt the same way as the first: add <code>const late = waitForResponse(500);</code> above its <code>clickLoadMore();</code>, and print <code>await late</code> on the last line. Both lines now say <code>got</code>. Simply swapping the two lines is not enough, because the <code>await</code> inside <code>console.log</code> would then wait before the click happens.</p>',
 })}
 
 <h2>Wait until something goes away</h2>

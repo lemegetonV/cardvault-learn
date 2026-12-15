@@ -9,7 +9,7 @@ export default {
 <p>Testing every possible input is impossible, and testing random inputs wastes effort: ten valid phone numbers check the same thing ten times. The techniques below all do the same job. They split the inputs into groups the app should treat the same way, then pick the few values most likely to expose a mistake. Every expected result comes from the rule, which is why you always start by reading the rule.</p>
 
 <h2>The rule we will use</h2>
-<p>When a customer changes their phone number, CardVault accepts only the compact international form: a <code>+</code>, a first digit from 1 to 9, and up to 15 digits in total, with no spaces. <code>+447700900123</code> is accepted; <code>07700 900123</code> is refused with <code>422</code> and the error code <code>VALIDATION_ERROR</code>.</p>
+<p>When a customer changes their phone number, CardVault accepts only the compact international form: a <code>+</code>, a first digit from 1 to 9, and 2 to 15 digits in total, with no spaces. <code>+447700900123</code> is accepted; <code>07700 900123</code> is refused with <code>422</code> and the error code <code>VALIDATION_ERROR</code>.</p>
 
 <h2>Equivalence partitioning</h2>
 <p><strong>Equivalence partitioning</strong> splits all possible inputs into groups, called partitions, where the app should behave the same for every member. Testing one value per partition is then enough, because a second value from the same group adds little.</p>

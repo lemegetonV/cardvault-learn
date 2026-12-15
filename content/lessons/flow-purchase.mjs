@@ -124,7 +124,7 @@ ${checkYourself([
 
 ${doIt({
   task: '<p>In <code>purchase_status.py</code>, add <code>("Reversed then settled", [("APPROVED", 30), ("REVERSE", 10), ("SETTLE", 20)])</code> to <code>PURCHASES</code>. Predict what status prints, then press <b>Run</b>.</p>',
-  hint: '<p>Look at line 6 of <code>derive_status</code>: the reversal branch only runs when <code>not settled</code>.</p>',
+  hint: '<p>Look at line 6 of the toy, inside <code>derive_status</code>: the reversal branch only runs when <code>not settled</code>.</p>',
   answer: `<pre><code>Reversed then settled    -&gt; SETTLED</code></pre><p>Once <code>SETTLE</code> arrives, <code>settled</code> becomes <code>True</code>, so the reversal branch is skipped. With <code>refunded == 0</code>, the purchase ends in <code>SETTLED</code> (this matches alice’s real 30-cent Penny Arcade Kiosk demo transaction).</p>`,
 })}
 

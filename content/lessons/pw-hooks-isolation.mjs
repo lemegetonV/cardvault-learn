@@ -81,7 +81,7 @@ test('every test starts signed out', async ({ page }) => {
   await expect(page).toHaveURL(/\\/login/);
 });
 ` })}
-${figure({ svg: contexts(), caption: 'The picture from What Playwright is, now in practice: two tests signed in as alice, and the third still starts signed out.' })}
+${figure({ svg: contexts(), caption: 'The picture from What Playwright is, now in practice: a test that signed in as alice leaves nothing behind, so the next test’s context starts signed out.' })}
 <p>This is <strong>test isolation</strong>. Each test gets a new browser context: an empty browser profile with no cookies, no storage and no sign-in. So tests can run in any order, or at the same time, and nothing one test leaves in the browser can make another pass or fail. (Data saved by the app is another matter; see below.) The pattern <code>/\\/login/</code> means “the address contains /login”; the backslash makes the slash a plain character.</p>
 
 <h2>The order of a run</h2>
@@ -138,7 +138,7 @@ ${checkYourself([
     q: 'Why can `beforeAll` ask for `request` but not for `page`?',
     options: ['It is a bug', 'A page belongs to a single test, and beforeAll runs before any test has one', 'request is faster', 'page needs a password'],
     answer: 1,
-    why: '<p>Pages and contexts are created per test. beforeAll runs once for the file, outside any test, so only worker-level things such as <code>request</code> make sense there.</p>',
+    why: '<p>Pages and contexts are created per test. beforeAll runs once for the file, outside any test, so only worker-level things make sense there, such as <code>browser</code>, or an API context made with <code>playwright.request.newContext()</code>. Even <code>request</code> is made per test.</p>',
   },
   {
     q: 'A hook is written inside `test.describe(\'signed in as alice\', ...)`. Which tests does it run for?',

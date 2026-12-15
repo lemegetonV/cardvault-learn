@@ -67,7 +67,7 @@ def test_login_without_a_password_is_refused():
 <li>The wrong-password test uses a new made-up name each run, because failed logins count towards a lockout even for names that do not exist. This is the kind of detail that impresses, because it shows you think about tests running many times.</li>
 <li><code>assert response.json()["access_token"]</code> checks the token is not empty. Checking its exact value is impossible, because it changes every time.</li>
 <li>Every call has a <code>timeout</code>, so a hung service fails the test instead of freezing it.</li>
-<li>With more time: a schema check of the success body, an unknown user getting the same error as a wrong password, and moving the URL into config.</li>
+<li>With more time: a schema check of the success body, a fresh customer’s real username with a wrong password, which must get the same error as this unknown user (so the answer never reveals who has an account), and moving the URL into config.</li>
 </ul>
 <p>These three tests pass against CardVault running locally.</p>`, 'solution')}
 
@@ -75,7 +75,7 @@ def test_login_without_a_password_is_refused():
 ${task(`<p>Using the suite’s fixtures and <code>CardsApi</code>, write tests for <code>GET /v1/cards/{card_id}</code>, which <code>CardsApi(token).get_card(card_id)</code> calls.</p>
 <ul>
 <li>A customer can read their own card: <code>200</code>, and the body is that card.</li>
-<li>An ID that does not exist returns <code>404</code> with <code>error_code</code> <code>"CARD_NOT_FOUND"</code>.</li>
+<li>An ID that does not exist returns <code>404</code> with <code>error_code</code> <code>"CARD_NOT_FOUND"</code>. It must still be a well-formed card ID (a UUID); anything else is refused earlier with <code>422</code> <code>VALIDATION_ERROR</code>.</li>
 <li>Another customer’s card must not be readable.</li>
 </ul>
 <p>You may use <code>alice_token</code>, <code>ALICE</code> from <code>data/demo_customers.py</code>, and <code>create_logged_in_customer</code>.</p>`)}

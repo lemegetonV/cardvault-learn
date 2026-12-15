@@ -35,7 +35,7 @@ ${terminal([['npm run visual', `    Error: expect(page).toHaveScreenshot(expecte
 
       Snapshot: sign-in.png`]], 'Real output, shortened')}
 ${shot({ src: 'pw-visual-diff.png', alt: 'Three pictures of the sign-in form side by side: the expected one with a blue Sign in button, the received one with a red button, and a diff where only the button is highlighted in red.', caption: 'The report shows the baseline, this run’s screenshot and a diff that highlights the changed pixels. Here, only the button.' })}
-<p>The HTML report shows the three pictures side by side, with a slider to compare them. If the change was intended, a new design for instance, you approve it by updating the baseline: <code>npx playwright test --update-snapshots</code> overwrites the saved pictures with the new screenshots, and the change is reviewed like code.</p>
+<p>The HTML report shows the three pictures side by side, with a slider to compare them. If the change was intended, a new design for instance, you approve it by updating the baseline with the <code>--update-snapshots</code> option (in CardVault, <code>npm run visual:update</code>, for the reason below), which overwrites the saved pictures with the new screenshots, and the change is reviewed like code.</p>
 
 <h2>One element, with a mask</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/visual/visual.spec.ts', src: `

@@ -5,9 +5,9 @@ import { tracks, lessonUrl } from '../site.mjs';
 // The four characters every lesson uses. Colours keep their meaning: green is the bank, slate is outside it.
 const cast = [
   ['customer', 'alice', 'A CardVault customer with four cards. Her account is the demo data most tests read.', 'plain'],
-  ['bank', 'The bank', 'CardVault: a web app in front of five small services. This is what you test.', 'bank'],
+  ['bank', 'The bank', 'CardVault: a web app in front of six small services. This is what you test.', 'bank'],
   ['you', 'You, the tester', 'You join the test team, learn the product, then build its API and UI tests.', 'plain'],
-  ['tests', 'Your tests', 'pytest for the API and Playwright for the web app. They run on your laptop, in CI and on the live lab.', 'mock'],
+  ['tests', 'Your tests', 'pytest for the API and Playwright for the web app. They run on your laptop, on a build server after every change, and in the live lab.', 'mock'],
 ];
 
 const icon = {
@@ -24,8 +24,7 @@ export function homePage() {
     const mods = p.modules.map((m) => {
       const first = firstReady(m);
       const pages = `${m.lessons.length} page${m.lessons.length === 1 ? '' : 's'}`;
-      const fresh = m.canNow ? '<span class="soon-tag">new</span>' : '';
-      const inner = `<span class="mm-title">${esc(m.title)}</span><span class="mm-blurb">${esc(m.blurb)}</span><span class="mm-foot">${pages}${fresh}</span>`;
+      const inner = `<span class="mm-title">${esc(m.title)}</span><span class="mm-blurb">${esc(m.blurb)}</span><span class="mm-foot">${pages}</span>`;
       return first ? `<a class="map-mod" href="${lessonUrl(first[0])}">${inner}</a>` : `<div class="map-mod later">${inner}</div>`;
     }).join('');
     return `<li class="map-part"><div class="mp-head"><span class="mp-n">${pi + 1}</span><div><h3>${esc(p.title)}</h3><p>${esc(p.blurb)}</p></div></div><div class="mp-mods">${mods}</div></li>`;
@@ -45,10 +44,10 @@ export function homePage() {
 <div class="cast">${castCards}</div>
 
 <h2 class="section-title" id="course">The course map</h2>
-<p class="map-intro">Five parts, in order. Parts 1 and 2 need nothing installed. Pages marked new have been rebuilt in the new step-by-step style; the rest follow soon.</p>
+<p class="map-intro">Five parts, in order. Parts 1 and 2 need nothing installed.</p>
 <ol class="course-map">${parts}</ol>
 
-<p class="how-note">Two places to go beyond the lessons: <a href="/suite/">The code</a> shows every file of both test suites, and the <a href="/lab/">Live lab</a> runs real requests and tests against the stage copy of CardVault. The <a href="/drill/">Interview drill</a> collects every interview question in one place.</p>
+<p class="how-note">Three places to go beyond the lessons: <a href="/suite/">The code</a> shows every file of both test suites, and the <a href="/lab/">Live lab</a> runs real requests and tests against the stage copy of CardVault. The <a href="/drill/">Interview drill</a> collects every interview question in one place.</p>
 </div>`;
   return page({ title: 'CardVault Learn', active: 'home', body });
 }

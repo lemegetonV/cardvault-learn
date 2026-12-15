@@ -113,7 +113,7 @@ on:
 <p><strong>Docker</strong> packages a program with everything it needs into an image, which runs the same way on any machine as a container. CardVault’s services run as containers, which is how the CI step can start the whole app on a bare runner. A test suite can be packaged the same way, so it runs with the exact Python version and libraries everywhere.</p>
 
 <h2>Code quality, in one paragraph</h2>
-<p>Many teams add a step that checks the test code itself before running it. <strong>ruff</strong> is a fast Python linter and formatter: <code>ruff check</code> finds mistakes such as unused imports, and <code>ruff format</code> lays code out the same way for everyone. The suite is kept clean with both.</p>
+<p>Many teams add a step that checks the test code itself before running it. <strong>ruff</strong> is a fast Python linter and formatter: <code>ruff check</code> finds mistakes such as unused imports, and <code>ruff format</code> lays code out the same way for everyone. CardVault’s test code has its settings in <code>tests/ruff.toml</code> and is kept clean with both, run by hand; its test workflow does not run ruff yet, which would be a good next step.</p>
 
 ${mixUp('<p>“CI is just running the tests on a server.” The fresh machine and the fresh copy of the app are the point: nothing left over from earlier runs, and the same starting state every time. A red run then means the change broke something, not that the machine was dirty.</p>')}
 ${keyIdea('<p>CI runs the suite on every change, on a fresh machine with a fresh copy of the app, and saves the report and logs whatever the result. A red run stops a broken change from being merged.</p>')}

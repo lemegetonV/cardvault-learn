@@ -41,11 +41,13 @@ ${code({ title: 'tests/api/tests/test_cards.py', src: `
 @pytest.mark.smoke
 def test_alice_has_her_four_cards(alice_token):
 ` })}
-<p>It is registered in <code>pytest.ini</code>, so pytest knows it and gives no warning:</p>
+<p>All three are registered in <code>pytest.ini</code>, so pytest knows them and gives no warning:</p>
 ${code({ lang: 'ini', title: 'tests/api/pytest.ini', src: `
 # Labels we can put on tests to run a group of them, for example: pytest -m smoke
 markers =
     smoke: a few quick tests that show the main features work
+    database: tests that read a service's database directly (need access to Postgres)
+    events: tests that read events from Kafka directly (need access to Kafka)
 ` })}
 
 <h3>Running by label</h3>

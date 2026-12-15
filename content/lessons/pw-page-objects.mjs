@@ -14,7 +14,7 @@ ${code({ lang: 'typescript', title: 'tests/ui/learn/first-test.spec.ts', src: `
   await page.getByLabel('Password').fill('CardVault-Demo-1');
   await page.getByRole('button', { name: 'Sign in' }).click();
 ` })}
-<p>These four steps, give or take the password’s spelling, open more than twenty files in Part 1. They mix two kinds of knowledge: <em>what</em> the test does (sign in as alice) and <em>how</em> the page works (a field labelled Username, a button called Sign in). A page object takes the “how” away from the tests.</p>
+<p>These four steps, give or take the password’s spelling, open more than twenty of the plain files in <code>learn/</code>. They mix two kinds of knowledge: <em>what</em> the test does (sign in as alice) and <em>how</em> the page works (a field labelled Username, a button called Sign in). A page object takes the “how” away from the tests.</p>
 
 <h3>Try it small: a class that knows the page</h3>
 <p>Before reading the real page object, here is a toy one. <code>FakePage</code> stands in for Playwright’s page and only prints what it is asked to do. <code>LoginPage</code> keeps the field names and the sign-in steps in one place, so the test is two lines.</p>
@@ -79,7 +79,7 @@ test('a wrong password is refused', async ({ loginPage, page }) => {
   await expect(page).toHaveURL('/login');
 });
 ` })}
-<p>The test asks for <code>loginPage</code> by name, like a built-in fixture; <a href="/learn/pw-custom-fixtures/">custom fixtures</a> shows where it comes from. If the Sign in button is renamed, only <code>LoginPage.ts</code> changes, and every framework test keeps working. (Part 1’s plain files would still need their own fix, which is the point of the comparison.)</p>
+<p>The test asks for <code>loginPage</code> by name, like a built-in fixture; <a href="/learn/pw-custom-fixtures/">custom fixtures</a> shows where it comes from. If the Sign in button is renamed, only <code>LoginPage.ts</code> changes, and every framework test keeps working. (The plain files in <code>learn/</code> would still need their own fix, which is the point of the comparison.)</p>
 
 <h2>Locators that take a value</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/pages/CardsPage.ts', src: `

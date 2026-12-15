@@ -64,7 +64,7 @@ tests/test_wallet_practice.py::test_which_cards_can_join_the_wallet[PREPAID-422]
 <h2>Task 2: a fixture that cleans up</h2>
 ${task(`<p>Several tests need a card that is already in the wallet. Write a fixture <code>card_in_wallet</code> that uses the suite’s <code>customer</code> fixture, adds its <code>new_card</code> to the wallet, waits until the wallet shows it as <code>ENROLLED</code>, gives the test the card ID, and removes the card from the wallet afterwards. Then write one test that uses it.</p>
 <p>Useful pieces: <code>WalletApi(token).add_card(card_id)</code> (answers <code>202</code>), <code>wait_for_wallet_status(wallet_api, card_id, "ENROLLED")</code>, and <code>remove_card(card_id)</code>.</p>`)}
-${reveal('Hint', `<p>A fixture that cleans up uses <code>yield</code> instead of <code>return</code>, as in <a href="/learn/py-fixtures/">Fixtures</a>: set-up above it, clean-up below it. A fixture can ask for another fixture by naming it as a parameter.</p>`)}
+${reveal('Hint', `<p>A fixture that cleans up uses <code>yield</code> instead of <code>return</code>, as in <a href="/learn/py-fixture-scope/">Fixture scope and clean-up</a>: set-up above it, clean-up below it. A fixture can ask for another fixture by naming it as a parameter.</p>`)}
 ${reveal('A model solution', `${code({ title: 'Example · a fixture with clean-up', src: `
 @pytest.fixture
 def card_in_wallet(customer):
@@ -101,7 +101,7 @@ ${terminal([['pytest tests/test_practice.py -v', `tests/test_practice.py::test_a
 E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8999): Max retries exceeded with url: /v1/cards (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8999): Failed to establish a new connection: [Errno 111] Connection refused"))`]], 'Terminal (shortened)')}
 <p><strong>Failure B</strong></p>
 ${terminal([['pytest tests/test_practice.py', `tests/test_practice.py:17: in test_a_new_card_shows_in_the_wallet_list
-    assert response.json()["status"] == "ACTIVE"
+    assert response.json()["status"] == "PENDING"
            ^^^^^^^^^^^^^^^^^^^^^^^^^
 E   KeyError: 'status'`]], 'Terminal (shortened)')}
 <p><strong>Failure C</strong></p>
@@ -111,7 +111,7 @@ E   assert 422 == 202
 E    +  where 422 = <Response [422]>.status_code`]], 'Terminal (shortened)')}`)}
 ${reveal('Hint', `<p>Read the last line starting with <code>E</code> first. Did the request get an answer at all? If it did, did the test fail on an <code>assert</code> comparison, or on its own code before any comparison?</p>`)}
 ${reveal('Model answers', `<p><strong>A: the environment.</strong> The request never reached a server: <strong>connection refused</strong> on port 8999. Either the service is down or the test points at the wrong address. Check the configured <code>CARD_URL</code>, then whether the service is running. Here the address was wrong on purpose: Cards runs on 8002.</p>
-<p><strong>B: the test.</strong> A <code>KeyError</code> is Python failing to find a key in a dictionary, raised in the test’s own line before any comparison. The response had no top-level <code>status</code>. Log or print the body and compare it with the API documentation; here the status sits under <code>enrollment</code>. pytest reports this as a failure like any other, so read the error type, not just the word FAILED.</p>
+<p><strong>B: the test.</strong> A <code>KeyError</code> is Python failing to find a key in a dictionary, raised in the test’s own line before any comparison. The response had no top-level <code>status</code>. Log or print the body and compare it with the API documentation; here a wallet card has <code>card_status</code> (the card itself, such as <code>ACTIVE</code>) and the wallet status under <code>enrollment</code>, read as <code>response.json()["enrollment"]["status"]</code>. pytest reports this as a failure like any other, so read the error type, not just the word FAILED.</p>
 <p><strong>C: the application or the test, so check the requirement.</strong> The request worked and the app answered 422 where the test expected 202. Either the app is wrong or the expectation is. Look at the response body (the <code>error_code</code> explains a 422) and the requirement. Here the requirement says prepaid cards cannot join the wallet, so the test’s expectation is wrong.</p>
 <p>The order of questions is the skill: did the request get through, did the test’s own code break, and only then is it the product? Even then, a mismatch is a question about the requirement before it is a bug report, as <a href="/learn/py-debugging/">Debugging a failing test</a> shows step by step.</p>`, 'solution')}
 

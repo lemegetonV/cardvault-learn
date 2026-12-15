@@ -59,7 +59,7 @@ ${table(['Situation', 'Status', 'Error code'], [
   ['Old refresh token sent a second time to `POST /v1/auth/refresh`', '`401`', '`REFRESH_TOKEN_REUSED`'],
   ['Another customer’s card on `GET /v1/cards/{card_id}`', '`404`', '`CARD_NOT_FOUND`'],
 ])}
-<p>A ${w('refresh token')} lasts 604800 seconds (7 days) and rotates on every use. At 14 minutes (60 seconds left), the web app warns alice and offers <strong>Stay signed in</strong>, which calls <code>POST /v1/auth/refresh</code>. Reusing an old refresh token revokes the whole session family. Logging out calls <code>POST /v1/auth/logout</code> and returns <code>204</code>.</p>
+<p>A ${w('refresh token')} lasts 604800 seconds (7 days) and rotates on every use. At 14 minutes (60 seconds left), the web app warns alice and offers <strong>Stay signed in</strong>, which calls the BFF’s <code>/api/auth/refresh</code>, passed on as <code>POST /v1/auth/refresh</code>. Reusing an old refresh token revokes the whole session family. Logging out goes the same way to <code>POST /v1/auth/logout</code>, which returns <code>204</code>.</p>
 ${mixUp('<p>“Asking for bob’s card with alice’s token returns <code>403 Forbidden</code>.” In CardVault it returns <code>404 CARD_NOT_FOUND</code>, the same answer as a card that does not exist, so nobody can probe card IDs.</p>')}
 
 <h2>Try it small: the token clock</h2>

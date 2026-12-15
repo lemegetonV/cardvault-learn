@@ -46,7 +46,7 @@ export function system() {
   // Shared infrastructure under the services.
   const bottom = sy(4) + sh;
   b += `<path class="ln-faint" d="M${sx + 10} ${bottom + 18} H${sx + sw - 10}"/>`;
-  b += text(sx + sw / 2, bottom + 13, 'every service uses', 't-mono');
+  b += text(sx + sw / 2, bottom + 13, 'shared by the services', 't-mono');
   b += box(sx, bottom + 30, 112, 52, 'Database', { kind: 'plain', cls: 't-md', sub: 'Postgres' });
   b += box(sx + 128, bottom + 30, 112, 52, 'Message bus', { kind: 'event', cls: 't-md', sub: 'Kafka' });
   // Outside companies.
@@ -211,7 +211,7 @@ export function systemWalk() {
   }).join(''));
   const bottom = sy(5) + sh;
   b += at(3, `<path class="ln-faint" d="M${sx + 10} ${bottom + 18} H${sx + sw - 10}"/>`
-    + text(sx + sw / 2, bottom + 13, 'every service uses', 't-mono')
+    + text(sx + sw / 2, bottom + 13, 'shared by the services', 't-mono')
     + box(sx, bottom + 30, 112, 52, 'Database', { kind: 'plain', cls: 't-md', sub: 'Postgres' })
     + box(sx + 128, bottom + 30, 112, 52, 'Message bus', { kind: 'event', cls: 't-md', sub: 'Kafka' }));
   const cardsY = sy(1) + sh / 2, walletY = sy(3) + sh / 2;

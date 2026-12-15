@@ -17,16 +17,16 @@ ${walk({
   svg: behindWalk(),
   steps: [
     { title: 'The screen asks the web app', note: 'The Cards screen runs in the browser. It asks its own web app for `/api/cards`. Every address the browser uses starts with `/api/`.' },
-    { title: 'The web app adds the pass and asks Cards', note: 'The web app’s server part, the BFF, reads the customer’s sign-in from a cookie the page cannot read, turns it into a pass called a token, and asks the Cards service for `/v1/cards`. Service addresses start with `/v1/`.' },
+    { title: 'The web app adds the pass and asks Cards', note: 'The web app’s server part, the BFF, takes the customer’s pass, called a token, from a locked cookie that the page’s own code cannot read, puts it on the request and asks the Cards service for `/v1/cards`. Service addresses start with `/v1/`.' },
     { title: 'Cards answers', note: 'Cards answers `200` with the customer’s cards as JSON. The web app passes the answer back unchanged, status and all.' },
     { title: 'The screen draws it', note: 'The screen turns the JSON into the card list you saw in the tour. If Cards had answered with an error, the screen would show that error.' },
   ],
-  caption: 'The browser never talks to a service directly, and never holds the token.',
+  caption: 'The browser never talks to a service directly. It keeps the token only in a locked cookie that page code cannot read.',
 })}
 ${keyIdea('<p>The ' + w('bff', 'BFF') + ' holds no business rules. It adds the pass, picks the service and passes the answer back unchanged. Every decision is made by a service.</p>')}
 
 <h2>Try it small: which service gets asked?</h2>
-<p>The web app picks the service by the first word or two of the address. This toy is that rule, copied from the web app’s code into plain Python. Two new pieces of Python: <code>path.split("/")</code> cuts <code>"wallet/transactions"</code> into a list, <code>["wallet", "transactions"]</code>; and <code>None</code> means “no answer”, used here when no service owns the address.</p>
+<p>The web app picks the service by the first word or two of the address. This toy is that rule, copied from the web app’s code into plain Python. You do not need to read Python yet: the Python basics come at the start of Part 3, and in this part it is enough to read the comments, press <b>Run</b> and compare the output with the text. If you want to peek at the code: <code>path.split("/")</code> cuts <code>"wallet/transactions"</code> into a list, <code>["wallet", "transactions"]</code>; and <code>None</code> means “no answer”, used here when no service owns the address.</p>
 ${runPy({
   file: 'bff_route.py',
   output: `/api/cards -> Cards at /v1/cards
@@ -49,7 +49,7 @@ ${table(['When the customer…', 'The browser asks', 'Which goes to'], [
   ['opens Transactions', '`GET /api/wallet/transactions?…`', 'Transactions: `GET /v1/wallet/transactions?…`'],
   ['sends a dispute', '`POST /api/wallet/transactions/{id}/disputes`', 'Transactions: the same path under `/v1/`'],
   ['opens Profile', '`GET /api/profile`', 'Profile: `GET /v1/profile`'],
-  ['asks the assistant', '`POST /api/chat/…`', 'Support assistant: the same path under `/v1/`'],
+  ['asks the assistant', '`POST /api/chat`', 'Support assistant: `POST /v1/chat`'],
 ])}
 <p>Signing in is the one exception to the toy’s rule: <code>/api/auth/…</code> has its own small handler in the web app, because that is where the sign-in cookie is set.</p>
 <p>Now see the answers. These boxes call the services directly, the way an API test does, so they need a pass: press <b>Send</b> on the first row to sign alice in, then on any other row.</p>
@@ -71,10 +71,10 @@ ${checkYourself([
     why: '<p>The service sent the right data, so the service, its database and the sign-in all worked. The screen failed to draw what it was given.</p>',
   },
   {
-    q: 'Why does the browser never hold the token?',
-    options: ['Tokens are too big', 'The BFF keeps it on the server side, so page code, including a malicious script, cannot read it', 'Services do not use tokens', 'The browser cannot send headers'],
+    q: 'The Cards screen is empty. In the Network tab, `GET /api/cards?limit=100` answered `401`. What do you check first?',
+    options: ['How the Cards screen draws its list', 'The sign-in: an expired or missing session', 'The card network', 'The database'],
     answer: 1,
-    why: '<p>The sign-in lives in a cookie that page code cannot read, and the BFF turns it into a token on its way to the service. A script injected into the page has nothing to steal.</p>',
+    why: '<p><code>401</code> means the bank did not know who was asking, so the request never reached the card data. The screen, the database and the card network come later; the sign-in comes first.</p>',
   },
 ])}
 
@@ -85,9 +85,9 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“In my practice project the browser only talks to the web app’s backend-for-frontend, under <code>/api</code>. The BFF reads the sign-in cookie, adds a bearer token and forwards each call to the owning service under <code>/v1</code>, passing the answer back unchanged. So when a screen is wrong, I check the API answer in the Network tab first: wrong data means a service bug, right data means a UI bug.”</p>`,
+  say: `<p>“In my practice project the browser only talks to the web app’s backend-for-frontend, under <code>/api</code>. The BFF reads the sign-in cookie, adds the bearer token from it and forwards each call to the owning service under <code>/v1</code>, passing the answer back unchanged. So when a screen is wrong, I check the API answer in the Network tab first: wrong data means a service bug, right data means a UI bug.”</p>`,
   qa: [
-    ['Why keep the token out of the browser?', '<p>So scripts in the page, including an injected one, cannot read it. The BFF holds it server-side and adds it to each call.</p>'],
+    ['Why keep the token out of the browser?', '<p>So scripts in the page, including an injected one, cannot read it. The browser keeps it in an HttpOnly cookie that only the server side can read, and the BFF adds it to each call.</p>'],
     ['How does this help your API tests?', '<p>An API test makes the same call the screen makes, straight to the service, with its own token. It checks the business rules without a browser, and the UI tests only need to check the drawing.</p>'],
   ],
 })}

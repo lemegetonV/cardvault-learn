@@ -66,7 +66,7 @@ ${doIt({
 ${interview({
   say: `<p>“In my practice project I tested CardVault, the card app of a made-up bank. Customers see their cards, add them to a checkout wallet for one-tap online payments, review and dispute purchases, and keep a verified email and phone. The bank works with a wallet company and a card network, which are simulated in test environments, so only the bank itself is under test.”</p>`,
   qa: [
-    ['Why would a bank decide which cards can go in a wallet?', '<p>Risk. The bank only wants active, recently used credit and debit cards in the wallet, and only for customers with a verified email and phone. Anything else is refused, and the app shows the reason.</p>'],
+    ['Why would a bank decide which cards can go in a wallet?', '<p>Risk. The bank only wants active, unexpired, recently used credit and debit cards in the wallet, and only for customers with a verified email and phone who have not opted out. Anything else is refused, and the app shows the reason.</p>'],
     ['How do you test against outside companies you do not control?', '<p>Through simulators of the wallet company and the card network. They behave like the real companies, and tests can make them slow or return errors to check that the bank copes.</p>'],
   ],
 })}

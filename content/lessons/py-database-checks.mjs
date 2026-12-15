@@ -6,7 +6,7 @@ export default {
   lede: 'Almost every API test checks its result through the API, the way a customer or another service would see it. A few facts never appear in any response, such as how a password is stored, or whether a refused request really left the data alone. For those, a test can look inside the service’s database. This page covers when that is worth doing, and how the suite does it safely.',
   body: `
 <h2>Through the API first</h2>
-<p>In <a href="/learn/system-at-a-glance/">The system at a glance</a> you saw that each CardVault service keeps its own data. The Cards service stores cards in the <em>card</em> database, Profile stores contact details in the <em>profile</em> database, and so on. All of them live on one <strong>Postgres</strong> server, a widely used database system that stores data in tables and answers questions written in <strong>SQL</strong>.</p>
+<p>In <a href="/learn/app-data/">Where the data lives</a> you saw that each CardVault service keeps its own data. The Cards service stores cards in the <em>card</em> database, Profile stores contact details in the <em>profile</em> database, and so on. All of them live on one <strong>Postgres</strong> server, a widely used database system that stores data in tables and answers questions written in <strong>SQL</strong>.</p>
 <p>The tables are a service’s private business. A developer may rename a column, and as long as the API answers the same way, nothing is broken for its users, yet a test that reads tables would fail. So the default is to check through the API: report a card lost, then fetch the card and expect <code>LOST</code>. A database check is the exception, for questions the API cannot answer.</p>
 
 <h2>When a database check is worth it</h2>

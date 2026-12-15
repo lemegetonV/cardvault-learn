@@ -82,7 +82,7 @@ ${sequence({
 })}
 <p>Different actions need different checks. <code>fill()</code> needs a visible, enabled and editable field; <code>check()</code> needs the same as a click. If a check never passes, the action keeps trying until the test runs out of time, and the call log in the error says which check was failing, such as “element is disabled”.</p>
 
-${mixUp('<p>“Use <code>click()</code> on a checkbox to tick it.” A click flips the box whatever state it was in, so a test that runs after another test ticked it would untick it. <code>check()</code> makes sure it ends up ticked.</p>')}
+${mixUp('<p>“Use <code>click()</code> on a checkbox to tick it.” A click flips the box whatever state it was in, so if the box is already ticked, for example because the app remembered an earlier choice, the click unticks it. <code>check()</code> makes sure it ends up ticked.</p>')}
 ${keyIdea('<p>Every action waits until its element is ready: found, visible, stable, enabled and not covered. That is why Playwright tests have no sleeps before clicks.</p>')}
 
 <h3>Try it small: clicking now versus auto-waiting</h3>

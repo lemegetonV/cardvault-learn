@@ -138,7 +138,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“In my practice project, for time-based UI like a session timeout I install Playwright’s fake clock before the page loads and fastForward it, so a 15-minute rule runs in a second. For dates and currency I set locale and timezoneId per test group and feed the page a transaction at a known UTC time, so the expected local text is worked out from the rules. For mobile I emulate a device from the devices list, tap instead of click, and check there is no horizontal scroll.”</p>`,
+  say: `<p>“In my practice project, for time-based UI like a session timeout I install Playwright’s fake clock before the page loads and fastForward it, so a 15-minute rule runs in a second. For dates and times I set locale and timezoneId per test group and feed the page a transaction at a known UTC time, so the expected local text is worked out from the rules. For mobile I emulate a device from the devices list, tap instead of click, and check there is no horizontal scroll.”</p>`,
   qa: [
     ['How do you test a session timeout without waiting?', '<p>Call <code>page.clock.install()</code> before the page opens, then <code>page.clock.fastForward(\'14:00\')</code> to jump ahead; each timer that came due fires once. Assert on the warning, then fast-forward past the limit and assert the sign-out.</p>'],
     ['How do you test that dates show in the user’s time zone?', '<p>Set <code>timezoneId</code> and <code>locale</code> with <code>test.use</code>, control the data so a timestamp is known, and assert the local text you work out from the zone’s offset. Repeat for a second zone to prove the conversion.</p>'],

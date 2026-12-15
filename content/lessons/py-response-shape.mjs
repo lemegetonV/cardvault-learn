@@ -50,6 +50,8 @@ CARD_SCHEMA = {
         "limit": {"type": "integer", "minimum": 0},
         "available": {"type": "integer"},
         "currency": {"type": "string"},
+    },
+}
 ` })}
 <ul>
 <li><code>"type": "object"</code>: the card must be a JSON object, a dictionary.</li>

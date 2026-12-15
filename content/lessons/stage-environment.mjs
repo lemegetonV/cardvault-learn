@@ -59,7 +59,7 @@ ${checkYourself([
 ${doIt({
   task: '<p>Open the <a href="https://docs.140-245-206-220.sslip.io" target="_blank" rel="noopener">docs page</a> and count the rows. Which two are not part of the bank?</p>',
   hint: '<p>Look for the word “mock” in the names.</p>',
-  answer: '<p>Seven rows. <code>wallet-operator-mock</code> and <code>network-mock</code> are the simulators of the wallet company and the card network. The other five are parts of the bank itself.</p>',
+  answer: '<p>Seven rows. <code>wallet-operator-mock</code> and <code>network-mock</code> are the simulators of the wallet company and the card network. The other five are parts of the bank itself. The bank’s sixth service, the support assistant, has no page there.</p>',
 })}
 
 ${interview({

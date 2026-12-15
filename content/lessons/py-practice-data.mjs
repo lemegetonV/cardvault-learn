@@ -137,7 +137,7 @@ def test_paging_through_alices_cards_finds_all_four(alice_token):
 <ul>
 <li>The first request has no cursor (<code>None</code>), which means “start at the beginning”.</li>
 <li>A page size of 1 makes four pages, so the loop and the stop condition are really exercised.</li>
-<li>Checking the length as well as the set of last4s catches a card returned twice.</li>
+<li>Comparing sorted lists, rather than sets, also catches a card returned twice. The length check fails first in that case, with a clearer message.</li>
 <li>With more time, say you would add a safety limit on the number of pages, so a bug that never returns <code>None</code> fails the test instead of looping for ever.</li>
 </ul>
 <p>This test passes against CardVault running locally, and so do the solutions to tasks 1 to 3.</p>`, 'solution')}

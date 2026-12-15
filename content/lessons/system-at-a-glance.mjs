@@ -32,7 +32,7 @@ ${table(['Service', 'Its one job', 'Screen'], [
   ['Transactions (`wallet-txn-service`)', 'The customer’s list of wallet purchases, the CSV export and disputes.', 'Transactions'],
   ['Support assistant (`agent-service`)', 'The chat window and the Help centre articles. It uses the other services on the customer’s behalf.', 'Help, chat'],
 ])}
-<p>Splitting an app into small services like this is called a ${w('microservice architecture', 'microservice architecture')}. The names in brackets are the program names you will see in logs and error messages.</p>
+<p>Splitting an app into small services like this is called a ${w('microservice architecture', 'microservice architecture')}. The names in brackets are the programs’ names. Logs shorten them to the first word, such as <code>auth</code> or <code>card</code>.</p>
 ${keyIdea('<p>One service, one job, its own data. When something is wrong on a screen, the table tells you which service to suspect first.</p>')}
 ${mixUp('<p>“The web app decides whether a card may join the wallet.” It does not. The web app only draws screens and passes requests on. The rules live in the services, which is why most rule-checking tests talk to the services directly, without a browser.</p>')}
 

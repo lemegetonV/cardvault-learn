@@ -34,8 +34,8 @@ ${table(['Number', 'What it means'], [
 
 <h2>Why the average misleads</h2>
 <p>Response times are not spread evenly. Most requests are quick, and a few are very slow: the first request after a restart, one that waited for a busy database. The average mixes them into a number that describes nobody.</p>
-${figure({ svg: percentiles(), caption: 'The median says a typical request took 11 ms. The 95th percentile says 1 request in 20 took 180 ms or more. The average says 31 ms, which no request took.' })}
-<p>So performance results are given as <strong>percentiles</strong>. The 95th percentile, written <strong>p95</strong>, is the time that 95% of requests were faster than. The <strong>median</strong> (p50) is the middle: half were faster, half slower. Teams set targets on p95 or p99, such as “95% of card list requests answer within 300 ms”, because those describe the slow experiences real customers have. The average hides them.</p>
+${figure({ svg: percentiles(), caption: 'The median says a typical request took 11 ms. The 95th percentile says 19 requests in 20 took 180 ms or less; only the slowest took longer. The average says 31 ms, which no request took.' })}
+<p>So performance results are given as <strong>percentiles</strong>. The 95th percentile, written <strong>p95</strong>, is the time that 95% of requests took or beat: 95% were at or under it. The <strong>median</strong> (p50) is the middle: half were faster, half slower. Teams set targets on p95 or p99, such as “95% of card list requests answer within 300 ms”, because those describe the slow experiences real customers have. The average hides them.</p>
 
 <h3>Try it small</h3>
 <p>Here are the twenty times from the chart. The toy works out the average and two percentiles; <code>sorted</code> puts the times in order, and the percentile is simply the value at that position.</p>

@@ -12,7 +12,7 @@ export default {
 
 <h2>Try it small: a risk ranking</h2>
 <p>A quick way to start is to score each feature from 1 to 3 twice: how likely a bug is, and how bad it would be. Multiply the two and sort. This toy does exactly that. The scores are one tester’s judgement, which is the point: the ranking makes the judgement visible, so the team can argue about it.</p>
-<p>New Python here: <code>f["risk"] = …</code> adds a new key to each dictionary, and <code>features.sort(key=lambda f: f["risk"], reverse=True)</code> sorts the list by that number, biggest first. <code>lambda f: f["risk"]</code> is a one-line function that says what to compare.</p>
+<p>As with the other toys in this part, you can just press <b>Run</b> and read the output. If you want to peek at the code: <code>f["risk"] = …</code> adds a new key to each dictionary, and <code>features.sort(key=lambda f: f["risk"], reverse=True)</code> sorts the list by that number, biggest first. <code>lambda f: f["risk"]</code> is a one-line function that says what to compare.</p>
 ${runPy({
   file: 'risk_rank.py',
   output: `9 Wallet rules
