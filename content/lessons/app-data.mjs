@@ -6,8 +6,8 @@ export default {
   minutes: 8,
   lede: 'Every screen in CardVault is drawn from data stored in PostgreSQL. This page shows which service owns which database, how services keep local copies built from Kafka events, and when a tester should look inside a database.',
   body: `
-<h2>One server, five databases</h2>
-<p>CardVault stores its data in <strong>PostgreSQL</strong> (Postgres), a relational database made of tables with rows and columns. One Postgres server runs, and inside it each of the five services owns its <strong>own database</strong> with its own login.</p>
+<h2>One server, a database per service</h2>
+<p>CardVault stores its data in <strong>PostgreSQL</strong> (Postgres), a relational database made of tables with rows and columns. One Postgres server runs, and inside it each of the five bank services owns its <strong>own database</strong> with its own login. A sixth database, <code>agent</code>, belongs to the support assistant in the chat window; this page sticks to the five bank services.</p>
 <p>No service can read another service’s tables. This “database per service” rule lets one team change its tables without breaking anyone else. Whenever a service needs facts owned by another service, those facts travel through an ${w('api')} call or a Kafka ${w('event')}.</p>
 
 ${figure({ svg: dataCopies(), caption: 'Top: five services, each with an arrow only to its own Postgres database. Bottom: four local copies built from Kafka events.' })}
@@ -35,7 +35,7 @@ ${predict('alice changes her email in Profile, so it becomes unverified, and 50 
 ${mixUp('<p>“If a screen shows stale data, the database must be broken.” Not necessarily: the owner’s database may already be right while a downstream copy is still catching up from an event (or missed one). Always check the owner first, then the copy.</p>')}
 
 <h2>How testers look inside</h2>
-<p>Each of the five databases has a <strong>read-only</strong> login meant for tests (<code>auth_ro</code>, <code>card_ro</code>, <code>enrollment_ro</code>, <code>wallet_txn_ro</code> and <code>profile_ro</code>). It can run <code>SELECT</code> queries on any table in that database but cannot change or delete a row.</p>
+<p>Each of the five bank databases has a <strong>read-only</strong> login meant for tests (<code>auth_ro</code>, <code>card_ro</code>, <code>enrollment_ro</code>, <code>wallet_txn_ro</code> and <code>profile_ro</code>). It can run <code>SELECT</code> queries on any table in that database but cannot change or delete a row.</p>
 <p>Most checks belong at the API, because that is what customers and other services see. Save database checks for facts no API response exposes: that a password is stored as a hash, that a declined purchase left <code>available</code> untouched, or that a replayed event did not create a second row. You will write those checks in <a href="/learn/py-database-checks/">Database checks in API tests</a>.</p>
 
 ${keyIdea('<p>One owner per record, five separate databases, and four local copies built from events. Because copies catch up asynchronously, comparing the owner with the copy is one of the sharpest tests you can write.</p>')}
@@ -85,7 +85,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“CardVault follows database-per-service on Postgres: five services own five separate databases (auth, card, enrollment, wallet_txn and profile), and no service reads another’s tables. When a service needs another’s facts, it keeps a local copy built from Kafka events, such as Wallet’s copies of card and contact data, or Cards’s copy of wallet tokens. Money is integer cents, times are UTC, and tests use read-only logins only for storage checks.”</p>`,
+  say: `<p>“In my practice project, CardVault follows database-per-service on Postgres: five services own five separate databases (auth, card, enrollment, wallet_txn and profile), and no service reads another’s tables. When a service needs another’s facts, it keeps a local copy built from Kafka events, such as Wallet’s copies of card and contact data, or Cards’s copy of wallet tokens. Money is integer cents, times are UTC, and tests use read-only logins only for storage checks.”</p>`,
   qa: [
     ['Why give each service its own database instead of one shared database?', '<p>Each service can evolve its schema independently without breaking other teams, and boundaries stay clear: sharing happens only through APIs and events. The trade-off is that local copies can briefly lag behind the owner.</p>'],
     ['A card is LOST in Cards, yet still ENROLLED in Wallet. How do you investigate?', '<p>Check the source of truth in Cards first, then trace the event chain: did <code>card.lifecycle</code> receive <code>CARD_LOST</code>, did Wallet update its card copy in <code>enrollment</code>, and did the wallet company callback confirm suspension?</p>'],

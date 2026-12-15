@@ -129,7 +129,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“A CardVault wallet purchase has two stages. First, the card network asks the card service to authorise it. Cards checks card status, expiry, wallet token and available balance in integer cents, places a hold, and publishes auth.decided. Later, the network sends a clearing record to settle, reverse or refund, publishing txn.cleared. The transactions service consumes both topics and derives the status from the amounts.”</p>`,
+  say: `<p>“In my practice project, a CardVault wallet purchase has two stages. First, the card network asks the card service to authorise it. Cards checks card status, expiry, wallet token and available balance in integer cents, places a hold, and publishes auth.decided. Later, the network sends a clearing record to settle, reverse or refund, publishing txn.cleared. The transactions service consumes both topics and derives the status from the amounts.”</p>`,
   qa: [
     ['Why store money as integer cents instead of decimals?', '<p>Floating-point decimals like 0.1 cannot be represented exactly in binary, so totals drift by pennies. Integer cents keep every hold, settlement and refund exact.</p>'],
     ['What happens if a credit card settles for more than the original hold, such as with a tip?', '<p>Cards releases the original hold and charges the settled amount, updating <code>available</code> for the difference. Only <code>CREDIT</code> cards may settle above the hold; <code>DEBIT</code> and <code>PREPAID</code> return <code>422 OVER_SETTLE_NOT_ALLOWED</code>.</p>'],

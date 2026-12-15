@@ -128,7 +128,7 @@ Final: cleared=2500 cents, refunded=1500 cents</code></pre><p>Because <code>evt-
 })}
 
 ${interview({
-  say: `<p>“CardVault services share state changes through five Kafka topics with three partitions each: card.lifecycle, auth.decided, txn.cleared, contact.updated and enrollment.changed, plus two dead-letter queues. Every message uses one envelope with event_id, event_type, version, occurred_at, correlation_id and payload. Card topics are keyed by card_id for per-card order. Delivery is at-least-once, so consumers deduplicate by event_id, and tests poll rather than checking immediately.”</p>`,
+  say: `<p>“In my practice project, CardVault’s services share state changes through five Kafka topics with three partitions each: card.lifecycle, auth.decided, txn.cleared, contact.updated and enrollment.changed, plus two dead-letter queues. Every message uses one envelope with event_id, event_type, version, occurred_at, correlation_id and payload. Card topics are keyed by card_id for per-card order. Delivery is at-least-once, so consumers deduplicate by event_id, and tests poll rather than checking immediately.”</p>`,
   qa: [
     ['What does at-least-once delivery mean for your tests?', '<p>The same event can arrive twice after a restart or retry, so consumers must be idempotent. I test it by replaying an event and asserting that balances, counts and rows do not duplicate.</p>'],
     ['Why send malformed events to a dead-letter queue instead of retrying forever?', '<p>A message with a bad schema will never pass validation. Retrying forever would block every healthy event behind it in that partition; moving it to the DLQ keeps the queue moving and preserves the evidence.</p>'],

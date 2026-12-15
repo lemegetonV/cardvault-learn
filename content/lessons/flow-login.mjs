@@ -139,7 +139,7 @@ At 15 minutes   (   899 s) -&gt; access: OK (1 s left, show warning) | refresh: 
 })}
 
 ${interview({
-  say: `<p>“In CardVault, the browser sends credentials to the web app’s BFF, which calls the auth service. Auth returns a 900-second JWT access token and a 7-day rotating refresh token. The BFF stores both in HttpOnly cookies and sends the access token as a Bearer header to backend services. Each service verifies the signature locally with auth’s public key. Five wrong passwords lock the username for 15 minutes.”</p>`,
+  say: `<p>“In my practice project, signing in works like this: the browser sends credentials to the web app’s BFF, which calls the auth service. Auth returns a 900-second JWT access token and a 7-day rotating refresh token. The BFF stores both in HttpOnly cookies and sends the access token as a Bearer header to backend services. Each service verifies the signature locally with auth’s public key. Five wrong passwords lock the username for 15 minutes.”</p>`,
   qa: [
     ['What is the difference between 401 and 403, and why does CardVault return 404 for another customer’s card?', '<p><code>401</code> means unauthenticated (no token, invalid or expired). <code>403</code> means authenticated but not allowed. For another customer’s card, CardVault returns <code>404 CARD_NOT_FOUND</code> so callers cannot tell whether an ID exists.</p>'],
     ['How do you test refresh-token rotation?', '<p>Log in, call <code>POST /v1/auth/refresh</code> once and check <code>200</code> with a working new access token, then send the old refresh token again and assert <code>401 REFRESH_TOKEN_REUSED</code>.</p>'],
