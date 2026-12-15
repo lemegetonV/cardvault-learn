@@ -1,12 +1,12 @@
-import { code, terminal, interview, table, keyIdea, shot, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, table, keyIdea, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'An error message tells you which check failed. It does not always tell you why. For that you want to see what the browser saw at each step. Playwright records it all in a trace, and gives you tools to step through a test live. This lesson opens a real trace from a real intermittent failure and shows the other debugging tools.',
-  youWill: 'You will be able to open a trace, read it step by step, and choose between the trace viewer, UI mode and the inspector.',
+  lede: 'An error message tells you which check failed. It does not always tell you why. For that you want to see what the browser saw at each step. Playwright records it all in a trace, and gives you tools to step through a test live. This page opens a real trace from a real intermittent failure and shows the other debugging tools.',
   body: `
 <h2>A failure the error alone does not explain</h2>
-<p>While this track was being written, a test from <a href="/learn/pw-config/">the config lesson</a> failed about once in thirty runs. It clicks the Menu button on a narrow screen, then expects the Cards link to appear. The error said only this:</p>
+<p>A test from <a href="/learn/pw-config/">the config page</a> used to fail about once in thirty runs. It clicks the Menu button on a narrow screen, then expects the Cards link to appear. The error said only this:</p>
 ${terminal([['npx playwright test learn/config.spec.ts --repeat-each 30 --workers 6 --retries 1', `    Error: expect(locator).toBeVisible() failed
 
     Locator: getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Cards' })
@@ -53,6 +53,7 @@ ${code({ lang: 'typescript', title: 'tests/ui/learn/debugging.spec.ts', src: `
 ` })}
 <p>A page can look fine while its scripts fail in the background. <code>page.on('pageerror')</code> is called for every uncaught script error, and <code>page.on('console')</code> for every message the page writes to the browser console. The test collects the errors in a list, written <code>string[]</code> (“a list of strings”), and at the end checks <code>expect(errors).toEqual([])</code>: no errors at all.</p>
 
+${mixUp('<p>“If a test times out, give it a longer timeout.” A timeout is a symptom. The trace usually shows why the wait never ended: the click landed too early, a request failed, or a banner covered the button. More time only makes the same failure slower, unless the app really is that slow, and then that is worth reporting.</p>')}
 ${keyIdea('<p>When the error message is not enough, open the trace: it shows every step, the page before and after it, the network and the console. Name long groups of actions with <code>test.step</code> so traces and reports read clearly.</p>')}
 
 <h2>Debugging live</h2>
@@ -68,8 +69,31 @@ ${table(['Tool', 'Command', 'Use it to'], [
 
 ${testerEye('<p>Read a trace before changing the test. It is tempting to add a longer timeout and move on, but the trace usually shows the real cause: a click that landed too early, a request that failed, an element covered by a banner. Fixing the cause is what stops the failure coming back.</p>')}
 
+${predict('A test fails only on CI, never on your computer. Which tool can still show you what the browser saw?', '<p>The trace viewer. The config keeps a trace for each failed test, CI uploads it with the report, and <code>npx playwright show-trace</code> opens it on your computer. UI mode and <code>--debug</code> only help with runs on your own machine.</p>')}
+
+${checkYourself([
+  {
+    q: 'What does `test.step(\'sign in as alice\', async () =&gt; { ... })` change?',
+    options: ['It makes the lines run faster', 'It groups the lines under a name in the trace and the report', 'It retries the lines', 'It skips the lines on CI'],
+    answer: 1,
+    why: '<p>A step changes nothing about what runs. It names a group of actions, so a failure says which step it happened in.</p>',
+  },
+  {
+    q: 'A page looks right, but one of its scripts throws an error. How can a test notice?',
+    options: ['It cannot', 'Listen with `page.on(\'pageerror\')` and check the list at the end', 'Take a screenshot', 'Use `--headed`'],
+    answer: 1,
+    why: '<p><code>pageerror</code> is called for every uncaught script error, even when nothing on screen changes.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the command that opens a visible browser, paused at the start of <code>learn/config.spec.ts</code>, so you can step through it.</p>',
+  hint: '<p>One flag opens the inspector.</p>',
+  answer: '<p><code>npx playwright test learn/config.spec.ts --debug</code></p>',
+})}
+
 ${interview({
-  say: `<p>“My first tool is the trace viewer. We keep traces for failed tests, including on CI, and a trace shows every action with before and after snapshots, network calls, console logs and the source line. For example, one intermittent failure looked like a missing menu link; the trace showed the Menu click had landed before the page’s scripts were ready. Locally I use UI mode or --debug to step through, and test.step to name the parts of long tests.”</p>`,
+  say: `<p>“In my practice project my first tool is the trace viewer. We keep traces for failed tests, including on CI, and a trace shows every action with before and after snapshots, network calls, console logs and the source line. For example, one intermittent failure looked like a missing menu link; the trace showed the Menu click had landed before the page’s scripts were ready. Locally I use UI mode or --debug to step through, and test.step to name the parts of long tests.”</p>`,
   qa: [
     ['What is a Playwright trace?', '<p>A zip file recording a test run: each action and assertion with DOM snapshots before and after, timings, network requests, console output and the test source. Open it with <code>npx playwright show-trace</code> or at trace.playwright.dev.</p>'],
     ['How do you debug a test that fails only on CI?', '<p>Keep traces on failure in CI, upload them as artifacts, download the trace and open it locally. It shows what the CI browser saw at every step, which usually reveals timing or data differences.</p>'],

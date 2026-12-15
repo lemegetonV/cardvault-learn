@@ -1,10 +1,10 @@
-import { code, terminal, interview, table, keyIdea, figure, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, table, keyIdea, figure, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 import { shardsWorkers } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 10,
-  lede: 'A suite of a few hundred browser tests run one after another can take most of an hour. Playwright runs several tests at the same time, and can split a suite across machines, so the same suite finishes in minutes. This lesson shows how it does that, what it asks of your tests, and how CardVault’s suite behaves with one worker and with two.',
-  youWill: 'You will be able to explain workers, parallel mode and sharding, and say what makes tests safe to run side by side.',
+  lede: 'A suite of a few hundred browser tests run one after another can take most of an hour. Playwright runs several tests at the same time, and can split a suite across machines, so the same suite finishes in minutes. This page shows how it does that, what it asks of your tests, and how CardVault’s suite behaves with one worker and with two.',
   body: `
 <h2>Workers</h2>
 <p>A <strong>worker</strong> is a separate process that runs tests, each with its own browser. Playwright starts several workers and hands them test files, one file at a time (in CardVault’s config; with <code>fullyParallel</code> on, it hands out single tests). By default it uses half of the computer’s processor cores; on a four-core machine that is two. The whole CardVault suite shows the difference:</p>
@@ -13,6 +13,17 @@ ${table(['Command', 'Result'], [
   ['`npx playwright test --workers=1`', '80 passed (1.1m), one worker'],
 ])}
 <p>The same 80 tests, about a third less time. <code>--workers</code> on the command line, or <code>workers</code> in the config, sets the number. More workers is not always faster: each one runs a browser, and the app under test has to answer them all.</p>
+
+<h3>Try it small: share out the tests</h3>
+<p>Each worker takes the next test as soon as it is free. This toy shares eight tests of different lengths between 1, 2, 4 and 8 workers and prints how long the whole run takes.</p>
+${runTs({
+  file: 'ts_workers.ts',
+  output: `1 worker(s): 18 seconds
+2 worker(s): 9 seconds
+4 worker(s): 5 seconds
+8 worker(s): 4 seconds`,
+  task: '<p>Put a 10-second test at the front of the list: <code>[10, 4, 3, ...]</code>. Now 4 and 8 workers both take 10 seconds. A run can never be shorter than its longest test, which is one reason to keep tests small.</p>',
+})}
 
 <h2>Inside one file</h2>
 <p>By default the tests in one file run in order, in one worker, which keeps a file’s tests from surprising each other. A file can ask for its tests to be shared out too:</p>
@@ -50,6 +61,7 @@ worker 1 opened /profile
   5 passed (3.3s)`]], 'Real output, blank lines removed')}
 <p>Two workers took turns. With <code>--workers=1</code> every line says <code>worker 0</code> and the run takes 3.8s instead of 3.3s. The setup project from <a href="/learn/pw-saved-login/">logging in once</a> still runs first, whatever the number of workers. <code>fullyParallel: true</code> in the config does the same as this line for every file.</p>
 
+${mixUp('<p>“More workers always means a faster run.” Each worker runs its own browser, the machine has only so many cores, and the app has to answer them all. Past a point, runs get slower or start to fail on time limits. And no number of workers makes a run shorter than its longest test.</p>')}
 ${keyIdea('<p>Workers run test files side by side, each with its own browser. Parallel mode shares out the tests inside a file as well. Neither changes what a test does; both only work if no test depends on another.</p>')}
 
 <h2>Sharding: more than one machine</h2>
@@ -71,8 +83,31 @@ ${table(['Rule', 'Why', 'In CardVault’s suite'], [
 
 ${testerEye('<p>When a suite becomes slow, check first that tests are independent, then add workers, then shard on CI. If tests fail with more workers, the fix is in the data, not in fewer workers. Also watch the app: many workers at once is a small load test, and a test environment can struggle before the tests do.</p>')}
 
+${predict('Two tests in one file both edit the same customer’s phone number. The file switches on `mode: \'parallel\'`. What can go wrong?', '<p>The two tests can run at the same time and overwrite each other’s change, so one of them sometimes sees the other’s number. The fix is to give each test its own customer, not to remove parallel mode.</p>')}
+
+${checkYourself([
+  {
+    q: 'What does `--shard=2/3` run?',
+    options: ['Two tests out of three', 'The second of three parts of the suite', 'Each test twice', 'Three workers'],
+    answer: 1,
+    why: '<p>Sharding splits the suite into parts, usually one per CI machine. <code>2/3</code> is the second part of three.</p>',
+  },
+  {
+    q: 'By default, how are the tests inside one file run?',
+    options: ['All at once', 'In order, in one worker', 'In random order', 'Only on CI'],
+    answer: 1,
+    why: '<p>Files are shared out between workers; the tests in one file run in order unless the file uses parallel mode or the config sets <code>fullyParallel</code>.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the command that runs the suite with exactly four workers.</p>',
+  hint: '<p>There is a flag for the number of workers.</p>',
+  answer: '<p><code>npx playwright test --workers=4</code></p>',
+})}
+
 ${interview({
-  say: `<p>“Playwright runs test files in parallel worker processes, half the CPU cores by default. Tests inside a file run in order unless the file uses parallel mode or the config sets fullyParallel. To spread a large suite across CI machines we use --shard, and merge the blob reports afterwards. All of this relies on isolated tests: each test sets up its own state, tests that change data get their own customer, and shared accounts are read-only.”</p>`,
+  say: `<p>“In my practice project, Playwright runs test files in parallel worker processes, half the CPU cores by default. Tests inside a file run in order unless the file uses parallel mode or the config sets fullyParallel. To spread a larger suite across CI machines I would use --shard and merge the blob reports afterwards. All of this relies on isolated tests: each test sets up its own state, tests that change data get their own customer, and shared accounts are read-only.”</p>`,
   qa: [
     ['What is a worker in Playwright?', '<p>An operating-system process that runs tests with its own browser. Workers share nothing, so tests in different workers cannot see each other’s pages or sign-ins. The count is set with <code>workers</code> or <code>--workers</code>.</p>'],
     ['What is the difference between workers and sharding?', '<p>Workers run tests in parallel on one machine. Sharding splits the suite between machines, with <code>--shard=1/3</code> and so on, each shard then using its own workers. Results are joined with <code>merge-reports</code>.</p>'],
