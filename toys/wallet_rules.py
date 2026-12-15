@@ -1,4 +1,5 @@
 # Wallet rules, matching CardVault's enrollment-service.
+# Each answer is what POST /v1/wallet/cards/{card_id} would return: status code, then error code.
 # alice's real demo cards: 4417 and 2045 are already in her wallet.
 TODAY = "2026-12"
 IN_WALLET = {"4417", "2045"}
@@ -14,19 +15,19 @@ def can_add_to_wallet(card, in_wallet, opted_out=False, email_verified=True, pho
     if opted_out:
         return "409 WALLET_OPTED_OUT"
     if card["last4"] in in_wallet:
-        return "200 ALREADY_IN_WALLET"
+        return "200 already in the wallet"
     if card["status"] != "ACTIVE":
-        return "422 CARD_NOT_ACTIVE"
+        return "422 CARD_INELIGIBLE, reason CARD_NOT_ACTIVE"
     if card["expiry"] < TODAY:
-        return "422 CARD_EXPIRED"
+        return "422 CARD_INELIGIBLE, reason CARD_EXPIRED"
     if card["product"] not in ("CREDIT", "DEBIT"):
-        return "422 PRODUCT_NOT_SUPPORTED"
+        return "422 CARD_INELIGIBLE, reason PRODUCT_NOT_SUPPORTED"
     if card["used_days_ago"] is None or card["used_days_ago"] > 90:
-        return "422 NOT_RECENTLY_USED"
+        return "422 CARD_INELIGIBLE, reason NOT_RECENTLY_USED"
     if not email_verified:
-        return "422 EMAIL_NOT_VERIFIED"
+        return "422 CARD_INELIGIBLE, reason EMAIL_NOT_VERIFIED"
     if not phone_verified:
-        return "422 PHONE_NOT_VERIFIED"
+        return "422 CARD_INELIGIBLE, reason PHONE_NOT_VERIFIED"
     return "202 PENDING"
 
 

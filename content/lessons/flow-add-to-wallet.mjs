@@ -65,13 +65,13 @@ ${mixUp('<p>“An enrolled card has status <code>ACTIVE</code>.” Not quite: <c
 <p>This plain-Python program checks the same rules on alice’s real ${w('demo data')} cards. Cards <code>4417</code> and <code>2045</code> are already in her wallet; <code>5521</code> is prepaid, and <code>7380</code> was last used 120 days ago. Press <b>Run</b> to check all four.</p>
 ${runPy({
   file: 'wallet_rules.py',
-  output: `5521 PREPAID -> 422 PRODUCT_NOT_SUPPORTED
-7380 CREDIT -> 422 NOT_RECENTLY_USED
-2045 DEBIT -> 200 ALREADY_IN_WALLET
-4417 CREDIT -> 200 ALREADY_IN_WALLET`,
-  task: '<p>Press <b>Change the code</b> and change <code>7380</code>’s <code>"used_days_ago": 120</code> to <code>90</code>. Run it again: <code>7380 CREDIT -&gt; 202 PENDING</code>. Ninety days is inside the 90-day rule; <code>91</code> fails again with <code>422 NOT_RECENTLY_USED</code>.</p>',
+  output: `5521 PREPAID -> 422 CARD_INELIGIBLE, reason PRODUCT_NOT_SUPPORTED
+7380 CREDIT -> 422 CARD_INELIGIBLE, reason NOT_RECENTLY_USED
+2045 DEBIT -> 200 already in the wallet
+4417 CREDIT -> 200 already in the wallet`,
+  task: '<p>Press <b>Change the code</b> and change <code>7380</code>’s <code>"used_days_ago": 120</code> to <code>90</code>. Run it again: <code>7380 CREDIT -&gt; 202 PENDING</code>. Ninety days is inside the 90-day rule; <code>91</code> fails again with reason <code>NOT_RECENTLY_USED</code>.</p>',
 })}
-${predict('In the toy, change `5521`’s `"status"` from `"ACTIVE"` to `"CLOSED"` while leaving `"product": "PREPAID"`. Which reason prints?', '<p><code>5521 PREPAID -&gt; 422 CARD_NOT_ACTIVE</code>. The rules run top to bottom and stop at the first failure. Active status is rule 1, ahead of card type at rule 3.</p>')}
+${predict('In the toy, change `5521`’s `"status"` from `"ACTIVE"` to `"CLOSED"` while leaving `"product": "PREPAID"`. Which reason prints?', '<p><code>5521 PREPAID -&gt; 422 CARD_INELIGIBLE, reason CARD_NOT_ACTIVE</code>. The rules run top to bottom and stop at the first failure. Active status is rule 1, ahead of card type at rule 3.</p>')}
 
 <h2>See it on the live app</h2>
 <p>These buttons run CardVault’s real add-card tests on the ${w('lab', 'live lab')}, using a fresh customer so alice’s data stays untouched.</p>
@@ -96,7 +96,7 @@ ${checkYourself([
     why: '<p>Wallet checks all rules before replying; a failure gets <code>422</code> straight away. It uses its own card copy rather than calling Cards. It returns <code>202 PENDING</code> because the outside wallet company finishes later via callback.</p>',
   },
   {
-    q: 'A prepaid card is reported `LOST`. Which `ineligible_reason` comes back when a customer tries to add it?',
+    q: 'A prepaid card is reported `LOST`. Which reason comes back when a customer tries to add it?',
     options: ['`PRODUCT_NOT_SUPPORTED`', '`CARD_NOT_ACTIVE`', 'Both reasons in a list', '`NOT_RECENTLY_USED`'],
     answer: 1,
     why: '<p>Rules run in order and stop at the first failure, so only one reason comes back. Active status is rule 1 (<code>CARD_NOT_ACTIVE</code>), before card type at rule 3 (<code>PRODUCT_NOT_SUPPORTED</code>) and recent use at rule 4.</p>',
@@ -117,10 +117,10 @@ ${checkYourself([
 ${doIt({
   task: '<p>In the toy above, remove <code>"2045"</code> from <code>IN_WALLET</code> (leaving <code>{"4417"}</code>) and pass <code>phone_verified=False</code> into <code>can_add_to_wallet(...)</code>. Predict what <code>2045</code> and <code>4417</code> print, then press <b>Run</b>.</p>',
   hint: '<p>Set <code>IN_WALLET = {"4417"}</code> and call <code>can_add_to_wallet(card, IN_WALLET, phone_verified=False)</code>. Notice that <code>in_wallet</code> is checked before <code>phone_verified</code>.</p>',
-  answer: `<pre><code>5521 PREPAID -&gt; 422 PRODUCT_NOT_SUPPORTED
-7380 CREDIT -&gt; 422 NOT_RECENTLY_USED
-2045 DEBIT -&gt; 422 PHONE_NOT_VERIFIED
-4417 CREDIT -&gt; 200 ALREADY_IN_WALLET</code></pre><p>Card <code>2045</code> is no longer in the wallet and passes rules 1 to 7, so it stops at rule 8 (<code>PHONE_NOT_VERIFIED</code>). Card <code>4417</code> is already in the wallet, which returns <code>200</code> first. Cards <code>5521</code> and <code>7380</code> still stop at earlier rules.</p>`,
+  answer: `<pre><code>5521 PREPAID -&gt; 422 CARD_INELIGIBLE, reason PRODUCT_NOT_SUPPORTED
+7380 CREDIT -&gt; 422 CARD_INELIGIBLE, reason NOT_RECENTLY_USED
+2045 DEBIT -&gt; 422 CARD_INELIGIBLE, reason PHONE_NOT_VERIFIED
+4417 CREDIT -&gt; 200 already in the wallet</code></pre><p>Card <code>2045</code> is no longer in the wallet and passes rules 1 to 7, so it stops at rule 8 (<code>PHONE_NOT_VERIFIED</code>). Card <code>4417</code> is already in the wallet, which returns <code>200</code> first. Cards <code>5521</code> and <code>7380</code> still stop at earlier rules.</p>`,
 })}
 
 ${interview({

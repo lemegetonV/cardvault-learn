@@ -23,7 +23,7 @@ with await:    Checkout wallet`,
 <li><code>withoutAwait()</code> did not wait, so <code>title</code> holds the ticket itself: <code>Promise { &lt;pending&gt; }</code>.</li>
 <li><code>withAwait()</code> waited for <code>page.goto('/wallet')</code> to finish, then waited for <code>page.heading()</code>, and got <code>Checkout wallet</code>.</li>
 </ul>
-${predict('Put `await` back on `goto`, then delete the word `async` in front of `function withAwait()` and run it. What happens?', '<p>TypeScript stops before running the code with a syntax error: <code>await isn’t allowed in non-async function</code>. Whenever you write <code>await</code> inside a function, that function must be marked <code>async</code>.</p>')}
+${predict('Put `await` back on `goto`, then delete the word `async` in front of `function withAwait()` and run it. What happens?', '<p>Nothing runs at all, not even the first line. You get a <code>SyntaxError</code> saying <code>await</code> is only allowed inside an <code>async</code> function (the exact words differ between Node and browsers). Whenever you write <code>await</code> inside a function, that function must be marked <code>async</code>.</p>')}
 
 <h2>See it in CardVault</h2>
 <p>Here is the first Playwright test in CardVault’s UI suite. Every step that touches the browser is awaited, inside an <code>async</code> test function. Click each numbered stop, then press <b>Run</b> to watch it on the ${w('lab', 'live lab')}.</p>
@@ -84,7 +84,7 @@ ${checkYourself([
       'A syntax error',
     ],
     answer: 1,
-    why: '<p>Calling an async method without <code>await</code> is valid code (no syntax error) and returns the promise object straight away, before its timer finishes, so Node logs <code>Promise { &lt;pending&gt; }</code> rather than an empty string or the eventual text.</p>',
+    why: '<p>Calling an async method without <code>await</code> is valid code (no syntax error) and returns the promise object straight away, before its timer finishes, so it logs <code>Promise { &lt;pending&gt; }</code> rather than an empty string or the eventual text.</p>',
   },
   {
     q: 'Which of these lines does NOT need `await`?',
