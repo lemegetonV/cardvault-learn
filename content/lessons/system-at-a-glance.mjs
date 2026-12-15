@@ -1,82 +1,77 @@
-import { figure, interview, keyIdea, table, testerEye, tryIt } from '../../src/components.mjs';
-import { system, twoWays } from '../diagrams/app.mjs';
+import { figure, interview, keyIdea, table, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { walk, predict, doIt, w } from '../../src/blocks.mjs';
+import { systemWalk, twoWays } from '../diagrams/app.mjs';
 
 export default {
-  minutes: 11,
-  lede: 'You have seen the screens. Now look behind them: what parts make up CardVault, what each part is responsible for, and how they talk to each other. This is the picture interviewers ask you to draw.',
-  youWill: 'You will be able to draw the architecture on a whiteboard and explain each box in one sentence.',
+  minutes: 9,
+  lede: 'In almost every interview someone says: “Draw the system you tested.” This page builds that drawing one box at a time, so you can draw it yourself and say what each box does in one sentence.',
   body: `
-<h2>The whole system in one picture</h2>
-${figure({ svg: system(), caption: 'Everything inside the dotted line is CardVault Bank. The two companies on the right are outside it.' })}
-<p>Read it from left to right, the way a customer’s click travels.</p>
-<ol>
-<li>The customer uses a <strong>browser</strong>.</li>
-<li>The browser loads the <strong>web app</strong>: the screens you saw in the tour.</li>
-<li>When a screen needs data, the web app calls one of five <strong>backend services</strong>.</li>
-<li>Each service keeps its own data in the <strong>database</strong>, and announces important changes on the <strong>message bus</strong>.</li>
-<li>Two services also talk to the <strong>outside companies</strong>: the card network and the wallet company.</li>
-</ol>
+<h2>Why the picture matters</h2>
+<p>When a screen shows something wrong, the first question is “which part of the system is wrong?”. A tester who knows the parts can answer it in a minute; one who does not starts guessing. The picture is also how you show an interviewer that you understood the product, not only the tests.</p>
 
-<h2>The web app</h2>
-<p>The web app is built with Next.js, a popular framework for React websites. It has two jobs. It draws the screens in the browser, and it has a small server part called a <strong>BFF</strong>, short for <em>backend for frontend</em>. The browser only ever talks to the BFF. The BFF keeps the customer’s sign-in safe in a cookie and passes each request on to the right service.</p>
-<p>The BFF holds no business rules. Whether a card may join the wallet, or whether a purchase is approved, is decided by the services. That is why most testing of business rules happens at the API level, against the services directly.</p>
+<h2>See it, one box at a time</h2>
+<p>Press <b>Start</b> and follow a customer’s click from left to right.</p>
+${walk({
+  id: 'system-walk',
+  svg: systemWalk(),
+  steps: [
+    { title: 'The browser and the web app', note: 'The customer uses a **browser**, which loads the **web app**: the screens from the tour. The web app also has a small server part, the **BFF** (backend for frontend). The browser only ever talks to the BFF, which keeps the customer’s sign-in safe and passes each request on.' },
+    { title: 'Six services', note: 'Behind the web app are six **services**: small, separate programs, each with one job and its own way in. Login, Cards, Profile, Wallet and Transactions are the bank. The sixth is the **support assistant** behind the chat window.' },
+    { title: 'A database and a message bus', note: 'Every service keeps its own data in the **database** server, and no service reads another’s data. Services announce changes, such as “this card was reported lost”, on the **message bus**.' },
+    { title: 'Two outside companies', note: 'Cards answers the **card network**, which asks the bank to approve each purchase. Wallet asks the **wallet company** to add, pause or remove cards, and the wallet company calls back to confirm.' },
+  ],
+  caption: 'Everything inside the dotted line is CardVault Bank. Green is the bank, gold is the message bus, slate is outside.',
+})}
 
-<h2>The five services</h2>
-<p>A <strong>service</strong> is a small, separate program with one area of responsibility and its own API (a set of web addresses that other programs call). Splitting an app into services like this is called a <strong>microservice architecture</strong>. Each CardVault service is written in Python with FastAPI.</p>
-${table(['Service', 'What it is responsible for', 'Screens it serves'], [
-  ['Login (`auth-service`)', 'Checks usernames and passwords, locks accounts after repeated failures, and issues the tokens that prove who the customer is.', 'Sign in'],
-  ['Cards (`card-service`)', 'The cards themselves: status, limit, available amount. It also approves or declines each purchase the card network sends.', 'Cards'],
+<h2>Each service in one sentence</h2>
+${table(['Service', 'Its one job', 'Screen'], [
+  ['Login (`auth-service`)', 'Checks passwords, locks accounts after repeated failures, and hands out the pass that proves who the customer is.', 'Sign in'],
+  ['Cards (`card-service`)', 'The cards themselves: status, limit and amount available. It also approves or declines each purchase.', 'Cards'],
   ['Profile (`profile-service`)', 'Email and phone number, and verifying them with one-time codes.', 'Profile'],
-  ['Wallet (`enrollment-service`)', 'Which cards are in the wallet. It decides eligibility and asks the wallet company to add, pause or remove cards.', 'Wallet'],
-  ['Transactions (`wallet-txn-service`)', 'The customer’s record of wallet purchases, the CSV export and disputes.', 'Transactions'],
+  ['Wallet (`enrollment-service`)', 'Which cards are in the wallet: it checks the rules and talks to the wallet company.', 'Wallet'],
+  ['Transactions (`wallet-txn-service`)', 'The customer’s list of wallet purchases, the CSV export and disputes.', 'Transactions'],
+  ['Support assistant (`agent-service`)', 'The chat window and the Help centre articles. It uses the other services on the customer’s behalf.', 'Help, chat'],
 ])}
-<p>Each service owns its own database. No service reads another service’s tables. If Wallet needs to know about a card, it asks Cards or listens for news from it.</p>
+<p>Splitting an app into small services like this is called a ${w('microservice architecture', 'microservice architecture')}. The names in brackets are the program names you will see in logs and error messages.</p>
+${keyIdea('<p>One service, one job, its own data. When something is wrong on a screen, the table tells you which service to suspect first.</p>')}
+${mixUp('<p>“The web app decides whether a card may join the wallet.” It does not. The web app only draws screens and passes requests on. The rules live in the services, which is why most rule-checking tests talk to the services directly, without a browser.</p>')}
 
-<h3>Each service up close</h3>
-<p>The same five services with their main customer requests, the port each listens on in a local stack, and the events each sends and listens to. You will meet every one of these requests in the flow lessons and the API track.</p>
-${table(['Service', 'Port', 'Main requests', 'Sends', 'Listens to'], [
-  ['Login', '8001', '`POST /v1/auth/login`, `/refresh`, `/logout`; `GET /v1/auth/me`', 'nothing', 'nothing'],
-  ['Cards', '8002', '`GET /v1/cards`, `GET /v1/cards/{id}`; `POST …/report-lost`, `/reissue`, `/close`', '`card.lifecycle`, `auth.decided`, `txn.cleared`', '`enrollment.changed`'],
-  ['Wallet', '8003', '`GET /v1/wallet`; add or remove a card at `/v1/wallet/cards/{id}`; `POST /v1/wallet/opt-out`, `/opt-in`', '`enrollment.changed`', '`card.lifecycle`, `contact.updated`'],
-  ['Transactions', '8004', '`GET /v1/wallet/transactions` (filters, pages), `/{id}`, `/export`; `POST …/{id}/disputes`', 'nothing', '`auth.decided`, `txn.cleared`'],
-  ['Profile', '8005', '`GET` and `PATCH /v1/profile`; `POST /v1/profile/verify/send`, `/verify`', '`contact.updated`', 'nothing'],
-])}
-<p>Two more programs stand in for the outside companies: the <strong>wallet company simulator</strong> (port 8101) and the <strong>card network simulator</strong> (port 8102). The web app runs on port 3000. Every service publishes its full API description as an interactive page at <code>/docs</code>, which <a href="/learn/run-locally/">Running CardVault on your computer</a> shows you how to open.</p>
-
-${keyIdea('<p>One service, one job, its own data. When something goes wrong on a screen, this tells you which service to look at first.</p>')}
-
-<p>You can talk to each service yourself. The panel below calls them directly, the way an API test does, instead of going through the web app. Log in first: the Login service hands back a token, and the other four services each answer with their own part of alice’s data.</p>
-${tryIt({ title: 'Try it: one request to each service', requests: [
-  { label: 'Login: sign alice in', method: 'POST', service: 'auth', path: '/v1/auth/login', body: { username: 'alice', password: 'CardVault-Demo-1' } },
-  { label: 'Cards: her cards, limits and available amounts', method: 'GET', service: 'cards', path: '/v1/cards', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'Wallet: which cards are in her wallet', method: 'GET', service: 'wallet', path: '/v1/wallet', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'Transactions: her three latest wallet purchases', method: 'GET', service: 'transactions', path: '/v1/wallet/transactions?limit=3', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'Profile: her email and phone', method: 'GET', service: 'profile', path: '/v1/profile', headers: { Authorization: 'Bearer {{token}}' } },
-] })}
-
-<h2>Two ways the services talk</h2>
+<h2>Two ways services talk</h2>
 ${figure({ svg: twoWays(), caption: 'Top: a direct call. Bottom: an event on the message bus.' })}
-<p>A <strong>direct call</strong> is a normal HTTP request: ask a question, wait for the answer. The web app uses direct calls, because a screen needs its data now.</p>
-<p>An <strong>event</strong> is an announcement. When Cards approves a purchase, it does not call Transactions and wait. It puts a short message on the <strong>message bus</strong> (CardVault uses Kafka) saying “this purchase was approved”. Transactions listens to the bus and adds the purchase to the customer’s list a moment later. Likewise, when a card is reported lost, Cards announces it and Wallet reacts by pausing the card in the wallet.</p>
-<p>Events keep services independent: Cards does not need Transactions to be running to approve a purchase. The cost is that the result appears a moment later instead of instantly.</p>
-<p>The five topics, what an event looks like, and where each service keeps its data are the subjects of <a href="/learn/app-events/">Events and Kafka</a> and <a href="/learn/app-data/">Where the data lives</a>.</p>
+<p>A <strong>direct call</strong> is a question with an answer: the web app asks Cards for alice’s cards and waits. Screens use direct calls, because they need their data now.</p>
+<p>An ${w('event')} is an announcement. When Cards approves a purchase, it does not call Transactions and wait. It announces “this purchase was approved” on the message bus, and Transactions adds it to the customer’s list a moment later. Events keep services independent: Cards can approve purchases even while Transactions is restarting. The cost is that the result appears a moment later.</p>
+${predict('Transactions is down for one minute. A customer pays with a wallet card during that minute. What happens to the purchase?', '<p>It is still approved, because Cards does not wait for Transactions. The announcement stays on the message bus, and when Transactions comes back it picks it up, so the purchase appears in the list late but is not lost.</p>')}
+${testerEye('<p>Because events arrive a moment later, a test that checks the transactions list once, straight after a purchase, can fail when nothing is wrong. Good tests wait for the purchase to appear, with a time limit.</p>')}
 
-${testerEye('<p>Because events arrive a moment later, a test that checks the transactions list straight after a purchase can fail even when nothing is wrong. Good tests wait for the result to appear, with a time limit, instead of checking once. You will write exactly this kind of test in the API track.</p>')}
+<h2>How it all runs</h2>
+<p>Each box runs in its own Docker container, and one command starts them all together: the web app, the six services, the two simulators of the outside companies, one Postgres database server with a separate database per service, and Kafka, the message bus. The same set starts on stage and, later in the course, on your laptop.</p>
 
-<h2>The outside companies</h2>
-<p>The <strong>card network</strong> sends each purchase to Cards for approval, and later sends the final settled amount. The <strong>wallet company</strong> receives requests from Wallet to add, pause or remove cards, and calls Wallet back to confirm each change. Calls in both directions carry a signature, so each side can tell the message really came from the other.</p>
-<p>In our environments both companies are simulators that tests can control.</p>
+${checkYourself([
+  {
+    q: 'A card shows the wrong amount available on the Cards screen. Which service do you suspect first?',
+    options: ['Login', 'Cards', 'Transactions', 'The web app'],
+    answer: 1,
+    why: '<p>Cards owns the cards, their limits and the amount available. The web app only draws what Cards sends, Transactions keeps the purchase list, and Login only deals with signing in.</p>',
+  },
+  {
+    q: 'Why does Cards announce an approved purchase as an event instead of calling Transactions?',
+    options: ['Events are faster to read', 'So Cards keeps working even when Transactions is slow or down', 'Transactions has no way in', 'The card network asks for it'],
+    answer: 1,
+    why: '<p>An announcement does not wait for anyone, so approving a purchase never depends on Transactions being up. The price is that the purchase list updates a moment later.</p>',
+  },
+])}
 
-<h2>How it is run</h2>
-<p>Every part runs in its own Docker container, and Docker Compose starts them all together with one command: the web app, the five services, the two simulators, one Postgres database server (with a separate database per service) and Kafka. GitHub Actions starts the same set for every change to the code and checks it works.</p>
+${doIt({
+  task: '<p>Close this page and draw the system on paper from memory: browser, web app, six services, database, message bus, two outside companies. Then press <b>Start again</b> above and compare.</p>',
+  hint: '<p>Draw it left to right, the way a click travels: customer, web app, services, then what the services use, then who is outside.</p>',
+  answer: '<p>Check three things: the browser only touches the web app; the two outside companies connect to Cards and Wallet, not to the web app; and the database and message bus sit under all the services. If those three are right, the drawing is right.</p>',
+})}
 
 ${interview({
-  say: `<p>“It is a microservice system. A Next.js web app sits in front, with a backend-for-frontend layer that holds the customer’s session and forwards requests. Behind it are five Python services, each with its own database: login, cards, profile, wallet enrolment and transactions.</p>
-<p>The front end calls services directly over REST. Services tell each other about changes through events on Kafka: for example, when a purchase is approved, the cards service publishes an event and the transactions service builds the customer’s history from it. Two external partners, the card network and the wallet company, integrate with signed HTTP calls. Everything runs in Docker.”</p>`,
+  say: `<p>“In my practice project the system is a set of microservices. A Next.js web app with a backend-for-frontend sits in front. Behind it are five banking services, login, cards, profile, wallet and transactions, plus a support assistant, each with its own database. Screens use direct REST calls; services share changes as events on Kafka. A card network and a wallet company are outside partners, simulated in test.”</p>`,
   qa: [
-    ['Why microservices instead of one application?', '<p>Each area can change and be deployed on its own, and a problem in one, say transactions, does not stop another, say purchase approval. The cost is more moving parts: more network calls, data spread across databases, and results that appear a moment later through events. Those costs are exactly what testing has to cover.</p>'],
-    ['What happens if the transactions service is down when a purchase is approved?', '<p>The purchase is still approved, because Cards does not wait for Transactions. The event stays on the message bus, and Transactions picks it up when it comes back, so the purchase appears in the list late but is not lost. A tester would check exactly that: stop the service, make a purchase, restart it, and wait for the purchase to show up.</p>'],
-    ['Where would you test business rules: in the UI or the API?', '<p>Mostly at the API level, against each service. The rules live in the services, API tests are faster and more stable than browser tests, and they can cover many cases quickly. UI tests then cover the main customer journeys and what only the screen can show, such as error messages and buttons appearing at the right time.</p>'],
+    ['Why microservices instead of one application?', '<p>Each area can change and be released on its own, and a problem in one does not stop the others. The cost is more moving parts: network calls, data spread across databases, and results that appear a moment later. Those costs are exactly what testing has to cover.</p>'],
+    ['Where would you test business rules: in the UI or the API?', '<p>Mostly at the API level. The rules live in the services, and API tests are faster and steadier than browser tests. UI tests then cover the main journeys and what only the screen shows.</p>'],
   ],
 })}
 `,

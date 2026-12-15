@@ -43,9 +43,11 @@ const parts = [
     modules: [
       {
         title: 'The system',
-        blurb: 'The services behind the screens and how they talk.',
+        blurb: 'The services behind the screens, how they talk, and the calls behind each screen.',
+        canNow: 'You can draw CardVault’s system from memory, say what each service owns, and find the call behind any screen.',
         lessons: [
           ['system-at-a-glance', 'The system at a glance', true],
+          ['behind-the-screens', 'Behind the screens', true],
         ],
       },
       {
@@ -68,6 +70,7 @@ const parts = [
       {
         title: 'Talking about it',
         blurb: 'Explaining the architecture out loud, and deciding what to test.',
+        canNow: 'You can rank CardVault’s features by risk, say which tests go at API and UI level, and explain the architecture in two minutes.',
         lessons: [
           ['explain-the-architecture', 'Explaining the architecture in an interview', true],
           ['what-to-test', 'What I would test, and why', true],

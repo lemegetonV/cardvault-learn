@@ -25,7 +25,7 @@ ${predict('A customer opens a DECLINED purchase. What should the detail page off
 
 <h2>Profile</h2>
 ${shot({ src: 'profile.png', alt: 'The Profile screen with email and phone fields, both marked verified.', caption: 'Both of alice’s contact details are verified.' })}
-<p>The profile holds the customer’s email and phone number, each with a <b>VERIFIED</b> badge or a way to verify it with a one-time code. It looks like the smallest screen, but it matters most to the wallet: an unverified email or phone stops every card from joining. Changing a contact detail makes it unverified again, and the customer’s cards leave the wallet until it is verified.</p>
+<p>The profile holds the customer’s email and phone number, each with a <b>VERIFIED</b> badge or a way to verify it with a one-time code. It looks like the smallest screen, but it matters most to the wallet: an unverified email or phone stops every card from joining. Changing a contact detail makes it unverified again, and the bank takes the customer’s cards out of the wallet. Once the detail is verified again, the customer can add them back.</p>
 
 <h2>Help and the support assistant</h2>
 <p>A <b>Help centre</b> link at the bottom of every page opens short articles about cards, the wallet and payments. A <b>Help</b> button in the corner opens the <b>support assistant</b>, a chat window. Ask it something like “which of my cards are in the wallet?” and it answers from your real data, with links to the articles it used.</p>
@@ -36,9 +36,9 @@ ${testerEye('<p>The Profile screen is a good example of a feature whose biggest 
 ${checkYourself([
   {
     q: 'A customer changes their phone number on Profile. What happens to their cards in the wallet?',
-    options: ['Nothing', 'They leave the wallet until the new number is verified', 'They are closed', 'They show DISPUTE OPEN'],
+    options: ['Nothing', 'The bank takes them out of the wallet', 'They are closed', 'They show DISPUTE OPEN'],
     answer: 1,
-    why: '<p>Changing a contact detail makes it unverified, and the wallet needs a verified email and phone. The cards are not closed: they can join again once the number is verified.</p>',
+    why: '<p>Changing a contact detail makes it unverified, and the wallet needs a verified email and phone. The cards are not closed: the customer can add them back once the number is verified.</p>',
   },
   {
     q: 'You ask the support assistant to report your card lost. What should happen next?',
