@@ -1,31 +1,18 @@
-import { code, interview, keyIdea, testerEye, table } from '../../src/components.mjs';
+import { interview, keyIdea, testerEye, watchIt, checkYourself } from '../../src/components.mjs';
+import { codeWalk, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
-  minutes: 12,
-  lede: 'Each CardVault service gets one small Python class in the api/ folder. A test asks the class to make a call, and the class builds the URL, headers and body. This lesson teaches the Python behind a class, then reads the Cards client line by line.',
-  youWill: 'You will be able to read a client class, explain why the suite wraps each service this way, and send query parameters, headers, JSON, forms and files with requests.',
+  minutes: 8,
+  lede: 'Each CardVault service gets one small class in the api/ folder. A test asks the class to make a call, and the class builds the address, headers and body. This page reads the Cards client one line at a time, using the class ideas from the last page.',
   body: `
-<h2>Classes in five minutes</h2>
-<p>A <strong>class</strong> is a blueprint that bundles some data with the functions that use it. You make an <strong>object</strong> (an instance) from it by calling it like a function. Functions inside a class are called <strong>methods</strong>.</p>
-${code({ title: 'Example · a tiny class', src: `
-class Greeter:
-    def __init__(self, name):
-        self.name = name            # store the name on this object
+<h2>Why a client class</h2>
+<p>Without one, every test that lists cards would build the address, add the token header and set a timeout itself. Fifty tests later, the Cards path changes, and fifty tests break. The client class keeps each call in exactly one place, so tests say <em>what</em> they do, such as <code>CardsApi(token).close(card_id)</code>, and never <em>how</em>.</p>
 
-    def hello(self):
-        return f"Hello, {self.name}"
-
-
-greeter = Greeter("alice")          # runs __init__ with name="alice"
-print(greeter.hello())              # Hello, alice
-` })}
-<ul>
-<li><code>__init__</code> runs once, when the object is made. It sets up the object’s data.</li>
-<li><code>self</code> is the object itself. <code>self.name = name</code> stores a value on it, so every method can read <code>self.name</code> later. Python passes <code>self</code> in for you: you call <code>greeter.hello()</code>, not <code>greeter.hello(greeter)</code>.</li>
-</ul>
-
-<h2>The Cards client</h2>
-${code({ title: 'tests/api/api/cards_api.py', src: `
+<h2>See it in CardVault</h2>
+<p>Click the numbers to step through the real Cards client.</p>
+${codeWalk({
+  title: 'tests/api/api/cards_api.py',
+  src: `
 import config
 from api.client import http
 
@@ -34,94 +21,64 @@ class CardsApi:
     def __init__(self, token):
         self.base_url = config.CARD_URL
         self.headers = {"Authorization": f"Bearer {token}"}
-...
-    def get_card(self, card_id):
+
+    def list_cards(self, limit=None, cursor=None):
+        """One page of cards. limit is the page size; cursor asks for the next page.
+
+        requests leaves out any query parameter whose value is None.
+        """
+        params = {"limit": limit, "cursor": cursor}
         return http.get(
-            f"{self.base_url}/v1/cards/{card_id}", headers=self.headers, timeout=config.TIMEOUT
-        )
-...
-    def close(self, card_id):
-        return http.post(
-            f"{self.base_url}/v1/cards/{card_id}/close",
+            f"{self.base_url}/v1/cards",
+            params=params,
             headers=self.headers,
             timeout=config.TIMEOUT,
         )
-` })}
-<ul>
-<li><code>http</code> comes from <code>api/client.py</code>. It is a <code>requests.Session</code>: an object that sends requests exactly like <code>requests.get</code> and <code>requests.post</code>, but keeps connections open between calls and lets the suite add behaviour in one place. The suite uses it to log every call, as <a href="/learn/py-logging/">Logging every request and response</a> shows.</li>
-<li>The client is made with a customer’s token. <code>__init__</code> stores the service address from <a href="/learn/py-config/">config.py</a> and the <code>Authorization</code> header, so no method repeats them.</li>
-<li>Each method makes exactly one API call and <strong>returns the whole response</strong>. It does not check anything. Checking is the test’s job, so a test can look at the status code of a refusal as easily as at the body of a success.</li>
-<li>Method names say what the customer does (<code>close</code>), not how HTTP does it (<code>POST /v1/cards/{id}/close</code>).</li>
-</ul>
-<p>A test then reads like a sentence: <code>CardsApi(token).close(card_id)</code>.</p>
-
-<h2>What a request can carry</h2>
-<p>The clients use every common way of sending data with requests. Each is one keyword argument:</p>
-${table(['Keyword', 'What it sends', 'Where the suite uses it'], [
-  ['`params=`', 'Query parameters after the `?`', 'Filtering transactions by status; a page size for cards'],
-  ['`headers=`', 'Headers', 'The token on every call; an idempotency key'],
-  ['`json=`', 'A JSON body, from a dictionary', 'Login, adding a card, profile changes'],
-  ['`data=`', 'A form, like a web page form', 'Opening a dispute'],
-  ['`files=`', 'A file upload, sent with the form', 'A receipt picture with a dispute'],
-])}
-
-<h2>Sending a form and a file</h2>
-<p>A dispute is the one call that is not JSON. The customer fills in a form and may attach a receipt, so the client sends both:</p>
-${code({ title: 'tests/api/api/transactions_api.py', src: `
-    def open_dispute(self, txn_id, reason, note=None, receipt_file=None):
-...
-        form = {"reason": reason}
-        if note:
-            form["note"] = note
-        files = {}
-        if receipt_file:
-            files["receipt"] = receipt_file
-        return http.post(
-            f"{self.base_url}/v1/wallet/transactions/{txn_id}/disputes",
-            data=form,
-            files=files,
-            headers=self.headers,
-            timeout=config.TIMEOUT,
-        )
-` })}
-<p><code>note=None</code> and <code>receipt_file=None</code> make both optional. The test opens the file and passes it in:</p>
-${code({ title: 'tests/api/tests/test_transactions.py', src: `
-    # "with" opens the file and closes it again when the block ends. "rb" means read bytes.
-    with open(FILES_FOLDER / "receipt.png", "rb") as receipt:
-        response = transactions_api.open_dispute(
-            txn_id, reason="WRONG_AMOUNT", receipt_file=receipt
-        )
-` })}
-
-<h2>Downloading a file</h2>
-<p>The CSV export answers with text, not JSON. So the test reads <code>response.text</code> instead of <code>response.json()</code>, and splits it into lines:</p>
-${code({ title: 'tests/api/tests/test_transactions.py', src: `
-    assert response.headers["Content-Type"].startswith("text/csv")
-    lines = response.text.strip().split("\\n")
-    assert lines[0].startswith("txn_id,")  # the header row
-` })}
-<p><code>strip()</code> removes the line break at the very end, and <code>split("\\n")</code> cuts the text at every line break, giving a list of lines. The first check makes sure the service really sent a CSV file.</p>
-
-<h2>When the answer is not JSON</h2>
-<p>If a body is not JSON, for example an error page from a proxy, <code>response.json()</code> raises an error and the test stops with a confusing message. Python’s <code>try</code> and <code>except</code> let you catch an error and say something clearer:</p>
-${code({ title: 'Example · try and except', src: `
-try:
-    body = response.json()
-except ValueError:
-    raise AssertionError(f"Expected JSON, got: {response.text[:200]}")
-` })}
-<p>The code under <code>try</code> runs. If it raises a <code>ValueError</code>, Python jumps to the <code>except</code> block instead of stopping. The suite does not need this today, because CardVault always answers with JSON, but it is a common question.</p>
+`,
+  notes: [
+    ['from api.client import http', '<p><code>http</code> is a <code>requests.Session</code> from <code>api/client.py</code>. It sends requests exactly like <code>requests.get</code>, but every class shares it, so the suite can log every call in one place. <a href="/learn/py-logging/">Logging every request and response</a> shows how.</p>'],
+    ['def __init__(self, token)', '<p>The client is made for one customer: you hand over their token once.</p>'],
+    ['self.base_url = config.CARD_URL', '<p>The address comes from <a href="/learn/py-config/">config.py</a>, never from the test.</p>'],
+    ['self.headers =', '<p>The token header is built once and stored on the object, so no method repeats it.</p>'],
+    ['def list_cards(self, limit=None, cursor=None)', '<p><code>limit=None</code> gives the parameter a <strong>default</strong>: you can call <code>list_cards()</code> with nothing, or <code>list_cards(limit=2)</code>.</p>'],
+    ['params = {', '<p><code>params</code> become the part after the <code>?</code> in the address, such as <code>?limit=2</code>. requests leaves out the ones that are <code>None</code>.</p>'],
+    ['return http.get(', '<p>The method sends one request and <strong>returns the whole response</strong>. It checks nothing: that is the test’s job.</p>'],
+    ['timeout=config.TIMEOUT', '<p>Every call gives up after 10 seconds, so a service that never answers fails the test instead of hanging the run.</p>'],
+  ],
+})}
+<p>Here is a test that uses it, as it appears in <code>tests/test_cards.py</code>: <code>CardsApi(alice_token).list_cards()</code>, then checks on the answer. Run it on the live app and look at the request in the panel: the client built the address and the token header.</p>
+${watchIt({ title: 'Run a test that uses CardsApi', intro: 'Runs <code>test_alice_has_her_four_cards</code> on the live lab.', runs: [{ api: 'tests/test_cards.py::test_alice_has_her_four_cards', label: 'Run it' }] })}
+${predict('A new test expects `CardsApi(token).get_card("not-a-card")` to fail with 422. Does the client need changing for a test that expects a refusal?', '<p>No. The client returns whatever the service answered, 422 included, without checking it. The test then asserts <code>response.status_code == 422</code>. If the client asserted 200 itself, no negative test could use it.</p>')}
 
 ${keyIdea('<p>One class per service, one method per call. The class knows the address, headers and body format. The method returns the raw response. The test decides what to check.</p>')}
 
 ${testerEye('<p>This pattern is often called the <strong>API object</strong> or <strong>service object</strong> pattern. It is the API version of the page object pattern you will meet in the Playwright track.</p>')}
 
+${checkYourself([
+  {
+    q: 'Which line would change if the Cards service moved its list of cards from `/v1/cards` to `/v2/cards`?',
+    options: ['Every test that lists cards', 'One line in `api/cards_api.py`', '`conftest.py`', '`pytest.ini`'],
+    answer: 1,
+    why: '<p>The path is written once, in the client method. Tests only call <code>list_cards()</code>, so none of them change.</p>',
+  },
+  {
+    q: 'Why does `list_cards` return the response instead of `response.json()["items"]`?',
+    options: ['It is shorter', 'So a test can check the status code, headers and body, including on a refusal', 'requests requires it', 'JSON is slow'],
+    answer: 1,
+    why: '<p>Returning the whole response leaves every decision to the test. A test of a refusal needs the status code and the error body, which would be lost if the client picked out the items.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Open <code>api/wallet_api.py</code> in <a href="/suite/">the code explorer</a> and find the method that adds a card to the wallet. What does it send in the body?</p>',
+  hint: '<p>Look for <code>json=</code> in the method that posts to <code>/v1/wallet/cards/…</code>.</p>',
+  answer: '<p>It posts to <code>/v1/wallet/cards/{card_id}</code> with a JSON body holding <code>terms_version</code>: the version of the wallet company’s terms the customer accepted, as the Adding a card page showed.</p>',
+})}
+
 ${interview({
-  say: `<p>“Each microservice has a client class. Its constructor takes the token and reads the base URL from config, and each method wraps one endpoint with requests and returns the raw response. Keeping assertions out of the clients means a test can check a 404 or a 422 as easily as a 200. The clients cover JSON bodies, query parameters, form posts with a file upload, and a CSV download.”</p>`,
+  say: `<p>“In my practice project each microservice has a client class. Its constructor takes the token and reads the base URL from config, and each method wraps one endpoint with requests and returns the raw response. Keeping assertions out of the clients means a test can check a 404 or a 422 as easily as a 200.”</p>`,
   qa: [
     ['Why not put asserts inside the client methods?', '<p>Because the same call is expected to succeed in one test and fail in another. If the client asserted 200, negative tests could not use it. The client sends; the test judges.</p>'],
-    ['What is self?', '<p>The object a method is called on. Python passes it in automatically, and the method uses it to reach the object’s data, such as <code>self.headers</code>.</p>'],
-    ['How do you upload a file with requests?', '<p>Open the file in binary mode and pass it in <code>files=</code>, for example <code>files={"receipt": open_file}</code>, usually alongside form fields in <code>data=</code>. requests builds the multipart request.</p>'],
   ],
 })}
 `,
