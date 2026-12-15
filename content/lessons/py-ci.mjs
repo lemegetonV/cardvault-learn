@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, sequence } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, sequence, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 12,
-  lede: 'Tests that run only when someone remembers are not much protection. CI, continuous integration, runs the suite automatically on every change and blocks changes that break it. This lesson reads the suite’s GitHub Actions workflow step by step.',
-  youWill: 'You will be able to explain what the CI workflow does, when it runs, how it publishes its reports, and how scheduled runs, Docker and code-quality checks fit in.',
+  lede: 'Tests that run only when someone remembers are not much protection. CI, continuous integration, runs the suite automatically on every change and blocks changes that break it. This page reads the suite’s GitHub Actions workflow step by step.',
   body: `
 <h2>What CI does</h2>
 <p><strong>CI</strong> is a service that watches the repository. When code changes, it starts a fresh machine, gets the code, runs the checks you describe, and reports green or red on the change. The suite uses <strong>GitHub Actions</strong>, which reads a workflow file from <code>.github/workflows/</code>.</p>
@@ -95,6 +95,7 @@ ${code({ lang: 'yaml', title: '.github/workflows/api-tests.yml', src: `
 <li><code>run: |</code> starts a block of several commands, one per line.</li>
 <li>An <strong>artifact</strong> is a file a CI run keeps after the machine is gone. This one is a ZIP of the <code>reports/</code> folder: the pytest-html report, <code>junit.xml</code>, the Allure report, the load test report and the app’s logs. You download it from the run’s page.</li>
 </ul>
+${predict('Remove `if: always()` from the “Upload the report” step. On which runs would you lose the report?', '<p>On every run where an earlier step failed, such as a failing test, because a step without <code>if:</code> runs only when everything before it passed. Those are exactly the runs whose report you need.</p>')}
 <p>Teams that want reports in a browser without downloading often publish the Allure report to a web page, such as GitHub Pages, which also makes it easy to keep Allure’s history between runs.</p>
 
 <p>One more detail matters: the app runs on the runner, so the result does not depend on a shared environment that someone else may have changed.</p>
@@ -114,12 +115,34 @@ on:
 <h2>Code quality, in one paragraph</h2>
 <p>Many teams add a step that checks the test code itself before running it. <strong>ruff</strong> is a fast Python linter and formatter: <code>ruff check</code> finds mistakes such as unused imports, and <code>ruff format</code> lays code out the same way for everyone. The suite is kept clean with both.</p>
 
+${mixUp('<p>“CI is just running the tests on a server.” The fresh machine and the fresh copy of the app are the point: nothing left over from earlier runs, and the same starting state every time. A red run then means the change broke something, not that the machine was dirty.</p>')}
 ${keyIdea('<p>CI runs the suite on every change, on a fresh machine with a fresh copy of the app, and saves the report and logs whatever the result. A red run stops a broken change from being merged.</p>')}
 
 ${testerEye('<p>A test suite is only useful if people trust it. Keep CI fast and reliable, and treat a flaky test as a bug to fix, not a reason to rerun until green.</p>')}
 
+${checkYourself([
+  {
+    q: 'Which line makes the workflow run when someone presses “Run workflow” in GitHub?',
+    options: ['`push:`', '`pull_request:`', '`workflow_dispatch:`', '`schedule:`'],
+    answer: 2,
+    why: '<p><code>workflow_dispatch</code> is the manual trigger. <code>push</code> and <code>pull_request</code> run on code changes, and <code>schedule</code> runs on a timetable.</p>',
+  },
+  {
+    q: 'What does `cron: "30 1 * * 1"` mean?',
+    options: ['Every day at 01:30 UTC', 'Every Monday at 01:30 UTC', 'On the 30th of each month', 'Every 30 minutes'],
+    answer: 1,
+    why: '<p>The fields are minute (30), hour (1), day of month (any), month (any) and day of week (1, Monday).</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the <code>on:</code> block for a workflow that runs on pull requests, by hand, and every weekday at 06:00 UTC.</p>',
+  hint: '<p>Day of week 1 to 5 is Monday to Friday, written <code>1-5</code>.</p>',
+  answer: '<p><code>on:</code> with <code>pull_request:</code>, <code>workflow_dispatch:</code> and <code>schedule:</code> holding <code>- cron: "0 6 * * 1-5"</code>, each indented under <code>on:</code>.</p>',
+})}
+
 ${interview({
-  say: `<p>“The suite runs in GitHub Actions on every pull request and every push to main. The workflow checks out the code, starts the application on the runner, installs the test dependencies, runs pytest in parallel, then a 30-second Locust load test, builds the pytest-html, JUnit and Allure reports, and uploads them with the service logs as one artifact, even on failure. A nightly scheduled run is a common addition, and the same commands work in Jenkins or GitLab.”</p>`,
+  say: `<p>“In my practice project the suite runs in GitHub Actions on every pull request and every push to main. The workflow checks out the code, starts the application on the runner, installs the test dependencies, runs pytest in parallel, then a 30-second Locust load test, builds the pytest-html, JUnit and Allure reports, and uploads them with the service logs as one artifact, even on failure. A nightly scheduled run is a common addition, and the same commands work in Jenkins or GitLab.”</p>`,
   qa: [
     ['What triggers your pipeline?', '<p>Pull requests and pushes to main, plus a manual trigger. A schedule trigger can add nightly runs.</p>'],
     ['Why upload reports with if: always()?', '<p>Because later steps are normally skipped after a failure, and a failure is exactly when you need the report and logs.</p>'],
