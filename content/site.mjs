@@ -193,10 +193,12 @@ const parts = [
         lessons: [
           ['pw-what-is-playwright', 'What Playwright is', true],
           ['pw-typescript-basics', 'The TypeScript you need, part 1', true],
+          ['pw-typescript-functions', 'Functions, loops and imports', true],
           ['pw-async-await', 'Waiting in TypeScript: async and await', true],
           ['pw-project', 'A Playwright project', true],
           ['pw-first-test', 'Your first Playwright test', true],
           ['pw-reading-failures', 'Reading a failure', true],
+          ['pw-html-primer', 'How a web page is built', true],
         ],
       },
       {

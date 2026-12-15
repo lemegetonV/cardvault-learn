@@ -1,9 +1,9 @@
-import { code, terminal, interview, table, keyIdea, shot, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, table, keyIdea, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'A passing test tells you little. A failing one is where the work starts, and Playwright gives you a lot to work with: a precise error, a log of what it tried, the line that failed, a screenshot and a recording. This lesson breaks your first test on purpose and reads every part of the result.',
-  youWill: 'You will be able to read a Playwright failure from top to bottom and decide whether the app or the test is wrong.',
+  lede: 'A passing test tells you little. A failing one is where the work starts, and Playwright gives you a lot to work with: a precise error, a log of what it tried, the line that failed, a screenshot and a recording. This page breaks your first test on purpose and reads every part of the result.',
   body: `
 <h2>Break it on purpose</h2>
 <p>Take <a href="/learn/pw-first-test/">your first test</a> and change the heading it expects from “Checkout wallet” to “My wallet”. Only the last line changes:</p>
@@ -71,6 +71,7 @@ ${shot({ src: 'pw-report-failure.png', alt: 'The HTML report for the failed test
 <li><strong>The requirement</strong> decides. CardVault’s wallet page is called “Checkout wallet”, so the test is wrong. If the product had renamed the page to “My wallet” and the screen still said “Checkout wallet”, the same output would be a real bug.</li>
 </ul>
 
+${mixUp('<p>“The test took 5.7 seconds, so the app is slow.” Most of that time was the assertion retrying for its 5-second timeout before giving up. A long duration on a failed check usually means waiting for something that never appeared.</p>')}
 ${keyIdea('<p>Read a failure in order: which test, which check, what it expected, why it failed, where, then the evidence. Then decide from the screenshot, the snapshot and the requirement whether the app or the test is wrong.</p>')}
 
 <h2>Failures you will meet</h2>
@@ -80,12 +81,35 @@ ${table(['The error says', 'It usually means'], [
   ['`strict mode violation ... resolved to 4 elements`', 'The locator matches several elements, so Playwright will not guess which one to act on'],
   ['`Test timeout of 30000ms exceeded`', 'An action kept waiting (for an element that never became ready) until the whole test ran out of time'],
 ])}
-<p>All four were seen while building this suite. The first is above; the second is in <a href="/learn/pw-async-await/">the lesson on await</a>; the third is in <a href="/learn/pw-narrowing/">narrowing a match</a>. The last one is the slowest to read: when an action such as <code>click()</code> waits, it is limited by the test’s 30-second timeout, not the 5-second assertion timeout, so check the call log for what it was waiting for.</p>
+<p>All four come up in this track. The first is above; the second is in <a href="/learn/pw-async-await/">Waiting in TypeScript: async and await</a>; the third is in <a href="/learn/pw-narrowing/">narrowing a match</a>. The last one is the slowest to read: when an action such as <code>click()</code> waits, it is limited by the test’s 30-second timeout, not the 5-second assertion timeout, so check the call log for what it was waiting for.</p>
+
+${predict('The test instead fails with `strict mode violation: getByRole(\'heading\') resolved to 3 elements`. Is the app wrong?', '<p>Probably not. The page has three headings, and the locator did not say which one, so Playwright refused to guess. The fix is in the test: give the locator a name, as the original does with <code>{ name: \'Checkout wallet\' }</code>.</p>')}
 
 ${testerEye('<p>Never “fix” a failing test by copying the value the app shows into the assertion. First decide what the right value is from a requirement or known data. Otherwise the test agrees with whatever the app does, including its bugs.</p>')}
 
+${checkYourself([
+  {
+    q: 'A failure says `Expected: "/wallet"` and `Received: "/login"`. What does that tell you first?',
+    options: ['The wallet page is broken', 'The browser is still on the sign-in page, so sign-in did not complete', 'The locator is wrong', 'The test timed out'],
+    answer: 1,
+    why: '<p>The address never changed to the wallet. The screenshot will show why: a wrong password, an error message, or a button that was not clicked.</p>',
+  },
+  {
+    q: 'The screenshot shows the heading “Checkout wallet”, and the test expected “My wallet”. What decides which one is right?',
+    options: ['Whatever the app shows', 'Whatever the test says', 'The requirement or product design', 'The newest commit'],
+    answer: 2,
+    why: '<p>The failure only says they disagree. The requirement decides; copying the app’s value into the test would bless a bug if the app were wrong.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>On your computer, break the first test as above, run it, and open the report with <code>npx playwright show-report</code>. Find the step that took 5 seconds and the screenshot.</p>',
+  hint: '<p>The run must fail first, or the report has no screenshot: the config keeps them on failure only.</p>',
+  answer: '<p>The last <code>expect</code> step is marked failed after about 5.0 seconds, and the screenshot shows the Checkout wallet page. Put the line back and the test passes again.</p>',
+})}
+
 ${interview({
-  say: `<p>“When a Playwright test fails I read the error from the top: which assertion, the locator, expected against received, and the timeout. The call log shows what Playwright waited for. Then I look at the evidence: the screenshot at failure, the page snapshot and the trace. The requirement decides whether the app or the test is wrong; I never just copy the app’s current value into the test.”</p>`,
+  say: `<p>“In my practice project, when a Playwright test fails, I read the error from the top: which assertion, the locator, expected against received, and the timeout. The call log shows what Playwright waited for. Then I look at the evidence: the screenshot at failure, the page snapshot and the trace. The requirement decides whether the app or the test is wrong; I never just copy the app’s current value into the test.”</p>`,
   qa: [
     ['A test fails with “element(s) not found”. What do you check?', '<p>First the screenshot or trace: is the test on the page I expect, and is the element there under a different name? Then the locator: role, name and text. Then timing: did the element appear later than the timeout, or never? Each answer points to a different cause: a wrong locator, a wrong page, a slow app or a real bug.</p>'],
     ['What evidence does Playwright give you for a failed test?', '<p>The error with expected and received values, the call log, the code frame, and, depending on the config, a screenshot, a page snapshot, a video and a trace: a recording of every action with the page, network and console at each step. The HTML report puts them together.</p>'],

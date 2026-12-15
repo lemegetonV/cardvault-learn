@@ -1,9 +1,9 @@
-import { code, terminal, interview, tree, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, tree, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'A Playwright test does not live on its own. It sits in a project folder with a few files that say which tools to install, where the app is, and how to run the tests. This lesson walks through that folder in CardVault’s UI suite: what each file is for, and the commands that set it up.',
-  youWill: 'You will be able to explain every file in a small Playwright project and set one up from scratch.',
+  lede: 'A Playwright test does not live on its own. It sits in a project folder with a few files that say which tools to install, where the app is, and how to run the tests. This page walks through that folder in CardVault’s UI suite: what each file is for, and the commands that set it up.',
   body: `
 <h2>Three tools underneath</h2>
 <p>Three pieces of software sit under every Playwright project. It helps to keep them apart:</p>
@@ -87,9 +87,17 @@ export const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3000';
 export const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? 'CardVault-Demo-1';
 ` })}
 <p><code>process.env.BASE_URL</code> reads an <strong>environment variable</strong>: a setting given to a program when it starts. <code>??</code> means “if there is none, use the value on the right”. So by default the tests use CardVault on your own computer, and another copy of the app needs no code change:</p>
+<h3>Try it small: a default with ??</h3>
+${runTs({
+  file: 'ts_config.ts',
+  output: `no BASE_URL set: http://localhost:3000
+BASE_URL set:    https://cardvault.example.com`,
+  task: '<p><code>Record&lt;string, string | undefined&gt;</code> is the type of an object whose keys are text and whose values are text or missing. Try setting <code>env.BASE_URL = \'\';</code> (empty text) instead: the second line prints an empty address, because <code>??</code> only steps in when the value is missing, not when it is empty.</p>',
+})}
 ${terminal([['BASE_URL=https://cardvault.example.com npx playwright test', '']], 'Testing another copy of the app')}
 <p><code>export</code> lets other files import the name, as the test files do with <code>import { DEMO_PASSWORD } from '../config'</code>.</p>
 
+${mixUp('<p>“node_modules should be committed so everyone has the same packages.” The lock file already pins every version, and <code>npm ci</code> rebuilds <code>node_modules</code> from it exactly. Committing the folder would add thousands of files that anyone can make again.</p>')}
 ${keyIdea('<p>package.json says which tools to install, playwright.config.ts says how to run the tests, and config.ts says where the app is. Generated folders (node_modules, reports, results) stay out of the repository.</p>')}
 
 <h2>Running the tests</h2>
@@ -102,8 +110,31 @@ ${terminal([
 
 ${testerEye('<p>Pinning exact versions in the lock file is what makes “it passes on my machine” mean something. When CI and your laptop run the same Playwright and the same browser build, a difference in results points at the app or the test, not at the tools.</p>')}
 
+${predict('A teammate runs the suite and every test fails at once with an error that the browser executable does not exist. What did they skip?', '<p><code>npx playwright install chromium</code>. <code>npm install</code> fetched Playwright’s code but not the browsers, which are downloaded separately to match the installed version.</p>')}
+
+${checkYourself([
+  {
+    q: 'Which file says which version of Playwright to install?',
+    options: ['playwright.config.ts', 'package.json (and exactly, package-lock.json)', 'config.ts', 'tsconfig.json'],
+    answer: 1,
+    why: '<p>package.json lists the packages; the lock file pins the exact version of each. playwright.config.ts holds run settings, and config.ts the app’s address.</p>',
+  },
+  {
+    q: 'Why does CI run `npm ci` instead of `npm install`?',
+    options: ['It is faster to type', 'It installs exactly what the lock file says and never changes it', 'It also downloads browsers', 'It runs the tests'],
+    answer: 1,
+    why: '<p><code>npm ci</code> gives every CI run the same packages as your laptop. Browsers still need <code>npx playwright install</code>.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Set the suite up on your laptop, with CardVault running (see <a href="/learn/run-locally/">Running CardVault on your computer</a>): <code>cd tests/ui</code>, <code>npm install</code>, <code>npx playwright install chromium</code>, then <code>npx playwright --version</code>.</p>',
+  hint: '<p>If <code>npm</code> is not found, Node.js is not installed yet; install the LTS version from nodejs.org first.</p>',
+  answer: '<p>The last command prints <code>Version 1.65.1</code>, the version pinned in package.json. You are ready to run <code>npx playwright test learn/first-test.spec.ts</code> on the next page.</p>',
+})}
+
 ${interview({
-  say: `<p>“The UI suite is a small Node.js project. package.json pins Playwright and TypeScript, the lock file pins every dependency, and CI installs with npm ci. playwright.config.ts holds the run settings: base URL, timeouts, reporters, traces and projects. Environment details like the app’s address live in a config file that reads environment variables with local defaults, so the same tests run against any environment.”</p>`,
+  say: `<p>“In my practice project the UI suite is a small Node.js project. package.json pins Playwright and TypeScript, the lock file pins every dependency, and CI installs with npm ci. playwright.config.ts holds the run settings: base URL, timeouts, reporters, traces and projects. Environment details like the app’s address live in a config file that reads environment variables with local defaults, so the same tests run against any environment.”</p>`,
   qa: [
     ['What is the difference between npm install and npm ci?', '<p><code>npm install</code> installs what package.json asks for and may update the lock file. <code>npm ci</code> installs exactly what the lock file says, from a clean <code>node_modules</code>, and fails if the two disagree. CI uses <code>npm ci</code> so every run is reproducible.</p>'],
     ['Why do you run npx playwright install separately?', '<p>The npm package holds Playwright’s code but not the browsers, which are large. <code>npx playwright install</code> downloads the browser builds that match the installed Playwright version. On CI, <code>--with-deps</code> also installs the operating-system libraries the browsers need.</p>'],

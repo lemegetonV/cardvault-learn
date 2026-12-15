@@ -10,6 +10,7 @@ import dockerfile from 'highlight.js/lib/languages/dockerfile';
 import plaintext from 'highlight.js/lib/languages/plaintext';
 import ini from 'highlight.js/lib/languages/ini';
 import typescript from 'highlight.js/lib/languages/typescript';
+import xml from 'highlight.js/lib/languages/xml';
 import javascript from 'highlight.js/lib/languages/javascript';
 
 
@@ -26,6 +27,7 @@ hljs.registerLanguage('text', plaintext);
 hljs.registerLanguage('toml', ini);
 hljs.registerLanguage('ini', ini);
 hljs.registerLanguage('typescript', typescript);
+hljs.registerLanguage('html', xml);
 hljs.registerLanguage('javascript', javascript);
 
 export const esc = (s) => String(s)
