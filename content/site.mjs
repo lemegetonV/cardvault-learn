@@ -49,7 +49,7 @@ const parts = [
         blurb: 'Logging in, adding a card to the wallet and paying, one step at a time.',
         lessons: [
           ['flow-login', 'Flow: logging in', true],
-          ['flow-add-to-wallet', 'Flow: adding a card to the wallet', true],
+          ['flow-add-to-wallet', 'Adding a card to the wallet', true],
           ['flow-purchase', 'Flow: a purchase', true],
         ],
       },
@@ -172,7 +172,7 @@ const parts = [
         lessons: [
           ['pw-what-is-playwright', 'What Playwright is', true],
           ['pw-typescript-basics', 'The TypeScript you need, part 1', true],
-          ['pw-async-await', 'The TypeScript you need, part 2: async and await', true],
+          ['pw-async-await', 'Waiting in TypeScript: async and await', true],
           ['pw-project', 'A Playwright project', true],
           ['pw-first-test', 'Your first Playwright test', true],
           ['pw-reading-failures', 'Reading a failure', true],
