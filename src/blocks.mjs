@@ -76,10 +76,11 @@ export function runPy({ file, output, task = '', local = '', pytest = '' }) {
     + `<div class="code-head"><span>toys/${esc(file)}</span><span><a href="/toys/${esc(file)}" download>Download</a></span></div>`
     + `<pre class="rp-view"><code>${highlight(src, 'python')}</code></pre>`
     + `<textarea class="rp-edit" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Edit the code" hidden>${esc(src)}</textarea>`
+    + (pytest ? `<label class="rp-cmd"><span>$ pytest</span><input class="rp-args" value="${esc(pytest)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="What to type after pytest"></label>` : '')
     + `<div class="rp-bar"><button type="button" class="btn primary rp-run" disabled>Run</button>`
     + `<button type="button" class="btn rp-change" disabled>Change the code</button>`
     + `<button type="button" class="btn rp-reset" hidden>Put it back</button>`
-    + `<span class="rp-status">${pytest ? `Runs <code>pytest ${esc(pytest)}</code> on this file, in this page.` : 'Runs real Python in this page.'} The first run downloads Python (about 10 MB).</span></div>`
+    + `<span class="rp-status">${pytest ? 'Runs the pytest command above on this file, in this page. You can change the command too.' : 'Runs real Python in this page.'} The first run downloads Python (about 10 MB).</span></div>`
     + `<div class="rp-out" aria-live="polite"><span class="rp-out-label">Output</span><pre>${esc(output)}</pre></div>`
     + `<textarea class="rp-orig" hidden>${esc(src)}</textarea>`
     + `</div>` + (task ? callout('task', 'Change one line', task) : '');

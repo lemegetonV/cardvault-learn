@@ -296,7 +296,10 @@
             await py.loadPackage('pytest', { messageCallback: () => {} });
             const file = box.dataset.file;
             py.FS.writeFile(`/home/pyodide/${file}`, code);
-            const args = [...box.dataset.pytest.split(' ').filter(Boolean), '-p', 'no:cacheprovider'];
+            const typed = (box.querySelector('.rp-args')?.value || box.dataset.pytest).trim();
+            // Split like a shell: spaces separate words, quotes keep a phrase together ("cards and not lost").
+            const words = [...typed.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]).filter((x) => x !== 'pytest');
+            const args = [...words, '-p', 'no:cacheprovider'];
             ns.set('pytest_args', py.toPy(args));
             await py.runPythonAsync(`import os, sys, pytest
 sys.dont_write_bytecode = True

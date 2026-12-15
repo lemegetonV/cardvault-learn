@@ -1142,3 +1142,8 @@ a.map-mod:hover { border-color: var(--accent); }
 @media (min-width: 1700px) { :root { --wide: 66rem; --measure: 46rem; --figure: 58rem; } .article { font-size: 1.0625rem; } }
 @media (min-width: 2300px) { :root { --wide: 74rem; --measure: 50rem; --figure: 64rem; } }
 .watch .watch-intro { margin: 0; padding: 12px 18px 10px; font-size: 0.95em; }
+
+/* pytest toys: the command line above Run, editable */
+.runpy .rp-cmd { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.86em; }
+.runpy .rp-cmd span { color: var(--muted); white-space: nowrap; }
+.runpy .rp-args { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }

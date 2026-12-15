@@ -89,11 +89,11 @@ const parts = [
         blurb: 'A request and its answer, a first pytest test, a failure, a negative test and choosing what runs.',
         canNow: 'You can send a request, write a pytest test that checks the answer, read a failure, test a refusal and run just the tests you want.',
         lessons: [
-          ['api-request-response', 'A request and its answer', false],
-          ['api-first-test', 'Your first test', false],
-          ['api-reading-failure', 'When a test fails', false],
-          ['api-negative-test', 'Testing a refusal', false],
-          ['api-running-tests', 'Choosing which tests run', false],
+          ['api-request-response', 'A request and its answer', true],
+          ['api-first-test', 'Your first test', true],
+          ['api-reading-failure', 'When a test fails', true],
+          ['api-negative-test', 'Testing a refusal', true],
+          ['api-running-tests', 'Choosing which tests run', true],
         ],
       },
       {
