@@ -1,13 +1,25 @@
-import { code, terminal, interview, keyIdea, sequence, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, keyIdea, sequence, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Almost every test so far starts by signing in through the form: four steps and about half a second, every time. Across hundreds of tests, that adds up, and it tests the sign-in page hundreds of times for no reason. Playwright can sign in once, save the result to a file, and start other tests already signed in. This lesson shows how, with a setup project.',
-  youWill: 'You will be able to save a login with storageState and reuse it through a setup project.',
+  lede: 'Almost every test so far starts by signing in through the form: four steps and about half a second, every time. Across hundreds of tests, that adds up, and it tests the sign-in page hundreds of times for no reason. Playwright can sign in once, save the result to a file, and start other tests already signed in. This page shows how, with a setup project.',
   body: `
 <h2>What “signed in” really is</h2>
 <p>After you sign in, the browser holds a few <strong>cookies</strong>: small pieces of data the web app set, which the browser sends back with every request. In CardVault, one of them carries the access token. Being signed in is nothing more than having those cookies, as long as the server still accepts the token in them. So if a test can start with them already in place, it starts signed in.</p>
 <p>Playwright calls the cookies and local storage of a context its <strong>storage state</strong>. It can write them to a JSON file and load them into a new context.</p>
+
+<h3>Try it small: sign in once, start signed in</h3>
+<p>In this toy a context is just a set of cookies. The set-up signs in once and writes the cookies down as JSON, like <code>storageState({ path })</code>. Each test then starts a fresh context from that text.</p>
+${runTs({
+  file: 'ts_storage.ts',
+  output: `  signing in through the form (slow)
+saved: {"cv_access":"token-for-alice"}
+test 1 signed in? true
+test 2 signed in? true
+empty context signed in? false`,
+  task: '<p>Delete the line <code>signIn(setupContext);</code> and run it. The saved file is now <code>{}</code> and every test starts signed out. That is why the test projects depend on the setup project: it must really sign in before anything else runs.</p>',
+})}
 
 <h2>Step 1: a setup test that saves the login</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/learn/saved-login.setup.ts', src: `
@@ -88,6 +100,7 @@ ${terminal([['npx playwright test learn/saved-login.spec.ts', `Running 3 tests u
 
   3 passed (2.6s)`]], 'Real output: asking for one file still runs its setup first')}
 
+${mixUp('<p>“Saving the login makes tests share one browser.” Each test still gets its own fresh context. Only the starting cookies and storage are copied in, so what one test does in its browser stays in that test. The account on the server is still shared, which is why tests that change data use their own customer.</p>')}
 ${keyIdea('<p>Sign in once in a setup project, save the context with <code>storageState({ path })</code>, and load it with <code>test.use({ storageState })</code>. Tests stay isolated, because each still gets a fresh context, just one that starts signed in.</p>')}
 
 <h2>Things to keep in mind</h2>
@@ -99,8 +112,31 @@ ${keyIdea('<p>Sign in once in a setup project, save the context with <code>stora
 
 ${testerEye('<p>Signing in through the UI once per run, and reusing the result, is the standard way to keep a large suite fast. An even faster version signs in through the API in the setup step, and saves that. The framework part of this track builds on the same idea in <a href="/learn/pw-custom-fixtures/">custom fixtures</a>.</p>')}
 
+${predict('Test 1 loads alice’s saved login, then calls `context.clearCookies()`. Test 2 loads the same file. Does test 2 start signed in?', '<p>Yes. Clearing cookies changed only test 1’s context. Test 2 gets a new context, filled again from the saved file, so it starts with the cookies the setup project saved.</p>')}
+
+${checkYourself([
+  {
+    q: 'What does the storage state file hold?',
+    options: ['The whole page', 'The context’s cookies and local storage', 'A screenshot', 'The test code'],
+    answer: 1,
+    why: '<p>Being signed in is having the right cookies, so saving the cookies and local storage is enough to start signed in.</p>',
+  },
+  {
+    q: 'Why is the saved login file kept out of Git?',
+    options: ['It is too big', 'It holds a working sign-in, which is a secret', 'Git cannot store JSON', 'It changes the config'],
+    answer: 1,
+    why: '<p>Anyone with the file could use the session while it lasts. It is created fresh at the start of each run, so there is no reason to share it.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the line that starts every test in one file signed in from <code>.auth/alice.json</code>.</p>',
+  hint: '<p><code>test.use</code> takes a <code>storageState</code> option.</p>',
+  answer: '<p><code>test.use({ storageState: \'.auth/alice.json\' });</code> at the top of the file.</p>',
+})}
+
 ${interview({
-  say: `<p>“To avoid logging in through the UI in every test, a setup project signs in once and saves the context’s cookies and storage with storageState to a gitignored file. The test projects depend on setup and load that file with test.use storageState, so each test gets a fresh, isolated context that is already signed in. I keep dedicated tests for the login page itself, and data-changing tests still get their own user.”</p>`,
+  say: `<p>“In my practice project, to avoid logging in through the UI in every test, a setup project signs in once and saves the context’s cookies and storage with storageState to a gitignored file. The test projects depend on setup and load that file with test.use storageState, so each test gets a fresh, isolated context that is already signed in. I keep dedicated tests for the login page itself, and data-changing tests still get their own user.”</p>`,
   qa: [
     ['How do you avoid logging in before every test?', '<p>Log in once in a setup project, save the state with <code>context.storageState({ path })</code>, make the other projects depend on setup, and load the file with <code>storageState</code> in <code>use</code>. Each test starts signed in.</p>'],
     ['Does reusing storage state break test isolation?', '<p>No. Each test still gets a new context; it is created with the saved cookies. What tests share is the account on the server, so tests that change data should use their own users.</p>'],

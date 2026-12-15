@@ -1,9 +1,9 @@
-import { code, interview, table, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, interview, table, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Some things a page does happen outside the page itself: a link opens a new tab, the browser asks “Are you sure?”, a button saves a file. Playwright reports each of these as an event, and the trick is the same every time: get ready for the event before the click that causes it. This lesson covers all three on CardVault.',
-  youWill: 'You will be able to handle new tabs, browser dialogs and downloads, and explain why you wait for them before the click.',
+  lede: 'Some things a page does happen outside the page itself: a link opens a new tab, the browser asks “Are you sure?”, a button saves a file. Playwright reports each of these as an event, and the trick is the same every time: get ready for the event before the click that causes it. This page covers all three on CardVault.',
   body: `
 <h2>One pattern for all three</h2>
 <p>An <strong>event</strong> is something Playwright tells you has happened: a new tab opened, a dialog appeared, a download started. You met the pattern in <a href="/learn/pw-waiting/">waiting the right way</a> with <code>waitForResponse</code>: start waiting first, store the promise without <code>await</code>, do the click, then <code>await</code> the promise. If you clicked first, the event could happen before anyone was listening.</p>
@@ -73,6 +73,17 @@ test('accept the confirm box: the card is closed', async ({ page, request }) => 
 
 <p>Not every “dialog” is the browser’s. CardVault’s “Opt out of the wallet?” question is drawn by the page itself, so a test finds it with <code>getByRole('dialog')</code> and clicks its buttons like any element; the suite file has a test for it. Tell the two apart by looking: the browser’s box has the browser’s style and cannot be inspected in the developer tools.</p>
 
+<h3>Try it small: who answers a dialog</h3>
+<p>This toy copies what Playwright does with a browser dialog. If no handler is waiting, Playwright dismisses it, which is the same as pressing Cancel. A handler set with <code>once</code> answers one dialog and is then gone.</p>
+${runTs({
+  file: 'ts_dialog.ts',
+  output: `no handler: card still open
+  dialog says: Close the credit card ending 4417? This cannot be undone.
+accept:     card closed
+again:      card still open`,
+  task: '<p>Change <code>return true;</code> to <code>return false;</code>, which is like <code>dialog.dismiss()</code>, and run it. The handler still prints the question, but the card stays open on every line.</p>',
+})}
+
 <h2>A download</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/learn/tabs-dialogs-downloads.spec.ts', src: `
 test('Export CSV downloads a file with every transaction', async ({ page }) => {
@@ -100,6 +111,7 @@ test('Export CSV downloads a file with every transaction', async ({ page }) => {
 <li>The checks prove the file is the right export, not just that a file arrived: it has the expected header, and one line per transaction. The 55 comes from alice’s known data, the same number <a href="/learn/pw-waiting/">Load more</a> reached on screen.</li>
 </ul>
 
+${mixUp('<p>“If a dialog appears and the test does nothing, the test hangs.” Playwright dismisses a dialog that no handler is waiting for, so the test carries on as if Cancel was pressed. That is why a test that forgets the handler fails later, on the check that the card was closed, not at the dialog.</p>')}
 ${keyIdea('<p>For a new tab, a browser dialog or a download, prepare before the click: <code>waitForEvent(\'popup\')</code>, <code>page.once(\'dialog\', ...)</code> or <code>waitForEvent(\'download\')</code>. Then check the result: the new page, what the dialog asked and what changed, or what the file contains.</p>')}
 
 ${table(['Event', 'Get ready with', 'Then'], [
@@ -110,8 +122,31 @@ ${table(['Event', 'Get ready with', 'Then'], [
 
 ${testerEye('<p>A download test that stops at “a file arrived” proves very little. Open the file and check what matters to the customer: the right rows for the filters chosen, the header, the amounts. A filtered export is a good next test: apply a filter on the page, export, and check that every line matches it.</p>')}
 
+${predict('A test clicks Close card without setting up any dialog handler, then checks that the card says CLOSED. What happens?', '<p>The check fails. With no handler, Playwright dismisses the confirm box, the page treats it as Cancel, and the card stays open.</p>')}
+
+${checkYourself([
+  {
+    q: 'Why is `waitForEvent(\'popup\')` started before the click that opens the new tab?',
+    options: ['It is faster', 'So the event cannot happen before the test is listening', 'Because the click needs it', 'It is a TypeScript rule'],
+    answer: 1,
+    why: '<p>The tab can open as soon as the click happens. A listener set up after the click could miss it, and then the wait never ends.</p>',
+  },
+  {
+    q: 'Which call answers OK in the browser’s confirm box?',
+    options: ['`dialog.accept()`', '`dialog.dismiss()`', '`page.click(\'OK\')`', '`dialog.close()`'],
+    answer: 0,
+    why: '<p><code>accept()</code> is OK and <code>dismiss()</code> is Cancel. The box is not part of the page, so no locator can click it.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the two lines that start waiting for a download and then click a button named “Download statement”.</p>',
+  hint: '<p>Keep the promise from <code>waitForEvent</code> in a variable, without <code>await</code>, then click.</p>',
+  answer: '<p><code>const downloadPromise = page.waitForEvent(\'download\');</code> then <code>await page.getByRole(\'button\', { name: \'Download statement\' }).click();</code>. After that, <code>const download = await downloadPromise;</code> gives you the file.</p>',
+})}
+
 ${interview({
-  say: `<p>“New tabs, dialogs and downloads are events, so I set up the wait before the click: waitForEvent popup for a new tab, page.once dialog with accept or dismiss for a native confirm, and waitForEvent download for files. For a download I read the file and assert on its content, not just its name. Custom modal dialogs are part of the DOM, so I test them with getByRole('dialog') like any element.”</p>`,
+  say: `<p>“In my practice project I treat new tabs, dialogs and downloads are events, so I set up the wait before the click: waitForEvent popup for a new tab, page.once dialog with accept or dismiss for a native confirm, and waitForEvent download for files. For a download I read the file and assert on its content, not just its name. Custom modal dialogs are part of the DOM, so I test them with getByRole('dialog') like any element.”</p>`,
   qa: [
     ['How do you handle a JavaScript confirm dialog?', '<p>Register a handler before the action: <code>page.once(\'dialog\', d =&gt; d.accept())</code> or <code>d.dismiss()</code>. Check <code>d.message()</code> if the wording matters. Without a handler, Playwright dismisses dialogs automatically.</p>'],
     ['How do you test a link that opens a new tab?', '<p>Start <code>page.waitForEvent(\'popup\')</code>, click the link, then await the promise to get the new page. Assert on that page, and on the original page if it should stay where it was.</p>'],

@@ -1,9 +1,9 @@
-import { code, interview, table, keyIdea, sequence, testerEye } from '../../src/components.mjs';
+import { code, interview, table, keyIdea, sequence, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'Playwright is known for driving browsers, but it can also send HTTP requests directly, with no page at all. That is useful in two ways: to check the API on its own, and to check that the page shows what the API says. This lesson uses the request fixture against CardVault’s services, and shows how page.request differs from it.',
-  youWill: 'You will be able to call an API from a Playwright test and use it to check what the page shows.',
+  lede: 'Playwright is known for driving browsers, but it can also send HTTP requests directly, with no page at all. That is useful in two ways: to check the API on its own, and to check that the page shows what the API says. This page uses the request fixture against CardVault’s services, and shows how page.request differs from it.',
   body: `
 <h2>Two ways into CardVault</h2>
 <p>A customer reaches CardVault through the web app, which calls the bank’s services behind the scenes. A test can also call those services directly, the way the <a href="/learn/api-first-test/">pytest track</a> does in Python. In Playwright, that is the <code>request</code> fixture you met in <a href="/learn/pw-builtin-fixtures/">built-in fixtures</a>. The service addresses come from <code>config.ts</code>, like the web app’s:</p>
@@ -76,6 +76,7 @@ ${sequence({
   caption: 'Use page.request to call the app as the signed-in browser; use request for independent API calls.',
 })}
 
+${mixUp('<p>“Playwright is only for browsers, so API checks need another tool.” Its <code>request</code> fixture is a full HTTP client. In a Playwright project it often makes sense to keep API set-up and quick API checks in the same tests, with the same reports, instead of adding a second tool.</p>')}
 ${keyIdea('<p>The <code>request</code> fixture sends HTTP requests with no browser: fast checks of the API, set-up data, or expected values for a page. <code>page.request</code> does the same but shares the page’s cookies.</p>')}
 
 ${table(['Need', 'Use'], [
@@ -88,8 +89,31 @@ ${table(['Need', 'Use'], [
 
 ${testerEye('<p>Playwright’s API client is good enough for checks that support UI tests: set-up, expected values, quick sanity checks. A full API test suite, with schema checks, negative cases and database checks, is usually clearer in a tool built for it, such as pytest and requests in the <a href="/learn/py-negative-tests/">API track</a>. Knowing both, and when to use which, is a strong interview answer.</p>')}
 
+${predict('After alice signs in on the page, a test calls `request.get(\'/api/cards\')` with the `request` fixture. What status comes back?', '<p>401. The <code>request</code> fixture has its own empty cookie jar, so it does not send the page’s sign-in cookie. <code>page.request.get</code> would send it and get 200.</p>')}
+
+${checkYourself([
+  {
+    q: 'In the hybrid test, where does the expected list of cards come from?',
+    options: ['From the page', 'From the cards API', 'Typed into the test by hand', 'From a screenshot'],
+    answer: 1,
+    why: '<p>The API is the bank’s record of alice’s cards. Checking the page against it shows that the web app displays the bank’s data faithfully. Taking the expected values from the page would check the page against itself.</p>',
+  },
+  {
+    q: 'Why do `toBe` and `toHaveLength` on an API response check only once?',
+    options: ['They are broken', 'They check values the test already holds, not a live page', 'Because API calls are fast', 'Because of the config'],
+    answer: 1,
+    why: '<p>The response has already arrived, so there is nothing to wait for. Only the web-first assertions on locators keep trying.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the request that signs alice in through the API with the <code>request</code> fixture.</p>',
+  hint: '<p>Send a POST to the login address with a <code>data</code> object.</p>',
+  answer: '<p><code>const login = await request.post(`${AUTH_URL}/v1/auth/login`, { data: { username: \'alice\', password: DEMO_PASSWORD } });</code></p>',
+})}
+
 ${interview({
-  say: `<p>“Playwright’s request fixture is an HTTP client that needs no browser. I use it for quick API checks and in hybrid tests: get the expected data from the API, then assert the page shows it, like the cards list. page.request shares the page’s cookies, so it calls the web app as the signed-in user; the plain request fixture starts with no cookies. For set-up, API calls are much faster than clicking through the UI.”</p>`,
+  say: `<p>“In my practice project, Playwright’s request fixture is an HTTP client that needs no browser. I use it for quick API checks and in hybrid tests: get the expected data from the API, then assert the page shows it, like the cards list. page.request shares the page’s cookies, so it calls the web app as the signed-in user; the plain request fixture starts with no cookies. For set-up, API calls are much faster than clicking through the UI.”</p>`,
   qa: [
     ['How do you make an API call in a Playwright test?', '<p>Ask for the <code>request</code> fixture and call <code>request.get</code>, <code>post</code>, <code>put</code> or <code>delete</code> with a URL and options such as <code>data</code> and <code>headers</code>. Then check <code>response.status()</code> and <code>await response.json()</code>.</p>'],
     ['What is the difference between request and page.request?', '<p><code>page.request</code> belongs to the page’s browser context and shares its cookies, so requests carry the page’s sign-in. The <code>request</code> fixture is a separate client with its own empty cookie store.</p>'],
