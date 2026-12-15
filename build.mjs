@@ -28,6 +28,8 @@ await cp(path.join(root, 'src/site.js'), path.join(dist, 'assets/site.js'));
 await cp(path.join(root, 'src/lab.js'), path.join(dist, 'assets/lab.js'));
 await cp(path.join(root, 'src/favicon.svg'), path.join(dist, 'favicon.svg'));
 await cp(path.join(root, 'content/images'), path.join(dist, 'images'), { recursive: true });
+// Runnable toy examples, downloadable from the lessons that show them.
+await cp(path.join(root, 'toys'), path.join(dist, 'toys'), { recursive: true });
 
 // Lessons
 const lessons = allLessons();
@@ -49,11 +51,12 @@ for (const [i, l] of ready.entries()) {
 <aside class="rail" aria-label="Lessons">${rail(l.id)}</aside>
 <article class="article">
 <details class="rail-mobile"><summary>All lessons</summary><nav class="rail">${rail(l.id)}</nav></details>
-<p class="eyebrow"><span class="chip">Lesson ${String(l.n).padStart(2, '0')}</span><span>${esc(l.trackTitle)} · ${esc(l.module)}</span></p>
+${hereStrip(l)}
 <h1>${esc(l.title)}</h1>
 <p class="lede">${mod.lede}</p>
-<div class="meta-row"><span class="time">${mod.minutes} min read</span><span>${esc(mod.youWill)}</span></div>
+${mod.youWill ? `<div class="meta-row"><span class="time">${mod.minutes} min read</span><span>${esc(mod.youWill)}</span></div>` : `<div class="meta-row slim"><span class="time">${mod.minutes} min</span></div>`}
 ${sections.html}
+${l.canNow && l.pageNo === l.pages ? canNow(l) : ''}
 ${pager}
 </article>
 ${sections.toc}</div>`;
@@ -75,6 +78,23 @@ problems.push(...excerptProblems);
 
 // 404 page
 await writeFile(path.join(dist, '404.html'), page({ title: 'Page not found · CardVault Learn', body: `<div class="frame"><div class="page-head"><h1>That page does not exist</h1><p class="lede">It may be a lesson that is not written yet. <a href="/">Go to the start</a>.</p></div></div>` }));
+
+/** "You are here": the part, the module, and one dot per page of the module. */
+function hereStrip(l) {
+  const dots = l.moduleLessons.map(([id, title, ok], i) => {
+    const cls = id === l.id ? 'now' : i < l.pageNo - 1 ? 'done' : '';
+    const inner = `<span class="hs-dot ${cls}"></span>`;
+    return ok && id !== l.id ? `<a href="${lessonUrl(id)}" title="${esc(title)}">${inner}</a>` : `<span title="${esc(title)}${ok ? '' : ' (soon)'}">${inner}</span>`;
+  }).join('');
+  return `<div class="here"><span class="here-part">Part ${l.part} · ${esc(l.partTitle)}</span>`
+    + `<span class="here-mod">${esc(l.module)}</span><span class="here-dots" aria-label="Page ${l.pageNo} of ${l.pages}">${dots}</span>`
+    + `<span class="here-n">${l.pageNo} of ${l.pages}</span></div>`;
+}
+
+/** On a module's last page: what you can do now. */
+function canNow(l) {
+  return `<aside class="can-now"><p class="cn-label">${esc(l.module)} · done</p><p class="cn-text">${esc(l.canNow)}</p></aside>`;
+}
 
 /** Links to lessons not yet written become plain text marked "soon"; unknown ids are errors. */
 /** Gives each section heading an id, and lists them for the "On this page" contents (wide screens only). */

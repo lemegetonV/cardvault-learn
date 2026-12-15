@@ -1,95 +1,134 @@
-import { sequence, interview, table, keyIdea, shot, testerEye, tryIt, watchIt } from '../../src/components.mjs';
+import { interview, checkYourself, table, keyIdea, shot, testerEye, mixUp, watchIt } from '../../src/components.mjs';
+import { walk, runPy, predict, doIt, w } from '../../src/blocks.mjs';
+import { addCardWalk } from '../diagrams/journeys.mjs';
 
 export default {
-  minutes: 10,
-  lede: 'Adding a card to the wallet is CardVault’s main feature, and its most interesting flow: the bank checks a set of rules, then has to ask an outside company and wait for its answer. This lesson follows it from the button to the final status.',
-  youWill: 'You will be able to explain the wallet rules and the asynchronous add-card flow.',
+  minutes: 9,
+  lede: 'Adding a card to the checkout wallet is CardVault’s core journey. The bank checks eight rules first, then asks an outside company and waits for its answer later. This page walks through every step and lets you test the rules in Python.',
   body: `
-<h2>Who may join the wallet</h2>
-<p>Before anything else, the Wallet service decides whether the card is <strong>eligible</strong>. It checks these rules in order and stops at the first one that fails. That failed rule becomes the reason the app shows next to the card.</p>
-${table(['Rule', 'Reason shown if it fails'], [
-  ['The card is active (not lost or closed)', '`CARD_NOT_ACTIVE`'],
-  ['The card has not expired', '`CARD_EXPIRED`'],
-  ['It is a credit or debit card (not prepaid)', '`PRODUCT_NOT_SUPPORTED`'],
-  ['It was used in the last 90 days', '`NOT_RECENTLY_USED`'],
-  ['The customer has not opted out of the wallet', '`CUSTOMER_OPTED_OUT`'],
-  ['The customer has not removed this card themselves', '`CARD_REMOVED_BY_CUSTOMER`'],
-  ['The customer’s email is verified', '`EMAIL_NOT_VERIFIED`'],
-  ['The customer’s phone is verified', '`PHONE_NOT_VERIFIED`'],
-])}
-<p>You saw two of these on alice’s wallet screen: card 7380 has not been used recently, and card 5521 is prepaid.</p>
+<h2>Why this journey is different</h2>
+<p>Logging in finishes in one round trip: you send a password and get a token straight back. Adding a card cannot work that way, because an outside wallet company has to register the card and issue a wallet token.</p>
+<p>That outside call can be slow or briefly unavailable. Instead of making the screen hang, CardVault answers straight away with <code>PENDING</code> and finishes when the wallet company sends a ${w('callback')}. A journey that finishes later is ${w('asynchronous')}.</p>
 
-<h2>Adding a card, step by step</h2>
-${sequence({
-  id: 'add-card-flow',
-  label: 'Adding a card to the wallet, from the button to ENROLLED',
-  actors: [
-    { id: 'b', label: 'Browser', kind: 'plain' },
-    { id: 'w', label: 'Web app (BFF)', kind: 'bank' },
-    { id: 'e', label: 'Wallet', kind: 'bank' },
-    { id: 'o', label: 'Wallet company', kind: 'mock' },
-    { id: 'c', label: 'Cards', kind: 'bank' },
-  ],
+<h2>Six steps from the button to ENROLLED</h2>
+<p>Press <b>Start</b> to follow a card from the Wallet screen to ready for checkout. Watch how the web app uses ${w('polling')} and how Wallet announces an ${w('event')} for the Cards service.</p>
+${walk({
+  id: 'add-card-walk',
+  svg: addCardWalk(),
   steps: [
-    { from: 'b', to: 'w', label: 'add card, accept terms', note: 'The customer presses **Add to wallet** and accepts the wallet company’s terms in a short confirmation.' },
-    { from: 'w', to: 'e', label: 'POST /v1/wallet/cards/{id}', note: 'The BFF asks the Wallet service to add the card, with the version of the terms the customer accepted.' },
-    { from: 'e', to: 'e', label: 'check the rules', kind: 'self', note: 'Wallet checks the eligibility rules. If one fails, the answer is `422 CARD_INELIGIBLE` with the reason, and the flow stops here.' },
-    { from: 'e', to: 'w', label: '202 PENDING', kind: 'reply', note: '`202 Accepted`: the request is accepted but not finished. The card shows **PENDING** straight away, because the bank does not wait for the wallet company.' },
-    { from: 'e', to: 'o', label: 'enrol this card (signed)', note: 'Wallet asks the wallet company to add the card. The request carries a signature, so the wallet company knows it really came from the bank.' },
-    { from: 'o', to: 'e', label: 'callback: ENROLLED', note: 'A moment later the wallet company calls the bank back with the result. Wallet checks the signature, then marks the card **ENROLLED**.' },
-    { from: 'e', to: 'c', label: 'event: card enrolled', kind: 'event', note: 'Wallet announces the change on the message bus. Cards listens, so it knows this card may now be used for wallet purchases.' },
-    { from: 'w', to: 'e', label: 'status? (every 2 s)', note: 'Meanwhile the wallet screen asks for the card’s status every two seconds.' },
-    { from: 'e', to: 'w', label: 'ENROLLED', kind: 'reply', note: 'The answer is now ENROLLED, and the badge on the screen changes from PENDING to ENROLLED.' },
+    {
+      title: 'Customer picks a card',
+      note: 'The customer clicks **Add to wallet**, accepts the wallet company’s terms, and clicks **Add card**. The web app (BFF) sends `POST /v1/wallet/cards/{card_id}` with `terms_version` to the Wallet service (`enrollment-service`).',
+    },
+    {
+      title: 'Wallet checks the rules and replies 202 PENDING',
+      note: 'Wallet checks eight eligibility rules against its copy of the card facts (kept up to date by Cards) and verified contact details. A failed rule stops with `422 CARD_INELIGIBLE`. Passing rules save `PENDING` and return `202 Accepted` at once.',
+    },
+    {
+      title: 'Wallet asks the wallet company',
+      note: 'Wallet sends a signed `POST /v1/enrollments` request to the outside wallet company. The signature proves it came from the bank. The company replies `202` and arranges a wallet token.',
+    },
+    {
+      title: 'The wallet company calls back',
+      note: 'Around two seconds later, the wallet company sends a signed callback (`POST /v1/callbacks/operator`) with status `ENROLLED` and the wallet token. Wallet checks the signature and marks the card `ENROLLED`.',
+    },
+    {
+      title: 'The screen shows ENROLLED',
+      note: 'While a card is `PENDING`, the web app polls `GET /v1/wallet/cards/{card_id}` every two seconds (up to 60 seconds). As soon as `ENROLLED` comes back, the badge updates without reloading.',
+    },
+    {
+      title: 'Events go out to the Cards service',
+      note: 'Wallet publishes an `enrollment.changed` event on the message bus. The Cards service (`card-service`) listens and saves the wallet token as `ENROLLED`, so wallet purchases can now be approved.',
+    },
   ],
-  caption: 'Green is CardVault Bank, the dashed box is the outside wallet company, and gold is an event on the message bus.',
+  caption: 'Green is CardVault Bank, dashed slate is the outside wallet company, and gold is an event on the message bus.',
 })}
 
-${keyIdea('<p>This flow is <strong>asynchronous</strong>: the first answer (PENDING) is not the final answer (ENROLLED). The final result arrives later, through a callback from another company.</p>')}
+${shot({ src: 'wallet-pending.png', alt: 'The Checkout wallet screen: card 4417 is ENROLLED, card 2045 is PENDING, cards 7380 and 5521 are NOT ADDED with reasons.', caption: 'Between steps 2 and 5: card 2045 shows PENDING until the wallet company’s callback arrives.' })}
 
-${shot({ src: 'wallet-pending.png', alt: 'The Checkout wallet screen: card 4417 is ENROLLED, card 2045 is PENDING, cards 7380 and 5521 are NOT ADDED with the reason Not recently used.', caption: 'Between steps 4 and 9: card 2045 has been added and shows PENDING until the wallet company confirms.' })}
+<h2>The eight rules, in order</h2>
+<p>Before asking the wallet company, Wallet checks these ${w('eligibility')} rules from top to bottom and stops at the first failure. That reason appears on the screen and in <code>details.reason</code> on a <code>422</code> error.</p>
+${table(['Order', 'Rule', 'Reason if it fails'], [
+  ['1', 'Card status is `ACTIVE` (not `LOST` or `CLOSED`)', '`CARD_NOT_ACTIVE`'],
+  ['2', 'Card has not expired', '`CARD_EXPIRED`'],
+  ['3', 'Type is `CREDIT` or `DEBIT` (not `PREPAID`)', '`PRODUCT_NOT_SUPPORTED`'],
+  ['4', 'Used in the last 90 days (never used fails)', '`NOT_RECENTLY_USED`'],
+  ['5', 'Customer has not opted out of the wallet', '`CUSTOMER_OPTED_OUT`'],
+  ['6', 'Customer has not removed this card themselves', '`CARD_REMOVED_BY_CUSTOMER`'],
+  ['7', 'Customer’s email is verified', '`EMAIL_NOT_VERIFIED`'],
+  ['8', 'Customer’s phone is verified', '`PHONE_NOT_VERIFIED`'],
+])}
+<p>On <code>POST /v1/wallet/cards/{card_id}</code>, two checks run first: an opted-out customer gets <code>409 WALLET_OPTED_OUT</code>, and a card already in the wallet returns <code>200</code> with its current state. Adding a card by hand clears rule 6 if you removed it earlier.</p>
+${mixUp('<p>“An enrolled card has status <code>ACTIVE</code>.” Not quite: <code>ACTIVE</code> is the card’s status in the Cards service. Its wallet status moves from <code>PENDING</code> to <code>ENROLLED</code>, and later to <code>SUSPENDED</code>, <code>REMOVED</code> or <code>FAILED</code>.</p>')}
+
+<h2>Try it small: the wallet rules</h2>
+<p>This plain-Python program checks the same rules on alice’s real ${w('demo data')} cards. Cards <code>4417</code> and <code>2045</code> are already in her wallet; <code>5521</code> is prepaid, and <code>7380</code> was last used 120 days ago. Press <b>Run</b> to check all four.</p>
+${runPy({
+  file: 'wallet_rules.py',
+  output: `5521 PREPAID -> 422 CARD_INELIGIBLE, reason PRODUCT_NOT_SUPPORTED
+7380 CREDIT -> 422 CARD_INELIGIBLE, reason NOT_RECENTLY_USED
+2045 DEBIT -> 200 already in the wallet
+4417 CREDIT -> 200 already in the wallet`,
+  task: '<p>Press <b>Change the code</b> and change <code>7380</code>’s <code>"used_days_ago": 120</code> to <code>90</code>. Run it again: <code>7380 CREDIT -&gt; 202 PENDING</code>. Ninety days is inside the 90-day rule; <code>91</code> fails again with reason <code>NOT_RECENTLY_USED</code>.</p>',
+})}
+${predict('In the toy, change `5521`’s `"status"` from `"ACTIVE"` to `"CLOSED"` while leaving `"product": "PREPAID"`. Which reason prints?', '<p><code>5521 PREPAID -&gt; 422 CARD_INELIGIBLE, reason CARD_NOT_ACTIVE</code>. The rules run top to bottom and stop at the first failure. Active status is rule 1, ahead of card type at rule 3.</p>')}
 
 <h2>See it on the live app</h2>
-<p>alice’s debit card 2045 is already in the wallet, so the panel first takes it out and then adds it back. That runs the whole flow above. Send the requests in order.</p>
-${tryIt({ title: 'Try it: remove a card, add it back, watch it change', requests: [
-  { label: 'Sign alice in', method: 'POST', service: 'auth', path: '/v1/auth/login', body: { username: 'alice', password: 'CardVault-Demo-1' } },
-  { label: 'Her wallet', note: 'Each card has `eligible`, an `ineligible_reason` when it may not join, and an `enrollment` with its status (or `null` if it was never added).', method: 'GET', service: 'wallet', path: '/v1/wallet', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'Remove card 2045', note: 'Expect `200`, status `REMOVED` at once, and `ineligible_reason: CARD_REMOVED_BY_CUSTOMER`, so the bank never adds it back on its own.', method: 'DELETE', service: 'wallet', path: '/v1/wallet/cards/ca4d0000-a11c-4000-8000-000000000002', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'Add it back', note: 'Expect `202` and status `PENDING`. The bank has asked the wallet company and not heard back yet.', method: 'POST', service: 'wallet', path: '/v1/wallet/cards/ca4d0000-a11c-4000-8000-000000000002', headers: { Authorization: 'Bearer {{token}}' }, body: { terms_version: '2026-01' } },
-  { label: 'Ask again after two seconds', note: 'Now `ENROLLED`: the wallet company’s callback arrived. If it still says `PENDING`, wait a moment and send again. That is polling, by hand.', method: 'GET', service: 'wallet', path: '/v1/wallet/cards/ca4d0000-a11c-4000-8000-000000000002', headers: { Authorization: 'Bearer {{token}}' } },
-  { label: 'Try to add the prepaid card 5521', note: 'Expect `422` with `CARD_INELIGIBLE` and `details.reason: PRODUCT_NOT_SUPPORTED`. It fails the third rule in the table above.', method: 'POST', service: 'wallet', path: '/v1/wallet/cards/ca4d0000-a11c-4000-8000-000000000004', headers: { Authorization: 'Bearer {{token}}' }, body: { terms_version: '2026-01' } },
-] })}
-
-<h2>The life of a card in the wallet</h2>
-<p>After that first add, a wallet card moves between a few statuses:</p>
-${table(['Status', 'What it means', 'Typical cause'], [
-  ['PENDING', 'Waiting for the wallet company to confirm.', 'The customer just added it.'],
-  ['ENROLLED', 'In the wallet and usable at checkout.', 'The wallet company confirmed.'],
-  ['SUSPENDED', 'Paused: still in the wallet, but cannot pay.', 'The card was reported lost.'],
-  ['REMOVED', 'Taken out of the wallet.', 'The customer removed it or opted out, the card was closed, or it stopped being eligible.'],
-  ['FAILED', 'The wallet company could not add it.', 'The wallet company refused or did not answer.'],
-])}
-<p>Changes on other screens move these statuses too. Report a card lost and Cards announces it; Wallet then pauses the card. Reissue it and the card comes back. Change your email and it is no longer verified, so the cards leave the wallet.</p>
-
-${testerEye(`<p>Asynchronous flows need a different kind of test:</p>
-<ul>
-<li>Check the first answer (<code>202</code> and <code>PENDING</code>), then <strong>wait</strong> for the final status, with a time limit. Never check once and fail, and never sleep for a fixed time.</li>
-<li>Test each eligibility rule with a card that breaks exactly that rule, and one card that passes all of them.</li>
-<li>Ask what happens if the wallet company never calls back, calls back twice, or says no. In test environments the simulator can be told to do each of these.</li>
-</ul>`)}
-
-<h2>Run the tests behind it</h2>
-${watchIt({ intro: 'These buttons run the add-card flow for a new test customer. The API test adds a card, sees <code>202</code> and PENDING, then waits until the wallet company’s callback has made it ENROLLED. The Playwright test does the same through the screens, accepting the terms in the wallet company’s frame.', runs: [
+<p>These buttons run CardVault’s real add-card tests on the ${w('lab', 'live lab')}, using a fresh customer so alice’s data stays untouched.</p>
+${watchIt({ intro: 'The API test sends <code>POST /v1/wallet/cards/{id}</code>, checks <code>202</code> and <code>PENDING</code>, then polls for <code>ENROLLED</code>. The browser test clicks through the Wallet screen and accepts the terms frame.', runs: [
   { api: 'tests/test_wallet.py::test_add_a_card_to_the_wallet', label: 'API: add a card and wait for ENROLLED' },
   { ui: 'tests/wallet-journey.spec.ts:6', label: 'Browser: add a card, then remove it', title: 'add a card to the wallet, then remove it' },
 ] })}
 
+${keyIdea('<p>Adding a card is asynchronous: Wallet checks the rules itself, answers <code>202 PENDING</code> at once, asks the wallet company, and marks the card <code>ENROLLED</code> when the signed callback arrives. An <code>enrollment.changed</code> event then updates Cards.</p>')}
+${testerEye('<p>Never check for <code>ENROLLED</code> right after <code>POST</code>, and never use a fixed sleep. Check <code>202 PENDING</code> first, then poll with a timeout. Test each rule on its own, plus the 90-day boundary.</p>')}
+
+${checkYourself([
+  {
+    q: 'Why does `POST /v1/wallet/cards/{id}` return `202` and `PENDING` instead of `200` and `ENROLLED`?',
+    options: [
+      'Wallet has not checked the eligibility rules yet',
+      'The bank accepted the request and is waiting for the outside wallet company to confirm by callback',
+      '202 means the card failed a rule',
+      'Cards is slow to answer during enrolment',
+    ],
+    answer: 1,
+    why: '<p>Wallet checks all rules before replying; a failure gets <code>422</code> straight away. It uses its own card copy rather than calling Cards. It returns <code>202 PENDING</code> because the outside wallet company finishes later via callback.</p>',
+  },
+  {
+    q: 'A prepaid card is reported `LOST`. Which reason comes back when a customer tries to add it?',
+    options: ['`PRODUCT_NOT_SUPPORTED`', '`CARD_NOT_ACTIVE`', 'Both reasons in a list', '`NOT_RECENTLY_USED`'],
+    answer: 1,
+    why: '<p>Rules run in order and stop at the first failure, so only one reason comes back. Active status is rule 1 (<code>CARD_NOT_ACTIVE</code>), before card type at rule 3 (<code>PRODUCT_NOT_SUPPORTED</code>) and recent use at rule 4.</p>',
+  },
+  {
+    q: 'How does the Cards service learn that a card is `ENROLLED` and ready for wallet purchases?',
+    options: [
+      'The web app sends a second request to Cards',
+      'The wallet company sends a second callback to Cards',
+      'Wallet publishes an `enrollment.changed` event on the message bus, and Cards listens',
+      'Cards polls the Wallet database every two seconds',
+    ],
+    answer: 2,
+    why: '<p>Services share changes through events rather than reading each other’s databases or making the browser or wallet company call twice. Wallet publishes <code>enrollment.changed</code>, and Cards listens and saves the token.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>In the toy above, remove <code>"2045"</code> from <code>IN_WALLET</code> (leaving <code>{"4417"}</code>) and pass <code>phone_verified=False</code> into <code>can_add_to_wallet(...)</code>. Predict what <code>2045</code> and <code>4417</code> print, then press <b>Run</b>.</p>',
+  hint: '<p>Set <code>IN_WALLET = {"4417"}</code> and call <code>can_add_to_wallet(card, IN_WALLET, phone_verified=False)</code>. Notice that <code>in_wallet</code> is checked before <code>phone_verified</code>.</p>',
+  answer: `<pre><code>5521 PREPAID -&gt; 422 CARD_INELIGIBLE, reason PRODUCT_NOT_SUPPORTED
+7380 CREDIT -&gt; 422 CARD_INELIGIBLE, reason NOT_RECENTLY_USED
+2045 DEBIT -&gt; 422 CARD_INELIGIBLE, reason PHONE_NOT_VERIFIED
+4417 CREDIT -&gt; 200 already in the wallet</code></pre><p>Card <code>2045</code> is no longer in the wallet and passes rules 1 to 7, so it stops at rule 8 (<code>PHONE_NOT_VERIFIED</code>). Card <code>4417</code> is already in the wallet, which returns <code>200</code> first. Cards <code>5521</code> and <code>7380</code> still stop at earlier rules.</p>`,
+})}
+
 ${interview({
-  say: `<p>“The core flow is adding a card to the wallet. The enrolment service first checks eligibility: active, not expired, credit or debit, used in the last 90 days, not opted out, and verified email and phone. If it passes, the service records the card as PENDING, returns 202, and sends a signed request to the external wallet operator.</p>
-<p>The operator confirms later with a signed callback, the card becomes ENROLLED, and an event tells the card service the card can now be used for wallet payments. The UI polls until the status changes. Because it is asynchronous, our tests check the 202 and then wait for ENROLLED with a timeout.”</p>`,
+  say: `<p>“Adding a card to CardVault’s wallet is an asynchronous flow owned by the enrolment service. When a customer picks a card and accepts the terms, the web app posts to the enrolment service, which checks eight eligibility rules in order against its copy of the card and contact facts: active, not expired, credit or debit, used within 90 days, not opted out, not removed, and verified email and phone. If it passes, the service saves PENDING, returns 202 straight away, and sends a signed request to the outside wallet operator. When the operator confirms via a signed callback with a wallet token, the status becomes ENROLLED, the web app picks up the change by polling every two seconds, and an enrollment.changed event updates the card service so wallet purchases can be approved.”</p>`,
   qa: [
-    ['Why return 202 instead of waiting for the wallet company?', '<p>The wallet company can be slow or temporarily down. If the bank waited, the customer’s request would hang or fail for a reason outside the bank’s control. Returning 202 and finishing later keeps the app responsive, and the bank can retry the request in the background.</p>'],
-    ['How do you test a flow that finishes later?', '<p>Poll: ask for the status repeatedly, with a short pause, until it reaches the expected value or a timeout is reached. A fixed sleep is either too short (flaky) or too long (slow).</p>'],
-    ['Which eligibility tests would you write?', '<p>One test per rule, each with a card that fails only that rule, plus a card that passes everything. Then boundaries: a card used 89 days ago may join, one used 91 days ago may not. These fit well into one parametrized test.</p>'],
+    ['Why return 202 instead of waiting for the wallet company?', '<p>The wallet company is outside the bank and can be slow or briefly down. Returning <code>202 PENDING</code> keeps the request fast and lets the bank finish and retry in the background.</p>'],
+    ['How do you test an asynchronous flow like this?', '<p>Assert on the first response (<code>202</code> and <code>PENDING</code>), then poll the card’s wallet status until it reaches <code>ENROLLED</code> or a timeout expires, rather than sleeping for a fixed time.</p>'],
+    ['How would you test the eligibility rules?', '<p>One case per rule failing only that rule, one card passing all eight, boundary cases around 90 days since last use, and a card failing two rules to verify rule order.</p>'],
   ],
 })}
 `,

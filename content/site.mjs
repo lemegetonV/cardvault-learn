@@ -1,4 +1,4 @@
-// The shape of the site: three tracks of short lessons, plus facts the pages share.
+// The shape of the site: one course in five parts, plus facts the pages share.
 
 export const site = {
   name: 'CardVault Learn',
@@ -7,13 +7,13 @@ export const site = {
   cardvaultRepo: 'https://github.com/lemegetonV/cardvault',
 };
 
-// A lesson with `ready: false` shows in the contents as "soon" and is not built yet.
-export const tracks = [
+// The course in five parts. A lesson with `ready: false` shows as "soon" and is not built yet.
+// canNow: what you can do after the module, shown on its last page (rebuilt modules only).
+const parts = [
   {
-    id: 'app',
-    title: 'Know the app',
+    title: 'Meet CardVault',
     short: 'The app',
-    blurb: 'CardVault as a product: what it does, its screens, its services, events and data, and where it runs. Enough to explain it in an interview.',
+    blurb: 'The product as a customer sees it, and the stage copy this site talks to. Nothing to install.',
     modules: [
       {
         title: 'The product',
@@ -24,23 +24,41 @@ export const tracks = [
         ],
       },
       {
-        title: 'How it is built',
-        blurb: 'The parts behind the screens, three journeys through them, the events they share and where the data lives.',
+        title: 'Where it runs',
+        blurb: 'The shared stage server and the live lab, which run real requests and tests for you.',
+        lessons: [
+          ['stage-environment', 'The stage environment', true],
+        ],
+      },
+    ],
+  },
+  {
+    title: 'How it works',
+    short: 'How it works',
+    blurb: 'The parts behind the screens, three journeys through them, the events they share and where the data lives.',
+    modules: [
+      {
+        title: 'The system',
+        blurb: 'The services behind the screens and how they talk.',
         lessons: [
           ['system-at-a-glance', 'The system at a glance', true],
-          ['flow-login', 'Flow: logging in', true],
-          ['flow-add-to-wallet', 'Flow: adding a card to the wallet', true],
-          ['flow-purchase', 'Flow: a purchase', true],
-          ['app-events', 'Events and Kafka', true],
-          ['app-data', 'Where the data lives', true],
         ],
       },
       {
-        title: 'Where it runs',
-        blurb: 'Your own copy on your computer, and the shared stage server this site talks to.',
+        title: 'Three journeys',
+        blurb: 'Logging in, adding a card to the wallet and paying, one step at a time.',
         lessons: [
-          ['run-locally', 'Running CardVault on your computer', true],
-          ['stage-environment', 'The stage environment', true],
+          ['flow-login', 'Flow: logging in', true],
+          ['flow-add-to-wallet', 'Adding a card to the wallet', true],
+          ['flow-purchase', 'Flow: a purchase', true],
+        ],
+      },
+      {
+        title: 'Events and data',
+        blurb: 'The messages services send each other, and where each one keeps its data.',
+        lessons: [
+          ['app-events', 'Events and Kafka', true],
+          ['app-data', 'Where the data lives', true],
         ],
       },
       {
@@ -54,18 +72,28 @@ export const tracks = [
     ],
   },
   {
-    id: 'pytest',
-    title: 'API testing with Python and pytest',
+    title: 'API testing with pytest',
     short: 'API testing',
-    blurb: 'From your first line of Python to a small, clean API test framework for CardVault, with reports, a load test and interview practice.',
+    blurb: 'From your first test to a small, clean API test framework for CardVault, with reports and a load test.',
     modules: [
       {
-        title: 'Getting started',
-        blurb: 'The Python and HTTP you need, and a first test.',
+        title: 'Getting ready',
+        blurb: 'CardVault on your laptop, and the Python you need.',
         lessons: [
+          ['run-locally', 'Running CardVault on your computer', true],
           ['py-python-for-tests', 'The Python you need for tests', true],
-          ['py-http-for-testers', 'HTTP for testers', true],
-          ['py-first-test', 'Your first test', true],
+        ],
+      },
+      {
+        title: 'Your first API test',
+        blurb: 'A request and its answer, a first pytest test, a failure, a negative test and choosing what runs.',
+        canNow: 'You can send a request, write a pytest test that checks the answer, read a failure, test a refusal and run just the tests you want.',
+        lessons: [
+          ['api-request-response', 'A request and its answer', true],
+          ['api-first-test', 'Your first test', true],
+          ['api-reading-failure', 'When a test fails', true],
+          ['api-negative-test', 'Testing a refusal', true],
+          ['api-running-tests', 'Choosing which tests run', true],
         ],
       },
       {
@@ -131,23 +159,12 @@ export const tracks = [
           ['py-api-behaviours', 'Pages, safe retries, versions and limits', true],
         ],
       },
-      {
-        title: 'Interview practice',
-        blurb: 'Saying it out loud and writing it on the spot.',
-        lessons: [
-          ['py-practice-framework', 'Tell me about your framework', true],
-          ['py-practice-endpoint', 'Live coding: tests for an endpoint', true],
-          ['py-practice-data', 'Live coding: working with response data', true],
-          ['py-practice-fixtures', 'Live coding: fixtures, parametrize and a red CI log', true],
-        ],
-      },
     ],
   },
   {
-    id: 'playwright',
-    title: 'UI testing with TypeScript and Playwright',
+    title: 'UI testing with Playwright',
     short: 'UI testing',
-    blurb: 'Playwright from the ground up, every core concept shown on the CardVault web app, then a clean test framework, CI and interview practice.',
+    blurb: 'Playwright from the ground up, every idea shown on the CardVault web app, then a clean framework and CI.',
     modules: [
       {
         title: 'Getting started',
@@ -155,7 +172,7 @@ export const tracks = [
         lessons: [
           ['pw-what-is-playwright', 'What Playwright is', true],
           ['pw-typescript-basics', 'The TypeScript you need, part 1', true],
-          ['pw-async-await', 'The TypeScript you need, part 2: async and await', true],
+          ['pw-async-await', 'Waiting in TypeScript: async and await', true],
           ['pw-project', 'A Playwright project', true],
           ['pw-first-test', 'Your first Playwright test', true],
           ['pw-reading-failures', 'Reading a failure', true],
@@ -227,11 +244,34 @@ export const tracks = [
         ],
       },
       {
-        title: 'CI and interview practice',
-        blurb: 'Running in CI, then saying it out loud and writing it on the spot.',
+        title: 'Running in CI',
+        blurb: 'The suite on every pull request.',
         lessons: [
           ['pw-ci', 'Running in CI', true],
-          ['pw-practice-framework', 'Tell me about your framework', true],
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Interview',
+    short: 'Interview',
+    blurb: 'Saying it out loud and writing it on the spot.',
+    modules: [
+      {
+        title: 'API interview practice',
+        blurb: 'Your API framework in two minutes, and live coding.',
+        lessons: [
+          ['py-practice-framework', 'Tell me about your API framework', true],
+          ['py-practice-endpoint', 'Live coding: tests for an endpoint', true],
+          ['py-practice-data', 'Live coding: working with response data', true],
+          ['py-practice-fixtures', 'Live coding: fixtures, parametrize and a red CI log', true],
+        ],
+      },
+      {
+        title: 'UI interview practice',
+        blurb: 'Your UI framework in two minutes, live coding and common questions.',
+        lessons: [
+          ['pw-practice-framework', 'Tell me about your UI framework', true],
           ['pw-practice-live-coding', 'Live coding', true],
           ['pw-interview-questions', 'Playwright interview questions', true],
         ],
@@ -240,7 +280,18 @@ export const tracks = [
   },
 ];
 
-/** Flat list of every lesson with its position (numbered within its track). */
+export const tracks = [
+  {
+    id: 'course',
+    title: 'From the app to an SDET interview',
+    short: 'The course',
+    blurb: 'Learn CardVault as a product, then test it with pytest and Playwright, then explain it all in an interview.',
+    parts,
+    modules: parts.flatMap((p, pi) => p.modules.map((m) => ({ ...m, part: pi + 1, partTitle: p.title }))),
+  },
+];
+
+/** Flat list of every lesson with its place in the course. */
 export function allLessons() {
   const out = [];
   for (const t of tracks) {
@@ -248,7 +299,7 @@ export function allLessons() {
     t.modules.forEach((m, mi) => {
       for (const [id, title, ready] of m.lessons) {
         n += 1;
-        out.push({ id, title, ready: !!ready, n, module: m.title, moduleNo: mi + 1, track: t.id, trackTitle: t.title });
+        out.push({ id, title, ready: !!ready, n, module: m.title, moduleNo: mi + 1, part: m.part, partTitle: m.partTitle, canNow: m.canNow, pageNo: m.lessons.findIndex(([x]) => x === id) + 1, pages: m.lessons.length, moduleLessons: m.lessons, track: t.id, trackTitle: t.title });
       }
     });
   }

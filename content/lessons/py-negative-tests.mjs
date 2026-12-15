@@ -40,7 +40,7 @@ def test_login_with_wrong_password_is_refused():
     assert response.status_code == 401
     assert response.json()["error_code"] == "INVALID_CREDENTIALS"
 ` })}
-<p>Many different problems can produce a 401. Checking the <code>error_code</code> proves it was refused for the right reason. As you saw in <a href="/learn/py-http-for-testers/">HTTP for testers</a>, the code is stable and the message text is not, so tests check the code.</p>
+<p>Many different problems can produce a 401. Checking the <code>error_code</code> proves it was refused for the right reason. As you saw in <a href="/learn/api-request-response/">A request and its answer</a>, the code is stable and the message text is not, so tests check the code.</p>
 
 <h2>Boundary: test both sides of the line</h2>
 ${code({ title: 'tests/api/tests/test_purchases.py', src: `

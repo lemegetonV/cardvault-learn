@@ -45,7 +45,7 @@ ${keyIdea('<p>Six beats: what and why, layers, data and isolation, reliability, 
 ${testerEye('<p>Practise with a timer, out loud. Most people spend a minute on beat 1 and never reach reliability or CI, which are the parts that show experience.</p>')}
 
 ${interview({
-  say: `<p>Use the model answer above, in your own words.</p>`,
+  say: `<p>“My UI suite tests CardVault the way a customer uses it, with Playwright Test and TypeScript. Page objects hold the locators, custom fixtures hand each test its pages and a fresh signed-in customer made through the API, and assertions stay in the tests. Every check is a web-first assertion, so there are no fixed sleeps, and CI keeps traces and the HTML report when a test fails.”</p>`,
   qa: [
     ['Why Playwright rather than Selenium?', '<p>Auto-waiting and web-first assertions remove most timing code, the test runner, fixtures, tracing, parallelism and reports come built in, and browser contexts make isolation cheap. Selenium is still common and works well, but needs more framework code around it.</p>'],
     ['Why TypeScript?', '<p>The types catch mistakes before a run, editors suggest page-object methods as you type, and it is Playwright’s main language. The suite type-checks in CI in seconds.</p>'],

@@ -6,7 +6,7 @@ export default {
   youWill: 'You will be able to call an API from a Playwright test and use it to check what the page shows.',
   body: `
 <h2>Two ways into CardVault</h2>
-<p>A customer reaches CardVault through the web app, which calls the bank’s services behind the scenes. A test can also call those services directly, the way the <a href="/learn/py-first-test/">pytest track</a> does in Python. In Playwright, that is the <code>request</code> fixture you met in <a href="/learn/pw-builtin-fixtures/">built-in fixtures</a>. The service addresses come from <code>config.ts</code>, like the web app’s:</p>
+<p>A customer reaches CardVault through the web app, which calls the bank’s services behind the scenes. A test can also call those services directly, the way the <a href="/learn/api-first-test/">pytest track</a> does in Python. In Playwright, that is the <code>request</code> fixture you met in <a href="/learn/pw-builtin-fixtures/">built-in fixtures</a>. The service addresses come from <code>config.ts</code>, like the web app’s:</p>
 ${code({ lang: 'typescript', title: 'tests/ui/config.ts', src: `
 export const AUTH_URL = process.env.AUTH_URL ?? 'http://localhost:8001';
 export const CARDS_URL = process.env.CARDS_URL ?? 'http://localhost:8002';
