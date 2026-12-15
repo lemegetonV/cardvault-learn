@@ -23,7 +23,7 @@ all checks passed`,
 <h2>Functions: named steps</h2>
 <p><code>def dollars(cents):</code> creates a <strong>function</strong> called <code>dollars</code>. The name in brackets, <code>cents</code>, is its <strong>parameter</strong>: the input it is given each time. <code>return</code> hands back the result. Calling <code>dollars(50000)</code> runs the indented lines with <code>cents</code> set to 50000 and gives back <code>"$500.0"</code>.</p>
 <p>The lines that belong to a function are <strong>indented</strong> by four spaces. Python uses indentation instead of brackets to decide what belongs to what, so it matters: move <code>return True</code> to the left edge and Python refuses to run, with <code>SyntaxError: 'return' outside function</code>.</p>
-<p>Every pytest test is a function too, with no parameters and a name that starts with <code>test_</code>.</p>
+<p>Every pytest test is a function too, with a name that starts with <code>test_</code>. Your first tests take no parameters; later ones ask pytest for ready-made values through them.</p>
 
 <h2>Decisions: if</h2>
 <p><code>if card["product"] == "PREPAID":</code> runs the indented line under it only when the comparison is true. <code>==</code> asks “is this equal to that?”, and <code>!=</code> asks “is it different?”. Here a prepaid card returns <code>False</code> straight away; any other card goes on to <code>return True</code>.</p>
@@ -32,7 +32,7 @@ all checks passed`,
 <p><code>for card in cards:</code> runs the indented line once for each item in the list, with <code>card</code> set to that item. That is why four lines came out, one per card.</p>
 
 <h2>Checking: assert</h2>
-<p><code>assert</code> followed by something true or false is the heart of every test. True: nothing happens, and the program carries on. False: Python stops at once with an <code>AssertionError</code>. pytest, which you meet next, catches that error and reports the test as failed, with the values that did not match.</p>
+<p><code>assert</code> followed by something true or false is the heart of every test. True: nothing happens, and the program carries on. False: Python stops at once with an <code>AssertionError</code>. pytest, which you meet in <a href="/learn/api-first-test/">Your first test</a>, catches that error and reports the test as failed, with the values that did not match.</p>
 <p><code>is False</code> on the last line is the right way to compare with <code>True</code>, <code>False</code> and <code>None</code>; use <code>==</code> for everything else.</p>
 ${predict('What does `dollars(1999)` return?', '<p><code>"$19.99"</code>. <code>1999 / 100</code> is <code>19.99</code>, <code>str(...)</code> turns it into text, and <code>"$" +</code> puts the sign in front. Notice the toy printed <code>$500.0</code>, not <code>$500.00</code>: it does no formatting, which a real app would add.</p>')}
 ${mixUp('<p>“<code>assert</code> prints a message when it passes.” It does not: a passing assert is silent. The toy prints <code>all checks passed</code> only because a separate <code>print</code> runs after the assert, and only if the assert did not stop the program.</p>')}

@@ -69,7 +69,7 @@ try:
 except ValueError:
     raise AssertionError(f"Expected JSON, got: {response.text[:200]}")
 ` })}
-<p>The code under <code>try</code> runs. If it raises a <code>ValueError</code>, Python jumps to the <code>except</code> block instead of stopping. The suite does not need this today, because CardVault always answers with JSON, but it is a common question.</p>
+<p>The code under <code>try</code> runs. If it raises a <code>ValueError</code>, Python jumps to the <code>except</code> block instead of stopping. The suite does not need this today, because every CardVault call it reads with <code>.json()</code> answers with JSON, but it is a common question.</p>
 
 ${predict('A test calls `response.json()` on the CSV export. What happens?', '<p>It stops with an error, because the text <code>txn_id,occurred_at_utc,…</code> is not JSON. With requests it is a <code>JSONDecodeError</code>, a kind of <code>ValueError</code>, which is why the example above catches <code>ValueError</code>. Read a CSV with <code>response.text</code>.</p>')}
 ${mixUp('<p>“<code>data=</code> and <code>json=</code> do the same thing.” They do not. <code>json=</code> turns a dictionary into a JSON body; <code>data=</code> sends it as a web form, like a page’s form would. A service that expects one rejects the other, so the client must match what the service documents.</p>')}

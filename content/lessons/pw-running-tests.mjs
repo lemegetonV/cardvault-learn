@@ -21,7 +21,7 @@ ${terminal([['npx playwright test -g "wrong password"', `Running 3 tests using 2
   ✓  3 [learn] › learn/running.spec.ts:9:1 › a wrong password is refused @smoke (502ms)
 
   3 passed (2.1s)`]], 'Real output')}
-<p>Two tests have “wrong password” in their names: this page’s test, and the framework’s version from Part 2. The <code>[setup]</code> step runs as well, every time, because the other projects depend on it. Add <code>--no-deps</code> to skip it when a test does not need alice’s saved login.</p>
+<p>Two tests have “wrong password” in their names: this page’s test, and the framework’s version, which you meet later. The <code>[setup]</code> step runs as well, every time, because the other projects depend on it. Add <code>--no-deps</code> to skip it when a test does not need alice’s saved login.</p>
 
 <h2>Tags</h2>
 <p>A <strong>tag</strong> is a label that starts with <code>@</code>. You give it to a test in an options object between the name and the function:</p>

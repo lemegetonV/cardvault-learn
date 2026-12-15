@@ -25,7 +25,7 @@ export default {
 <p>2. The front end is a Next.js web app. It has a thin backend-for-frontend layer that holds the session in secure cookies and forwards calls to the services.</p>
 <p>3. Behind it are five Python microservices for the bank: authentication, cards, which also approves purchases, profile, wallet enrolment, and transactions. A sixth service runs the support assistant, a chat agent that uses those services on the customer’s behalf.</p>
 <p>4. The front end calls them over REST. Between themselves, services publish events on Kafka. For example, an approved purchase becomes an event that the transactions service uses to build the customer’s history.</p>
-<p>5. Each service owns its own Postgres database. Two external partners, the card network and the wallet operator, integrate over signed HTTP calls, and the wallet operator confirms changes asynchronously with callbacks.</p>
+<p>5. Each service owns its own Postgres database. Two external partners integrate over HTTP: the card network calls the bank with a service key, and the wallet operator exchanges signed requests and confirms changes asynchronously with callbacks.</p>
 <p>6. Everything runs in Docker, and GitHub Actions starts the whole stack for every change.</p>
 <p>7. In my practice project I built the API tests in Python with pytest and requests, and the UI tests in TypeScript with Playwright, both running in CI.”</p>
 </blockquote>

@@ -39,7 +39,7 @@ ${figure({ svg: contexts(), caption: 'Playwright gives every test its own contex
 <p>Starting a browser is slow; creating a context takes a few milliseconds. So Playwright starts the browser once and gives <strong>every test a new context</strong>. That is why one test can sign in as alice while the next starts signed out, with nothing leaking between them. The lesson on <a href="/learn/pw-hooks-isolation/">test isolation</a> goes deeper.</p>
 
 <h3>Try it small: a new context per test</h3>
-<p>This small TypeScript program has no real browser in it. A pretend <code>Browser</code> makes <code>Context</code> objects, each with its own cookies. You will learn to read classes like these in <a href="/learn/pw-typescript-basics/">The TypeScript you need</a>; for now, read the comments and the output.</p>
+<p>This small TypeScript program has no real browser in it. A pretend <code>Browser</code> makes <code>Context</code> objects, each with its own cookies. You will learn to read classes like these in <a href="/learn/pw-page-objects/">Page objects</a>; for now, read the comments and the output.</p>
 ${runTs({
   file: 'ts_contexts.ts',
   output: `test 1 cookies: { session: 'signed-in-as-alice' }

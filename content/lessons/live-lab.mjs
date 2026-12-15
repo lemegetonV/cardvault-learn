@@ -17,7 +17,7 @@ ${walk({
   steps: [
     { title: 'You press Send or Run', note: 'Your browser sends the request, or the name of the test to run, to this site. Nothing goes to stage directly.' },
     { title: 'This site signs in to the lab', note: 'The site adds the lab’s key on its own server, so you never type a password and the key never reaches your browser.' },
-    { title: 'The lab does the work', note: 'The lab helper passes the request to the right part of the bank, or runs the test against stage. It only allows what a customer’s app may ask, never the locked tools.' },
+    { title: 'The lab does the work', note: 'The lab helper passes the request to the right part of the bank, or runs the test against stage. It only allows what a customer’s app may ask, plus the reset button, never the locked tools.' },
     { title: 'The answer comes back', note: 'The bank’s answer, or the test’s output line by line, comes back to your page. A test run opens a panel beside the page.' },
   ],
   caption: 'Slate is your side and this site; green is the stage server.',
@@ -29,7 +29,7 @@ ${tryIt({ title: 'Try it: alice’s wallet', requests: [
   { label: 'Sign alice in', method: 'POST', service: 'auth', path: '/v1/auth/login', body: { username: 'alice', password: 'CardVault-Demo-1' } },
   { label: 'Her wallet', method: 'GET', service: 'wallet', path: '/v1/wallet', headers: { Authorization: 'Bearer {{token}}' } },
 ] })}
-${predict('Press Send on “Her wallet” first, before signing in, on a fresh page. What do you expect?', '<p>A refusal: the bank answers <code>401</code>, which means “I do not know who you are”. The second row needs the pass that the first row saves. The API part explains this pass, called a token.</p>')}
+${predict('Press Send on “Her wallet” first, before signing in, on a fresh page. What do you expect?', '<p>The page stops you before anything is sent: it says <code>{{token}}</code> is not saved yet. The second row needs the pass that the first row saves. Without that pass the bank would answer <code>401</code>, which means “I do not know who you are”. The API part explains this pass, called a token.</p>')}
 
 <h2>Run a real test</h2>
 <p>A Run button runs one of the course’s real tests on stage and shows each step in a panel. Try this one: it signs alice in and checks the answer. You will write this exact test yourself later.</p>
@@ -38,7 +38,7 @@ ${watchIt({ title: 'Run a real test on stage', intro: 'Runs <code>test_login_wit
 <h2>The house rules</h2>
 ${table(['Rule', 'Why'], [
   ['alice is for reading only', 'She is shared by everyone. Tests that change data create their own new, made-up customer.'],
-  ['One test run at a time', 'The server is small. A second Run waits for the first.'],
+  ['One test run at a time', 'The server is small. A second Run while one is going is turned away with “try again shortly”.'],
   ['Reset when a demo changed something', 'The [Live lab page](/lab/) has a **Reset the app** button that puts every customer back to the starting data.'],
 ])}
 ${keyIdea('<p>Boxes on this site are real: real requests to the bank on stage, and real test runs. Small examples that run inside the page, which you meet later, are different: they never touch the bank, and the page says so.</p>')}
@@ -62,7 +62,7 @@ ${checkYourself([
 ${doIt({
   task: '<p>Open the <a href="/lab/">Live lab page</a> and look at the “Is the app up?” section. How many services does it list, and are they all up?</p>',
   hint: '<p>It checks each part of the bank as the page loads.</p>',
-  answer: '<p>Five services, one per part of the bank. Normally all five are up. If one is down, the boxes that use it will fail, and that is the first thing to check.</p>',
+  answer: '<p>Five: login, cards, wallet, transactions and profile, the parts these boxes call. The support assistant, the sixth service, is not checked here. Normally all five are up. If one is down, the boxes that use it will fail, and that is the first thing to check.</p>',
 })}
 
 ${interview({

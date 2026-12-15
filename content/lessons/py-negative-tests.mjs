@@ -48,17 +48,7 @@ def test_a_purchase_is_approved_and_the_money_is_held(customer):
 <p>A <code>200</code> only says the request was handled. The business result is that $25.00 is now held on the card, so the test reads the available amount before and after and checks the difference. That is the claim the test name makes.</p>
 
 <h3>Negative: check the reason, not just the refusal</h3>
-${code({ title: 'tests/api/tests/test_login.py', src: `
-def test_login_with_wrong_password_is_refused():
-    # A new customer: wrong passwords count towards a lockout, so never use a shared account.
-    someone = create_logged_in_customer(cards=[])
-
-    response = AuthApi().login(someone["username"], "not-the-password")
-
-    assert response.status_code == 401
-    assert response.json()["error_code"] == "INVALID_CREDENTIALS"
-` })}
-<p>Many different problems can produce a 401. Checking the <code>error_code</code> proves it was refused for the right reason. As you saw in <a href="/learn/api-request-response/">A request and its answer</a>, the code is stable and the message text is not, so tests check the code.</p>
+<p>You wrote the first negative test in <a href="/learn/api-negative-test/">Testing a refusal</a>: a wrong password must answer <code>401</code> with the error code <code>INVALID_CREDENTIALS</code>. The status says it was refused; the error code proves it was refused for the reason the test is about. The tests below follow the same rule.</p>
 
 <h3>Boundary: test both sides of the line</h3>
 ${code({ title: 'tests/api/tests/test_purchases.py', src: `

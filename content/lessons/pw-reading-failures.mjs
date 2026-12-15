@@ -83,7 +83,7 @@ ${table(['The error says', 'It usually means'], [
 ])}
 <p>All four come up in this track. The first is above; the second is in <a href="/learn/pw-async-await/">Waiting in TypeScript: async and await</a>; the third is in <a href="/learn/pw-narrowing/">narrowing a match</a>. The last one is the slowest to read: when an action such as <code>click()</code> waits, it is limited by the test’s 30-second timeout, not the 5-second assertion timeout, so check the call log for what it was waiting for.</p>
 
-${predict('The test instead fails with `strict mode violation: getByRole(\'heading\') resolved to 3 elements`. Is the app wrong?', '<p>Probably not. The page has three headings, and the locator did not say which one, so Playwright refused to guess. The fix is in the test: give the locator a name, as the original does with <code>{ name: \'Checkout wallet\' }</code>.</p>')}
+${predict('Another page has three headings, and a test there checks `getByRole(\'heading\')` with no name. It fails with `strict mode violation: getByRole(\'heading\') resolved to 3 elements`. Is the app wrong?', '<p>Probably not. The locator did not say which heading, so Playwright refused to guess. The fix is in the test: give the locator a name, as this page’s test does with <code>{ name: \'Checkout wallet\' }</code>. The wallet page has only that one heading today, but the name keeps the test working if a second heading appears.</p>')}
 
 ${testerEye('<p>Never “fix” a failing test by copying the value the app shows into the assertion. First decide what the right value is from a requirement or known data. Otherwise the test agrees with whatever the app does, including its bugs.</p>')}
 

@@ -98,7 +98,7 @@ ${mixUp('<p>“A journey test should check everything it passes.” A journey pr
 ${keyIdea('<p>A journey test follows one customer path from start to finish, built from page objects and components. Check the starting state first, name the stages with <code>test.step</code>, and wait for background changes with a web-first assertion and a deliberate timeout.</p>')}
 
 <h2>What a journey adds</h2>
-<p>The small frame tests in Part 1 proved that the frame works. This journey proves that the pieces work <em>together</em>: the frame’s answer enables the dialog’s button, the button starts the enrolment, the confirmation arrives and updates the list, and removal is final. Journeys are slower and cover more at once, so a suite keeps a few for the main paths and many small tests for the details. The file’s second test is one of those: Add card stays disabled until the terms are accepted.</p>
+<p>The small frame tests in <a href="/learn/pw-frames/">Frames</a> proved that the frame works. This journey proves that the pieces work <em>together</em>: the frame’s answer enables the dialog’s button, the button starts the enrolment, the confirmation arrives and updates the list, and removal is final. Journeys are slower and cover more at once, so a suite keeps a few for the main paths and many small tests for the details. The file’s second test is one of those: Add card stays disabled until the terms are accepted.</p>
 
 ${testerEye('<p>Write down the business result a journey must prove before writing the steps. Here it is “the card ends up in the wallet, and once removed it stays out”. Every assertion should serve that sentence; anything else belongs in a smaller test.</p>')}
 

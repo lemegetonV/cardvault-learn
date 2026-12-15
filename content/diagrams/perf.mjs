@@ -52,7 +52,7 @@ export function percentiles() {
   times.forEach((ms, i) => {
     const cls = i === 9 ? 'bar-hold' : i === 18 ? 'bar-hold' : 'bar-avail';
     const x = x0 + i * bw + 4;
-    body += `<rect class="${i >= 18 ? 'bar-spent' : cls}" x="${x}" y="${scale(ms)}" width="${bw - 8}" height="${y0 + h - scale(ms)}" rx="2"/>`;
+    body += `<rect class="${i === 19 ? 'bar-spent' : cls}" x="${x}" y="${scale(ms)}" width="${bw - 8}" height="${y0 + h - scale(ms)}" rx="2"/>`;
   });
   // median: between the 10th and 11th values (both 11); p95: the 19th value (180)
   const mx = x0 + 10 * bw;

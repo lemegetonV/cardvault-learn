@@ -64,7 +64,7 @@ export function loginWalk() {
     + arrow([[676, 282], [534, 282]], 'ln-mock', 'ah-mock')
     + text(605, 300, '200 alice’s cards', 't-mono')
     + arrow([[336, 268], [184, 268]], 'ln-mock', 'ah-mock')
-    + text(260, 258, 'renders page', 't-sm t-muted')
+    + text(260, 258, 'cards as JSON', 't-sm t-muted')
     + box(20, 236, 160, 64, 'Cards screen', { kind: 'plain', sub: 'only alice’s cards' }));
   return svg(
     W,

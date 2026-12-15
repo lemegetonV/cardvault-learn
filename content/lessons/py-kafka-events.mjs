@@ -6,7 +6,7 @@ export default {
   lede: 'CardVault’s services tell each other about changes through events on Kafka. A flow test checks the end result, such as a purchase appearing in the history. When that result never arrives, you want to know which part failed: was the event never sent, sent with the wrong details, or sent and ignored? This page shows how a test checks the broker and the events directly.',
   body: `
 <h2>The words you need</h2>
-<p>In <a href="/learn/system-at-a-glance/">The system at a glance</a> you met the message bus: a service announces a change, and other services react a moment later. CardVault’s message bus is <strong>Kafka</strong>. A few words come up in every conversation about it:</p>
+<p>In <a href="/learn/app-events/">Events: how services tell each other</a> you met the message bus: a service announces a change, and other services react a moment later. CardVault’s message bus is <strong>Kafka</strong>. A few words come up in every conversation about it:</p>
 ${table(['Word', 'Meaning', 'In CardVault'], [
   ['Broker', 'The Kafka server. It stores events and hands them to readers', 'One broker'],
   ['Topic', 'A named stream of events of one kind', '`card.lifecycle`, `auth.decided` and three more'],
@@ -168,7 +168,7 @@ def test_a_purchase_sends_an_event_with_the_decision(customer):
     assert event["payload"]["amount"] == 2500
     assert event["payload"]["card_id"] == card["card_id"]
 ` })}
-<p>Every CardVault event has the same outer shape, the <strong>envelope</strong>: <code>event_id</code>, <code>event_type</code>, <code>occurred_at</code> and a <code>payload</code> with the details. The expected values come from what the test did: its own card, the amount it chose, and approval because a fresh card has plenty of room. These tests prove the event left Cards correctly, not that Wallet or Transactions handled it; the flow tests cover that.</p>
+<p>Every CardVault event has the same outer shape, the <strong>envelope</strong> from <a href="/learn/app-events/">Events: how services tell each other</a>: <code>event_id</code>, <code>event_type</code>, <code>version</code>, <code>occurred_at</code>, <code>correlation_id</code> and a <code>payload</code> with the details. The expected values come from what the test did: its own card, the amount it chose, and approval because a fresh card has plenty of room. These tests prove the event left Cards correctly, not that Wallet or Transactions handled it; the flow tests cover that.</p>
 
 <h2>What else teams test</h2>
 ${table(['Concern', 'What a test checks'], [

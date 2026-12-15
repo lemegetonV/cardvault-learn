@@ -26,7 +26,7 @@ genuine: True
 forged genuine: False`,
   task: '<p>Two lessons in four lines. The payload is readable by anyone who has the token, so a token must never carry secrets. And changing the payload to <code>bob</code> breaks the signature, so a forged token is refused. Try forging the expiry instead: change only <code>exp</code> in <code>forged_body</code> to a later number. Still <code>False</code>.</p>',
 })}
-${predict('A tester copies a real access token, changes `"sub": "alice"` to `"sub": "bob"` in the middle part, and calls the API with it. What should CardVault answer?', '<p><code>401</code>: the signature no longer matches, so the token is not genuine and the caller is not authenticated. The suite’s security tests send exactly this kind of faked token.</p>')}
+${predict('A tester copies a real access token, changes the `"sub"` field (the customer ID) in the middle part to another customer’s ID, and calls the API with it. What should CardVault answer?', '<p><code>401</code>: the signature no longer matches, so the token is not genuine and the caller is not authenticated. The suite’s security tests send exactly this kind of faked token.</p>')}
 
 ${sequence({
   id: 'refresh',

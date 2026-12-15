@@ -33,8 +33,8 @@ export function contexts() {
   const ctx = (x, label, user) => {
     let c = `<rect class="zone" x="${x}" y="60" width="320" height="156" rx="12"/>`;
     c += text(x + 16, 84, label, 't-sm', 'start');
-    c += text(x + 16, 102, user, 't-mono', 'start');
-    c += box(x + 20, 116, 280, 80, 'Page', { kind: 'plain', sub: 'its own cookies, storage, sign-in' });
+    c += text(x + 16, 102, `${user}; own cookies and storage`, 't-mono', 'start');
+    c += box(x + 20, 116, 280, 80, 'Page', { kind: 'plain', sub: 'a tab, using its context’s cookies' });
     return c;
   };
   b += ctx(40, 'Context for test 1', 'signed in as alice');
