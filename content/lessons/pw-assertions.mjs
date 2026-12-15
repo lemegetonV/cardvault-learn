@@ -85,7 +85,7 @@ test('soft assertions report every problem, not just the first', async ({ page }
   await expect.soft(credit.getByRole('button', { name: 'Remove from wallet' })).toBeEnabled();
 });
 ` })}
-<p>A normal assertion stops the test at the first failure. <code>expect.soft</code> records the failure and lets the test carry on, so one run reports every problem with the card. The test is still marked failed at the end. In the real output above, two soft checks were changed to be wrong, and the report listed both errors.</p>
+<p>A normal assertion stops the test at the first failure. <code>expect.soft</code> records the failure and lets the test carry on, so one run reports every problem with the card. The test is still marked failed at the end. If two of these checks were wrong, one run would report both errors.</p>
 
 <h2>Web-first or plain?</h2>
 <p>Not every <code>expect</code> waits. It depends on what you give it:</p>
