@@ -1,74 +1,81 @@
-import { interview, keyIdea, shot, table, terminal, testerEye } from '../../src/components.mjs';
+import { interview, checkYourself, keyIdea, shot, table, terminal, testerEye } from '../../src/components.mjs';
+import { predict, doIt, w } from '../../src/blocks.mjs';
 
 export default {
   minutes: 8,
-  lede: 'Everything on this site can run on your own computer: the web app, the five services, the two simulators, the database and Kafka. This lesson takes you from an empty folder to signing in as alice on your own copy of CardVault.',
-  youWill: 'You will be able to start CardVault locally, find every part of it, and put it back to its starting data.',
+  lede: 'CardVault’s web app, six services, two partner simulators, Postgres and Kafka can all run on your own laptop. This page shows how Docker Desktop, make up and make seed start your private copy, where every address lives, and how to reset or stop it.',
   body: `
-<h2>What you need</h2>
-<p>CardVault runs in <strong>Docker</strong>. Docker runs each part of the app in its own <strong>container</strong>: a small, sealed box with the program and everything it needs. <strong>Docker Compose</strong> starts all the containers together from one file, <code>docker-compose.yml</code>. You do not install Python, Postgres or Kafka yourself.</p>
-${table(['Tool', 'Why'], [
-  ['Docker Desktop (or Docker Engine with Compose v2)', 'Runs the containers'],
-  ['git', 'Downloads the code'],
-  ['make', 'Short commands for long ones (on a Mac it comes with the Xcode command line tools)'],
-  ['curl and python3', 'Used by the start-up and seed scripts'],
-])}
-<p>Give Docker at least 4 GB of memory. The whole stack is about a dozen containers.</p>
+<h2>Why run it locally</h2>
+<p>You can run single requests and tests against ${w('stage')} through the ${w('lab')}, with nothing installed. A local copy gives you something stage cannot: an environment only you touch, with no known bugs switched on, and direct access to every service’s logs, database and Kafka events.</p>
+<p>CardVault runs in <strong>Docker</strong>. Docker puts each part of the app in its own ${w('container')}: a small, sealed box with the program and everything it needs inside. On macOS, install <strong>Docker Desktop</strong> (give it at least 4 GB of memory in Settings, as the whole stack is about a dozen containers); <strong>Docker Compose</strong> comes built in and starts every container together from one file, <code>docker-compose.yml</code>. (On Linux install Docker Engine with Compose v2 and <code>make</code>; on Windows install Docker Desktop with WSL 2, or run the underlying <code>docker compose</code> commands directly.)</p>
 
-<h2>Start it</h2>
+<h2>See it: starting and seeding CardVault</h2>
+<p>Open Docker Desktop so it is running in the menu bar, then open Terminal in the <code>cardvault</code> folder you cloned in <a href="/learn/setup-git/">Git: getting the code</a>. CardVault’s <code>Makefile</code> wraps the long Docker commands into short <code>make</code> targets (on macOS, <code>make</code> comes with Apple’s Command Line Tools).</p>
 ${terminal([
-  ['git clone https://github.com/lemegetonV/cardvault.git', ''],
   ['cd cardvault', ''],
   ['make up', 'builds the images, starts every container and waits until each one reports healthy'],
   ['make seed', 'seeded auth\n…\nseeded wallet-operator-mock'],
-], 'From an empty folder to a running app')}
-<p><code>make up</code> takes a few minutes the first time, while Docker builds the images, and seconds after that. It also creates a <code>.env</code> file from <code>.env.example</code>: the settings for your local copy, with simple local passwords. <code>make seed</code> loads the demo customers alice, bob, charlie and dana with their cards, wallets and purchases.</p>
+], 'Starting and seeding CardVault locally')}
+<p>In the block above, <code>make up</code>’s long Docker build and health-check lines are summarised in one line, and <code>make seed</code>’s middle service lines are shortened with <code>…</code>. Behind the scenes, <code>make up</code> copies <code>.env.example</code> to <code>.env</code> (your local settings) and runs <code>docker compose up -d --build --wait</code>. The first run takes a few minutes while images build; later runs finish in seconds. <code>make seed</code> loads the ${w('demo data')} customers <code>alice</code>, <code>bob</code>, <code>charlie</code> and <code>dana</code> with their cards, wallets and purchases.</p>
 
 <h2>Where everything is</h2>
-${table(['Open', 'What you get'], [
+<p>Once <code>make seed</code> finishes, every part of CardVault is reachable on <code>localhost</code>:</p>
+${table(['Address', 'What you get'], [
   ['`http://localhost:3000`', 'The web app. Sign in as `alice` with `CardVault-Demo-1`.'],
-  ['`http://localhost:8001/docs` to `8005/docs`', 'Interactive API pages for Login, Cards, Wallet, Transactions and Profile, in that order'],
-  ['`http://localhost:8101/docs`, `8102/docs`', 'The wallet company and card network simulators'],
-  ['`http://localhost:8080`', 'Redpanda Console: every Kafka topic and event'],
-  ['`localhost:19092`', 'Kafka itself, for test code'],
-  ['`localhost:5432`', 'Postgres, with the read-only logins listed in `.env.example`'],
+  ['`http://localhost:8001/docs` to `8006/docs`', 'Interactive API pages for Login, Cards, Wallet, Transactions, Profile and Support assistant, in that order.'],
+  ['`http://localhost:8101/docs`, `8102/docs`', 'The wallet company and card network simulators.'],
+  ['`http://localhost:8080`', 'Redpanda Console: every Kafka topic and event.'],
+  ['`localhost:19092`', 'Kafka (Redpanda), for test code.'],
+  ['`localhost:5432`', 'Postgres, with the read-only logins listed in `.env.example`.'],
 ])}
-${shot({ src: 'swagger-wallet.png', alt: 'Swagger UI for the CardVault enrollment-service, listing GET /v1/wallet, GET, POST and DELETE /v1/wallet/cards/{card_id}, and POST opt-out and opt-in.', caption: 'The Wallet service’s API page at localhost:8003/docs. Each request opens to show its inputs, answers and error codes.' })}
-<p>The API pages are generated from the code, so they are always up to date. Press <strong>Authorize</strong>, paste an access token from a login, and <strong>Try it out</strong> sends real requests to your local copy.</p>
+${shot({ src: 'swagger-wallet.png', alt: 'Swagger UI for the CardVault enrollment-service, listing GET /v1/wallet, GET, POST and DELETE /v1/wallet/cards/{card_id}, and POST opt-out and opt-in.', caption: 'The Wallet service’s interactive API page at localhost:8003/docs. Each endpoint opens to show its inputs, responses and error codes.' })}
+<p>The API pages are generated straight from the service code, so they never drift out of date. Press <strong>Authorize</strong>, paste an access token from Login, and <strong>Try it out</strong> sends real requests to your local copy.</p>
 
 <h2>Everyday commands</h2>
 ${table(['Command', 'What it does'], [
-  ['`make reset`', 'Puts every service back to the starting data. Use it after a test session.'],
-  ['`make down`', 'Stops the stack and keeps the data'],
-  ['`make clean`', 'Stops the stack and deletes the data too'],
-  ['`make logs`', 'Follows every container’s log; stop with Ctrl+C'],
-  ['`docker compose ps`', 'Lists the containers and whether each is healthy'],
+  ['`make reset`', 'Puts every service back to the starting demo data. Run it before a test session you want to trust.'],
+  ['`make down`', 'Stops the containers and frees memory, while keeping the saved data volumes.'],
+  ['`make clean`', 'Stops the containers and deletes the data volumes too.'],
+  ['`make logs`', 'Streams logs from every container; stop with Control + C.'],
+  ['`docker compose ps`', 'Lists every container and whether it is healthy.'],
 ])}
+${predict('You finish for the day, run `make down`, and run `make up` again tomorrow morning. Is your seeded data still there?', '<p>Yes. <code>make down</code> stops and removes the running containers but keeps their data volumes on disk, so starting up again keeps the same database state. Use <code>make reset</code> to put the starting demo data back, or <code>make clean</code> to wipe the volumes completely.</p>')}
 
-${keyIdea('<p>Your local copy behaves exactly as designed: no known bugs are switched on. When a test fails locally, the test or your change is the first suspect.</p>')}
+<p>CardVault’s API suite points at <code>localhost</code> by default, so once your local copy is up and your <a href="/learn/setup-python/">Python virtual environment</a> is active in <code>cardvault/tests/api</code>, running <code>pytest</code> tests your laptop copy with no extra settings.</p>
 
-<h2>Running the test suites against it</h2>
-<p>Both suites live in the same repository and point at <code>localhost</code> by default, so they run against your copy with no extra set-up:</p>
-${terminal([
-  ['cd tests/api && python3 -m venv .venv && source .venv/bin/activate', ''],
-  ['pip install -r requirements.txt && pytest', ''],
-  ['cd ../ui && npm install && npx playwright install chromium', ''],
-  ['npx playwright test', ''],
-], 'API suite, then UI suite')}
-<p>The two tracks of this site explain every file in those folders, starting with <a href="/learn/py-framework-map/">the pytest framework map</a> and <a href="/learn/pw-framework-map/">the Playwright framework map</a>.</p>
-
+${keyIdea('<p>Your local copy runs the same services as stage, but only you use it and no known bugs are switched on. When a test fails locally, the test or your change is the first suspect.</p>')}
 ${testerEye(`<ul>
-<li>Run <code>make reset</code> before a test run you want to trust, so the data is the known starting set.</li>
-<li>If a container is not healthy, <code>docker compose logs &lt;service&gt;</code> shows why. A port already used by another program is the usual cause.</li>
-<li>The local copy is where you reproduce a bug found on stage, with the logs, database and Kafka all in reach.</li>
+<li>Run <code>make reset</code> before a test run you want to trust, so every customer and card starts in the expected state.</li>
+<li>If a container fails its health check, run <code>docker compose logs &lt;service&gt;</code> to see why. Another program already using the same port is the most common cause.</li>
+<li>When a test fails on stage, reproduce the same steps locally where logs, Postgres and Redpanda Console are all one tab away.</li>
 </ul>`)}
 
+${checkYourself([
+  {
+    q: 'A test run left alice’s wallet changed and you want the starting demo data back without deleting and rebuilding everything. Which command?',
+    options: ['`make clean`', '`make reset`', '`make down`', '`git pull`'],
+    answer: 1,
+    why: '<p><code>make reset</code> resets every service and reloads the starting demo data while the containers stay up. <code>make clean</code> stops the stack and wipes the volumes, <code>make down</code> only stops the containers while keeping the changed data, and <code>git pull</code> updates code from GitHub without touching the databases.</p>',
+  },
+  {
+    q: 'After `make up` and `make seed`, which address opens CardVault’s web app in your browser?',
+    options: ['`http://localhost:8001/docs`', '`http://localhost:8080`', '`http://localhost:3000`', '`localhost:5432`'],
+    answer: 2,
+    why: '<p><code>http://localhost:3000</code> is the web app where you sign in as <code>alice</code>. Port <code>8001/docs</code> is Login’s API page, <code>8080</code> is Redpanda Console for Kafka events, and <code>5432</code> is Postgres rather than a web page.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>When Docker Desktop is running on your laptop, open Terminal in <code>cardvault</code>, run <code>make up</code> then <code>make seed</code>, open <code>http://localhost:3000</code>, and sign in as <code>alice</code> with <code>CardVault-Demo-1</code>. Afterwards run <code>make down</code> to stop the containers.</p>',
+  hint: '<p>If <code>http://localhost:3000</code> does not load straight away, run <code>docker compose ps</code> and check every container shows <code>healthy</code>. You can skip starting Docker for now if you prefer to keep using the live lab on stage first.</p>',
+  answer: '<p><code>http://localhost:3000</code> loads the CardVault Sign in screen, and signing in as <code>alice</code> opens her Cards screen with cards ending in <code>4417</code>, <code>2045</code>, <code>7380</code> and <code>5521</code>. Opening <code>http://localhost:8003/docs</code> shows the Wallet API page. After <code>make down</code>, <code>http://localhost:3000</code> stops answering until you run <code>make up</code> again.</p>',
+})}
+
 ${interview({
-  say: `<p>“The whole system runs locally with Docker Compose: the Next.js app, five FastAPI services, the two partner simulators, Postgres and Redpanda for Kafka. One command builds and starts it and waits for every health check, another loads deterministic seed data, and a reset command puts it back between runs. CI starts the same stack inside the GitHub Actions runner, so local runs and CI runs test the same thing.”</p>`,
+  say: `<p>“The whole CardVault system runs locally with Docker Compose: the Next.js web app, five banking services plus the support assistant, two partner simulators, Postgres and Redpanda for Kafka. One make up command builds and starts every container and waits for health checks, make seed loads deterministic demo data, and make reset puts it back between test runs. CI starts the same stack, so local and CI runs test the same environment.”</p>`,
   qa: [
-    ['Why Docker Compose for a test environment?', '<p>Every developer and every CI run gets the same versions of everything, started the same way, in minutes. Nothing depends on what is installed on the machine, and the environment can be thrown away and rebuilt.</p>'],
-    ['Why deterministic seed data?', '<p>Tests can rely on known customers, cards and purchases, with the same IDs every time. A test that needs a lost card or an unverified phone finds one ready, and results can be compared run to run.</p>'],
-    ['A test passes locally and fails on stage. What do you check?', '<p>The differences: the data (has stage been reset?), configuration such as URLs and keys, timing (stage may be slower, so waits matter), and whether stage has known bugs switched on. Then reproduce the failing steps locally with logs open.</p>'],
+    ['Why use Docker Compose for a local test environment?', '<p>Every developer and every CI run gets the same versions of every service, database and broker, started with one command. Nothing depends on what is installed on the laptop, and the environment can be reset or rebuilt cleanly.</p>'],
+    ['A test passes locally and fails on stage. What do you check?', '<p>The differences between the two environments: whether stage’s shared data was reset, configuration such as URLs and settings, timing on a slower server, and whether stage has known bugs switched on. Then reproduce the failing steps locally with service logs open.</p>'],
   ],
 })}
 `,

@@ -38,4 +38,12 @@ export const glossary = {
   async: { word: 'async', def: 'A keyword on a function that lets it use `await` inside. An `async` function always returns a promise.', lesson: 'pw-async-await' },
   locator: { word: 'locator', def: 'A description of how to find an element on the page, such as `page.getByRole(...)`. Building one does not touch the browser, so it needs no `await`.', lesson: 'pw-locators' },
   'web-first assertion': { word: 'web-first assertion', def: 'An `expect(...)` check on a page or locator that keeps retrying until it matches or times out, so it must be awaited.', lesson: 'pw-assertions' },
+  terminal: { word: 'terminal', def: 'A text window where you type commands for your computer to run and read its answers back.', lesson: 'setup-terminal' },
+  path: { word: 'path', def: 'The address of a folder or file on your computer, with names separated by `/`, such as `~/cardvault/tests/api`.', lesson: 'setup-terminal' },
+  repository: { word: 'repository', def: 'A project folder tracked by Git, holding both the files and the history of every change.', lesson: 'setup-git' },
+  clone: { word: 'clone', def: 'Downloading a full copy of a Git repository onto your computer, ready to run or edit.', lesson: 'setup-git' },
+  commit: { word: 'commit', def: 'One saved snapshot of changes in a Git repository, with a short ID and a message saying why.', lesson: 'setup-git' },
+  'virtual environment': { word: 'virtual environment', def: 'A private folder (usually `.venv`) holding one project’s Python libraries so projects do not clash with each other.', lesson: 'setup-python' },
+  pip: { word: 'pip', def: 'Python’s package installer: it downloads libraries listed in `requirements.txt` into your virtual environment.', lesson: 'setup-python' },
+  container: { word: 'container', def: 'A small, sealed box that Docker runs with a program and everything it needs inside, so it behaves the same on any laptop.', lesson: 'run-locally' },
 };
