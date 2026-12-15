@@ -88,7 +88,16 @@ const parts = [
         blurb: 'CardVault on your laptop, and the Python you need.',
         lessons: [
           ['run-locally', 'Running CardVault on your computer', true],
-          ['py-python-for-tests', 'The Python you need for tests', true],
+        ],
+      },
+      {
+        title: 'Python basics',
+        blurb: 'The small part of Python an API test needs, in three short pages that run in the browser.',
+        canNow: 'You can read values, lists and dictionaries, follow an if, a for loop and a function, and say what assert does.',
+        lessons: [
+          ['py-values', 'Values and variables', true],
+          ['py-lists-dicts', 'Lists and dictionaries', true],
+          ['py-decisions-functions', 'Decisions, loops and functions', true],
         ],
       },
       {
