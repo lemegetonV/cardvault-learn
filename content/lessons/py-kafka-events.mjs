@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, table, sequence, terminal } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, table, sequence, terminal, checkYourself, mixUp } from '../../src/components.mjs';
+import { runPy, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 13,
-  lede: 'CardVault’s services tell each other about changes through events on Kafka. A flow test checks the end result, such as a purchase appearing in the history. When that result never arrives, you want to know which part failed: was the event never sent, sent with the wrong details, or sent and ignored? This lesson shows how a test checks the broker and the events directly.',
-  youWill: 'You will be able to explain topics and events, check that the broker is ready, and read a test that waits for one specific event.',
+  lede: 'CardVault’s services tell each other about changes through events on Kafka. A flow test checks the end result, such as a purchase appearing in the history. When that result never arrives, you want to know which part failed: was the event never sent, sent with the wrong details, or sent and ignored? This page shows how a test checks the broker and the events directly.',
   body: `
 <h2>The words you need</h2>
 <p>In <a href="/learn/system-at-a-glance/">The system at a glance</a> you met the message bus: a service announces a change, and other services react a moment later. CardVault’s message bus is <strong>Kafka</strong>. A few words come up in every conversation about it:</p>
@@ -44,7 +44,18 @@ ${sequence({
   caption: 'Gold arrows are events. The test reads the topic alongside Wallet.',
 })}
 
-<h2>Checking the broker</h2>
+<h2>Try it small: watch, then act</h2>
+<p>A pretend topic is just a list that only grows. The watcher remembers where the end was when it was created and only looks at events after that, which is how the real one ignores events from earlier runs.</p>
+${runPy({
+  file: 'event_toy.py',
+  output: `found: {'card_id': 'card-1', 'event': 'CARD_LOST'}
+too late: No event for card-2 arrived`,
+  task: '<p>The second watcher was created after <code>report_lost("card-2")</code>, so the event is behind its start and it never sees it, although the pretend Cards service did everything right. Swap those two lines, so the watcher comes first, and run: both lines now say <code>found</code>.</p>',
+})}
+${predict('With the watcher first again, change the first `wait_for("card-1")` to `wait_for("card-old")`. What happens, and why is that good?', '<p>It raises <code>No event for card-old arrived</code>. That event is from an earlier run, before the watcher started, so it cannot be mistaken for this test’s event. Starting at the end and matching an ID the test owns keeps other runs’ events out.</p>')}
+
+<h2>See it in CardVault</h2>
+<h3>Checking the broker</h3>
 ${code({ title: 'tests/api/events.py', src: `
 from kafka import KafkaConsumer, TopicPartition
 
@@ -74,7 +85,7 @@ def test_the_broker_has_every_topic_the_app_uses():
 ` })}
 <p><code>APP_TOPICS</code> is a list at the top of the file with the five topic names. If a deployment forgot one, every flow that needs it would later fail with a vague timeout. This test fails first and names the missing topic.</p>
 
-<h2>Watching for one event</h2>
+<h3>Watching for one event</h3>
 ${code({ title: 'tests/api/events.py', src: `
 class EventWatcher:
 ...
@@ -114,8 +125,8 @@ class EventWatcher:
 <li><code>try ... finally</code> closes the connection whether an event was found, the time ran out, or something broke.</li>
 </ul>
 
-<h2>Why the order matters</h2>
-<p>What happens if the watcher is created after the action? To find out, the card-lost test was copied with two lines swapped:</p>
+<h3>Watching too late, for real</h3>
+<p>The real watcher behaves exactly like the toy. With the two lines of the card-lost test swapped, it fails like this:</p>
 ${code({ title: 'Example · watching too late', src: `
     CardsApi(customer["token"]).report_lost(card_id)
     watcher = EventWatcher("card.lifecycle")  # too late: the event has already gone
@@ -126,10 +137,10 @@ ${terminal([['pytest tests/test_late.py --tb=short', `tests/test_late.py::test_r
 ...
 E   AssertionError: No event with card_id = 51ea8eef-3ce2-4cdb-830e-318496b59894 arrived within 10 seconds
 ============================== 1 failed in 10.45s ==============================`]], 'Terminal')}
-<p>The event was published before the watcher existed, and the watcher starts at the end, so it never sees it. Ten seconds later the test fails, even though Cards did everything right. A longer timeout would not help. The fix is the order: watch, then act.</p>
+<p>Ten seconds later the test fails, even though Cards did everything right. A longer timeout would not help. The fix is the order: watch, then act.</p>
 <p>Matching by ID matters for a similar reason. Other tests, running in parallel or by other people on the same server, publish card events at the same time. Matching on the <code>card_id</code> of a card this test created means only its own event can pass.</p>
 
-<h2>The event tests</h2>
+<h3>The event tests</h3>
 ${code({ title: 'tests/api/tests/test_events.py', src: `
 def test_reporting_a_card_lost_sends_a_card_lost_event(customer):
     card_id = customer["new_card"]["card_id"]
@@ -167,12 +178,34 @@ ${table(['Concern', 'What a test checks'], [
   ['Order', 'Events about one thing, such as one card, carry the same key, so they share a partition and arrive in order'],
 ])}
 
+${mixUp('<p>“An event test that times out means the event was never sent.” It can also mean the watcher started after the action, or matched on the wrong ID. Check the order and the ID before blaming the producer.</p>')}
 ${keyIdea('<p>Start watching before the action, match the event by an ID the test owns, and wait with a deadline. Check the broker first, the event second, and the consumer’s reaction with a flow test.</p>')}
 
 ${testerEye('<p>Event tests make a failing flow easy to place. Event test red: the producer or the broker. Event test green but flow test red: the consumer.</p>')}
 
+${checkYourself([
+  {
+    q: 'The event test for card-lost passes, but the flow test that waits for the wallet to pause the card fails. Where is the problem most likely?',
+    options: ['In Cards, the producer', 'In the broker', 'In Wallet, the consumer that should react to the event', 'In the test’s watcher'],
+    answer: 2,
+    why: '<p>The passing event test proves Cards published the right event and the broker carried it. What is left is the service that reads it and should pause the card.</p>',
+  },
+  {
+    q: 'Why does the watcher match on the test’s own `card_id`?',
+    options: ['Kafka requires a filter', 'Other tests and runs publish card events at the same time, and only this test’s card proves this test’s action', 'To make it faster', 'Because events have no type'],
+    answer: 1,
+    why: '<p>The topic is shared. Matching on an ID the test created means an event from someone else’s test cannot make this one pass.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>In the toy, make <code>wait_for</code> also check the kind of event: give it a second parameter <code>kind</code> and only return an event whose <code>"event"</code> equals it. Call it with <code>"CARD_LOST"</code>.</p>',
+  hint: '<p>Add <code>and event["event"] == kind</code> to the <code>if</code>.</p>',
+  answer: '<p><code>def wait_for(self, card_id, kind):</code> with <code>if event["card_id"] == card_id and event["event"] == kind:</code>. The output is unchanged; calling it with <code>"CARD_CLOSED"</code> would raise, because no such event was published.</p>',
+})}
+
 ${interview({
-  say: `<p>“CardVault’s services publish events on Kafka, so besides flow tests I test the events directly. One test checks the broker has every topic the app uses. Event tests open a consumer on the topic before the action, perform it through the API, then poll for the event that carries the test’s own card or trace ID, with a ten-second deadline, and check its type and payload. That tells me whether a failing flow broke at the producer or at the consumer.”</p>`,
+  say: `<p>“In my practice project the services publish events on Kafka, so besides flow tests I test the events directly. One test checks the broker has every topic the app uses. Event tests open a consumer on the topic before the action, perform it through the API, then poll for the event that carries the test’s own card or trace ID, with a ten-second deadline, and check its type and payload. That tells me whether a failing flow broke at the producer or at the consumer.”</p>`,
   qa: [
     ['How would you test that a Kafka flow works?', '<p>In layers: check the broker and topics exist, check the producing action publishes the right event with the right payload, and check the consuming service’s result through its API with polling.</p>'],
     ['Why start the consumer before the action?', '<p>The consumer starts at the end of the topic. If the event is published first, the consumer never sees it and the test times out, even though the system worked.</p>'],

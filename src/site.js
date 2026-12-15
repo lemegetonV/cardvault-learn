@@ -280,9 +280,12 @@
       status.textContent = pyReady ? 'Running…' : 'Downloading Python, a few seconds the first time…';
       try {
         const py = await loadPython();
+        // Collect the raw output, so a line that a program writes in parts (as pytest -v does) stays one line.
+        let printed = '';
+        const sink = () => { const dec = new TextDecoder(); return { write: (buf) => { printed += dec.decode(buf, { stream: true }); return buf.length; } }; };
+        py.setStdout(sink());
+        py.setStderr(sink());
         const lines = [];
-        py.setStdout({ batched: (t) => lines.push(t) });
-        py.setStderr({ batched: (t) => lines.push(t) });
         const ns = py.globals.get('dict')();
         outBox.classList.remove('empty', 'error');
         const code = edit.hidden ? orig : edit.value;
@@ -316,6 +319,7 @@ pytest.main(list(pytest_args))`, { globals: ns });
           lines.push((start >= 0 ? msg.slice(start) : msg.slice(-3)).join('\n'));
           outBox.classList.add('error');
         } finally { ns.destroy(); }
+        if (printed.replace(/\n+$/, '')) lines.unshift(printed.replace(/\n+$/, ''));
         out.textContent = lines.join('\n') || '(the program printed nothing)';
         status.textContent = outBox.classList.contains('error') ? 'Python stopped with an error. Read the last line.' : 'Done. Change something and run it again.';
       } catch (err) {
