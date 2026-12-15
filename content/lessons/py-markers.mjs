@@ -36,7 +36,7 @@ ${predict('Fix the “known bug”: change `501` to `500` in the xfail test. Wha
 
 <h2>See it in CardVault</h2>
 <h3>The smoke label</h3>
-<p>The suite uses one label of its own, <code>smoke</code>, on five tests that together show the main features work: logging in, listing cards, a purchase, the transactions list and adding a card to the wallet.</p>
+<p>The suite registers three labels of its own. <code>smoke</code> is on five tests that together show the main features work: logging in, listing cards, a purchase, the transactions list and adding a card to the wallet. <code>database</code> and <code>events</code> mark the few tests that read a service’s database or Kafka directly, so a run without that access can leave them out.</p>
 ${code({ title: 'tests/api/tests/test_cards.py', src: `
 @pytest.mark.smoke
 def test_alice_has_her_four_cards(alice_token):

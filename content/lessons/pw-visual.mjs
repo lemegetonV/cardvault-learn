@@ -70,7 +70,7 @@ ${table(['Option', 'What it does'], [
   ['`maxDiffPixels: 100`', 'Allows up to this many different pixels'],
   ['`maxDiffPixelRatio: 0.01`', 'Allows this share of pixels to differ'],
   ['`fullPage: true`', 'Captures the whole scrollable page'],
-  ['`animations: \'disabled\'`', 'Stops animations (already the default for <code>toHaveScreenshot</code>)'],
+  ['`animations: \'disabled\'`', 'Stops animations (already the default for `toHaveScreenshot`)'],
   ['`--update-snapshots`', 'Saves new baselines from this run'],
 ])}
 
