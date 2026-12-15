@@ -74,12 +74,12 @@ export function runPy({ file, output, task = '', local = '', pytest = '' }) {
   }
   return `<div class="runpy wide-ok" data-file="${esc(file)}"${pytest ? ` data-pytest="${esc(pytest)}"` : ''}>`
     + `<div class="code-head"><span>toys/${esc(file)}</span><span><a href="/toys/${esc(file)}" download>Download</a></span></div>`
-    + `<pre class="rp-view"><code>${highlight(src, 'python')}</code></pre>`
-    + `<textarea class="rp-edit" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Edit the code" hidden>${esc(src)}</textarea>`
+    + `<div class="rp-code"><pre class="rp-view"><code>${highlight(src, 'python')}</code></pre>`
+    + `<textarea class="rp-edit" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Edit the code" hidden>${esc(src)}</textarea></div>`
     + (pytest ? `<label class="rp-cmd"><span>$ pytest</span><input class="rp-args" value="${esc(pytest)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="What to type after pytest"></label>` : '')
     + `<div class="rp-bar"><button type="button" class="btn primary rp-run" disabled>Run</button>`
-    + `<button type="button" class="btn rp-change" disabled>Change the code</button>`
-    + `<button type="button" class="btn rp-reset" hidden>Put it back</button>`
+    + `<button type="button" class="btn rp-change" disabled>Edit the code</button>`
+    + `<button type="button" class="btn rp-reset" hidden disabled>Restore original</button>`
     + `<span class="rp-status">${pytest ? 'Runs the pytest command above on this file, in this page. You can change the command too.' : 'Runs real Python in this page.'} The first run downloads Python (about 10 MB).</span></div>`
     + `<div class="rp-out" aria-live="polite"><span class="rp-out-label">Output</span><pre>${esc(output)}</pre></div>`
     + `<textarea class="rp-orig" hidden>${esc(src)}</textarea>`
@@ -169,11 +169,11 @@ export function runTs({ file, output, task = '' }) {
   try { src = readFileSync(new URL(file, TOYS), 'utf8').replace(/\s+$/, ''); } catch { excerptProblems.push(`runTs: toys/${file} does not exist`); src = ''; }
   return `<div class="runpy runts wide-ok" data-file="${esc(file)}">`
     + `<div class="code-head"><span>toys/${esc(file)}</span><span><a href="/toys/${esc(file)}" download>Download</a></span></div>`
-    + `<pre class="rp-view"><code>${highlight(src, 'typescript')}</code></pre>`
-    + `<textarea class="rp-edit" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Edit the code" hidden>${esc(src)}</textarea>`
+    + `<div class="rp-code"><pre class="rp-view"><code>${highlight(src, 'typescript')}</code></pre>`
+    + `<textarea class="rp-edit" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Edit the code" hidden>${esc(src)}</textarea></div>`
     + `<div class="rp-bar"><button type="button" class="btn primary rp-run" disabled>Run</button>`
-    + `<button type="button" class="btn rp-change" disabled>Change the code</button>`
-    + `<button type="button" class="btn rp-reset" hidden>Put it back</button>`
+    + `<button type="button" class="btn rp-change" disabled>Edit the code</button>`
+    + `<button type="button" class="btn rp-reset" hidden disabled>Restore original</button>`
     + `<span class="rp-status">Runs this TypeScript in your browser, the way <code>node ${esc(file)}</code> runs it.</span></div>`
     + `<div class="rp-out" aria-live="polite"><span class="rp-out-label">Output</span><pre>${esc(output)}</pre></div>`
     + `<textarea class="rp-orig" hidden>${esc(src)}</textarea>`

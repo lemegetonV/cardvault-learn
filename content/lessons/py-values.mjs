@@ -17,7 +17,7 @@ ${runPy({
 alice paid 2500 cents
 alice paid 2500 cents
 <class 'int'> <class 'bool'> <class 'NoneType'>`,
-  task: '<p>Press <b>Change the code</b>, change <code>amount = 2500</code> to <code>amount = 1999</code> and run it. The second line becomes <code>19.99</code>: the amount is stored in whole cents and divided by 100 only for showing it, which is how CardVault keeps money.</p>',
+  task: '<p>Press <b>Edit the code</b>, change <code>amount = 2500</code> to <code>amount = 1999</code> and run it. The second line becomes <code>19.99</code>: the amount is stored in whole cents and divided by 100 only for showing it, which is how CardVault keeps money.</p>',
 })}
 
 <h2>What each line did</h2>

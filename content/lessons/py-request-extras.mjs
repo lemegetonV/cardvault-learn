@@ -51,7 +51,7 @@ ${runPy({
 True
 Northwind Coffee 14.50
 checks passed`,
-  task: '<p>Press <b>Change the code</b> and remove <code>.strip()</code> from the line that makes <code>lines</code>. Run it: the first line becomes <code>4</code>. The text ends with a line break, so splitting without <code>strip()</code> leaves an empty string as a fourth “line”.</p>',
+  task: '<p>Press <b>Edit the code</b> and remove <code>.strip()</code> from the line that makes <code>lines</code>. Run it: the first line becomes <code>4</code>. The text ends with a line break, so splitting without <code>strip()</code> leaves an empty string as a fourth “line”.</p>',
 })}
 <p><code>split(",")</code> cuts one line into columns, so <code>fields[3]</code> is the merchant and <code>fields[7]</code> the amount. The amount is <code>14.50</code> dollars here, while the JSON answers give cents: a good thing for a test to check. The real test looks like this:</p>
 ${code({ title: 'tests/api/tests/test_transactions.py', src: `

@@ -17,7 +17,7 @@ ${runPy({
 CREDIT 300000
 None
 False`,
-  task: '<p>Press <b>Change the code</b> and change <code>cards[0]["last4"]</code> to <code>cards[-1]["last4"]</code>. Run it: the second line becomes <code>7380</code>. A negative position counts from the end, so <code>-1</code> is the last item.</p>',
+  task: '<p>Press <b>Edit the code</b> and change <code>cards[0]["last4"]</code> to <code>cards[-1]["last4"]</code>. Run it: the second line becomes <code>7380</code>. A negative position counts from the end, so <code>-1</code> is the last item.</p>',
 })}
 
 <h2>Lists: values in order</h2>

@@ -67,7 +67,7 @@ Books (partial refund)   -> PARTIALLY_REFUNDED
 Cinema (cancelled)       -> REVERSED
 Over limit (declined)    -> DECLINED
 Cleared before auth      -> SETTLED`,
-  task: '<p>Press <b>Change the code</b> and add a second <code>("REFUND", 1500)</code> to the <code>Books (partial refund)</code> list so the two refunds total <code>2500</code>. Run it again: <code>Books (partial refund) -&gt; REFUNDED</code>.</p>',
+  task: '<p>Press <b>Edit the code</b> and add a second <code>("REFUND", 1500)</code> to the <code>Books (partial refund)</code> list so the two refunds total <code>2500</code>. Run it again: <code>Books (partial refund) -&gt; REFUNDED</code>.</p>',
 })}
 ${predict('In the toy, change `Cinema (cancelled)` from `("REVERSE", 2500)` to `("REVERSE", 1000)`. What status prints?', '<p><code>PARTIALLY_REVERSED</code>. The purchase is not settled, <code>reversed_</code> is <code>1000</code> (greater than zero), and <code>1000</code> is less than the <code>2500</code> authorised amount.</p>')}
 

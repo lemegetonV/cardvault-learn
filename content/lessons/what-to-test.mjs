@@ -21,7 +21,7 @@ ${runPy({
 4 Profile verification
 2 Transactions filters
 1 CSV export`,
-  task: '<p>Press <b>Change the code</b>. Suppose finance uses the CSV export for monthly statements and it has broken twice: change its scores to <code>"likely": 3, "impact": 2</code>. Run it: <code>6 CSV export</code> now sits with the money features, above Profile verification.</p>',
+  task: '<p>Press <b>Edit the code</b>. Suppose finance uses the CSV export for monthly statements and it has broken twice: change its scores to <code>"likely": 3, "impact": 2</code>. Run it: <code>6 CSV export</code> now sits with the money features, above Profile verification.</p>',
 })}
 ${predict('Give “Transactions filters” an impact of 3 instead of 1. Where does it land?', '<p><code>6 Transactions filters</code>, level with Purchase approval and Sign-in. The likelihood stayed 2, so the risk becomes 2 × 3 = 6. Python’s sort keeps equal items in their original order, so it lands after Sign-in and lockout.</p>')}
 

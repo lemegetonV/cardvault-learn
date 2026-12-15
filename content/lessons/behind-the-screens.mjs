@@ -35,7 +35,7 @@ ${runPy({
 /api/profile -> Profile at /v1/profile
 /api/help/articles -> Support assistant at /v1/help/articles
 /api/shop -> 404 NOT_FOUND`,
-  task: '<p>Press <b>Change the code</b> and add <code>"wallet/cards/4417"</code> to the list in the last <code>for</code> line. Run it: <code>/api/wallet/cards/4417 -&gt; Wallet at /v1/wallet/cards/4417</code>. The first word is <code>wallet</code> and the second is not <code>transactions</code>, so Wallet owns it.</p>',
+  task: '<p>Press <b>Edit the code</b> and add <code>"wallet/cards/4417"</code> to the list in the last <code>for</code> line. Run it: <code>/api/wallet/cards/4417 -&gt; Wallet at /v1/wallet/cards/4417</code>. The first word is <code>wallet</code> and the second is not <code>transactions</code>, so Wallet owns it.</p>',
 })}
 ${predict('In the toy, delete the line `if head == "wallet" and (second == "transactions" or second == "disputes"):` and the line under it. Where does `/api/wallet/transactions` go now?', '<p>To Wallet: <code>/api/wallet/transactions -&gt; Wallet at /v1/wallet/transactions</code>. The more specific rule has to come before the general “anything starting with wallet” rule. Wallet does not know that address, so the real screen would break. Order matters in rules like this.</p>')}
 

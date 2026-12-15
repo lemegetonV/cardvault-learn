@@ -16,7 +16,7 @@ ${runPy({
 POST http://localhost:8002/v1/cards/card-123/close
 {'Authorization': 'Bearer token-for-alice'}
 {'Authorization': 'Bearer token-for-bob'}`,
-  task: '<p>Press <b>Change the code</b> and replace the last line with <code>print(bob.close_request("card-9"))</code>. Run it: <code>POST http://localhost:8002/v1/cards/card-9/close</code>. The same method works for bob, with bob’s own data.</p>',
+  task: '<p>Press <b>Edit the code</b> and replace the last line with <code>print(bob.close_request("card-9"))</code>. Run it: <code>POST http://localhost:8002/v1/cards/card-9/close</code>. The same method works for bob, with bob’s own data.</p>',
 })}
 
 <h2>What each part does</h2>

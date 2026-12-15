@@ -71,7 +71,7 @@ At 14 minutes   (   840 s) -> access: OK (60 s left, show warning) | refresh: OK
 At 15 minutes   (   900 s) -> access: 401 TOKEN_EXPIRED | refresh: OK (603900 s left)
 At 1 day        ( 86400 s) -> access: 401 TOKEN_EXPIRED | refresh: OK (518400 s left)
 At 7 days       (604800 s) -> access: 401 TOKEN_EXPIRED | refresh: 401 REFRESH_TOKEN_EXPIRED`,
-  task: '<p>Press <b>Change the code</b> and change <code>("At 15 minutes", 900)</code> to <code>("At 15 minutes", 899)</code>. Run it again: <code>access: OK (1 s left, show warning)</code>. At <code>899</code> seconds the token still works; at <code>900</code> seconds it returns <code>401 TOKEN_EXPIRED</code>.</p>',
+  task: '<p>Press <b>Edit the code</b> and change <code>("At 15 minutes", 900)</code> to <code>("At 15 minutes", 899)</code>. Run it again: <code>access: OK (1 s left, show warning)</code>. At <code>899</code> seconds the token still works; at <code>900</code> seconds it returns <code>401 TOKEN_EXPIRED</code>.</p>',
 })}
 ${predict('In the toy, change `("At 7 days", 604800)` to `("At 7 days", 604799)`. What prints for `access` and `refresh`?', '<p><code>access: 401 TOKEN_EXPIRED | refresh: OK (1 s left)</code>. The access token expired days earlier, but the refresh token is still valid for one last second, so calling <code>/v1/auth/refresh</code> succeeds.</p>')}
 

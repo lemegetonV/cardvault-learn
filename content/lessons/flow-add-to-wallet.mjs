@@ -69,7 +69,7 @@ ${runPy({
 7380 CREDIT -> 422 CARD_INELIGIBLE, reason NOT_RECENTLY_USED
 2045 DEBIT -> 200 already in the wallet
 4417 CREDIT -> 200 already in the wallet`,
-  task: '<p>Press <b>Change the code</b> and change <code>7380</code>’s <code>"used_days_ago": 120</code> to <code>90</code>. Run it again: <code>7380 CREDIT -&gt; 202 PENDING</code>. Ninety days is inside the 90-day rule; <code>91</code> fails again with reason <code>NOT_RECENTLY_USED</code>.</p>',
+  task: '<p>Press <b>Edit the code</b> and change <code>7380</code>’s <code>"used_days_ago": 120</code> to <code>90</code>. Run it again: <code>7380 CREDIT -&gt; 202 PENDING</code>. Ninety days is inside the 90-day rule; <code>91</code> fails again with reason <code>NOT_RECENTLY_USED</code>.</p>',
 })}
 ${predict('In the toy, change `5521`’s `"status"` from `"ACTIVE"` to `"CLOSED"` while leaving `"product": "PREPAID"`. Which reason prints?', '<p><code>5521 PREPAID -&gt; 422 CARD_INELIGIBLE, reason CARD_NOT_ACTIVE</code>. The rules run top to bottom and stop at the first failure. Active status is rule 1, ahead of card type at rule 3.</p>')}
 
