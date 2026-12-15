@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, task, reveal } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, task, reveal, checkYourself, mixUp } from '../../src/components.mjs';
+import {  } from '../../src/blocks.mjs';
 
 export default {
   minutes: 12,
-  lede: 'Many SDET interviews include a short coding task: “here is an endpoint, write some tests for it”. The interviewer watches how you think as much as what you type. This lesson gives a routine to follow out loud, then two practice tasks, one with plain requests and one inside the suite, each with hints and a model solution.',
-  youWill: 'You will be able to plan tests for an endpoint out loud and write them in pytest, with plain requests or with the suite’s client classes.',
+  lede: 'Many SDET interviews include a short coding task: “here is an endpoint, write some tests for it”. The interviewer watches how you think as much as what you type. This page gives a routine to follow out loud, then two practice tasks, one with plain requests and one inside the suite, each with hints and a model solution.',
   body: `
 <h2>A routine to say out loud</h2>
 <p>Silence is the most common mistake in live coding. Talking through a fixed routine fills the silence with useful signals, and stops you from forgetting a step under pressure.</p>
@@ -125,12 +125,13 @@ def test_another_customers_card_is_not_found(alice_token):
 </ul>
 <p>These three tests pass against CardVault running locally. The suite has similar ones in <code>test_cards.py</code> and <code>test_security.py</code>.</p>`, 'solution')}
 
+${mixUp('<p>“Start typing straight away to show speed.” The interviewer marks the thinking. A minute spent asking what success returns and listing the cases out loud is worth more than a fast test that checks only the status code.</p>')}
 ${keyIdea('<p>In live coding, ask about the contract, list the cases out loud, run the simplest test first, check the body as well as the status, and say what you would add next. Watch for shared data, such as an account that locks.</p>')}
 
 ${testerEye('<p>If you get stuck, say what you are trying to do and what you would look up. “I would check the requests documentation for how to send a form” is a fine answer in an interview; silence is not.</p>')}
 
 ${interview({
-  say: `<p>“Before writing anything I would ask what a success returns and which errors are documented, and whether I can create my own test data. Then I would list the cases: the happy path, invalid input, no permission, not found, and any boundary. I write the simplest test first and run it, check the body as well as the status, and keep tests independent, for example by never using a shared account for wrong-password tests.”</p>`,
+  say: `<p>“In my practice project I learned a routine. Before writing anything I would ask what a success returns and which errors are documented, and whether I can create my own test data. Then I would list the cases: the happy path, invalid input, no permission, not found, and any boundary. I write the simplest test first and run it, check the body as well as the status, and keep tests independent, for example by never using a shared account for wrong-password tests.”</p>`,
   qa: [
     ['You are given an endpoint and ten minutes. What tests do you write first?', '<p>One positive test that checks the body, then the most important negatives: invalid input, missing authentication or permission, and not found. Boundaries next if there is a limit. I say the list out loud first so the interviewer can steer me.</p>'],
     ['Why does CardVault return 404 for another customer’s card instead of 403?', '<p>403 would confirm the card exists, which leaks information and helps guessing. 404 treats it exactly like a card that does not exist.</p>'],

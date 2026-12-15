@@ -108,7 +108,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“When a test fails I read pytest from the bottom: how many failed, which test, the line marked with an arrow, and the E lines, which show the real value against the expected one. Then I go back to where the expected value came from, the requirement or the test data, to decide whether the app or the test is wrong. I never change a test just to make it pass.”</p>`,
+  say: `<p>“In my practice project, when a test fails I read pytest from the bottom: how many failed, which test, the line marked with an arrow, and the E lines, which show the real value against the expected one. Then I go back to where the expected value came from, the requirement or the test data, to decide whether the app or the test is wrong. I never change a test just to make it pass.”</p>`,
   qa: [
     ['A test failed in CI but passes on your laptop. Where do you start?', '<p>With the evidence from the CI run: the traceback, the request and response in the log, and the environment it ran against. Then I look for differences such as data, timing or configuration, rather than rerunning until it passes.</p>'],
     ['Why does pytest show the values in a failed assert?', '<p>It rewrites <code>assert</code> statements when it loads a test file, so a failure can report both sides of the comparison and where they came from.</p>'],

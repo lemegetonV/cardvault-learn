@@ -1,9 +1,9 @@
-import { code, terminal, interview, keyIdea, testerEye, task, reveal } from '../../src/components.mjs';
+import { code, terminal, interview, keyIdea, testerEye, task, reveal, checkYourself, mixUp } from '../../src/components.mjs';
+import {  } from '../../src/blocks.mjs';
 
 export default {
   minutes: 12,
-  lede: 'The last kind of practice task is about the framework itself: “these tests repeat themselves, tidy them up”, “write a fixture for this set-up”, or “this run went red, what happened?”. Each one checks a pytest skill from this track under time pressure. This lesson has three tasks, each solved and run against CardVault.',
-  youWill: 'You will be able to turn repeated tests into one parametrized test, write a fixture with set-up and clean-up, and sort a red run into environment, test or application problems from the output alone.',
+  lede: 'The last kind of practice task is about the framework itself: “these tests repeat themselves, tidy them up”, “write a fixture for this set-up”, or “this run went red, what happened?”. Each one checks a pytest skill from this track under time pressure. This page has three tasks, each solved and run against CardVault.',
   body: `
 <h2>Task 1: three copies of one test</h2>
 ${task(`<p>A colleague wrote these three tests. Turn them into one test that does the same checks.</p>
@@ -115,12 +115,13 @@ ${reveal('Model answers', `<p><strong>A: the environment.</strong> The request n
 <p><strong>C: the application or the test, so check the requirement.</strong> The request worked and the app answered 422 where the test expected 202. Either the app is wrong or the expectation is. Look at the response body (the <code>error_code</code> explains a 422) and the requirement. Here the requirement says prepaid cards cannot join the wallet, so the test’s expectation is wrong.</p>
 <p>The order of questions is the skill: did the request get through, did the test’s own code break, and only then is it the product? Even then, a mismatch is a question about the requirement before it is a bug report, as <a href="/learn/py-debugging/">Debugging a failing test</a> shows step by step.</p>`, 'solution')}
 
+${mixUp('<p>“A red run means the code under test is broken.” The last error line usually says which kind of problem it is: a connection error points at the environment, a Python error at the test code, an assertion with a wrong value at the app or the expectation. Sort first, then fix.</p>')}
 ${keyIdea('<p>Repeated tests that differ only in data become one parametrized test. Set-up that needs undoing goes in a fixture with <code>yield</code>, whose clean-up runs even when the test fails. A red run is sorted by its last error line: no connection is the environment, a Python error in the test is the test, and a failed comparison is a question for the requirement.</p>')}
 
 ${testerEye('<p>When you cannot tell the cause from the output, that is a finding too: say what evidence is missing, such as the response body or the service log, and how you would add it to the framework.</p>')}
 
 ${interview({
-  say: `<p>“When I see repeated tests that differ only in their data, I turn them into one parametrized test so each case is a line and failures name the case. Set-up that must be undone goes in a fixture with yield, so the clean-up runs even if the test fails. When a run goes red, I read the last error line first: a connection error points at the environment, a Python error such as KeyError points at the test code, and a failed comparison means checking the response and the requirement before raising a bug.”</p>`,
+  say: `<p>“In my practice project, when I see repeated tests that differ only in their data, I turn them into one parametrized test so each case is a line and failures name the case. Set-up that must be undone goes in a fixture with yield, so the clean-up runs even if the test fails. When a run goes red, I read the last error line first: a connection error points at the environment, a Python error such as KeyError points at the test code, and a failed comparison means checking the response and the requirement before raising a bug.”</p>`,
   qa: [
     ['When would you not parametrize?', '<p>When the cases need different set-up or different checks. Forcing them into one test fills it with conditions, which makes it harder to read than two simple tests.</p>'],
     ['Does fixture clean-up run if the test fails?', '<p>Yes. Code after <code>yield</code> runs whether the test passed or failed. If the set-up before <code>yield</code> fails, the test does not run and there is nothing to clean up, so the clean-up is skipped.</p>'],

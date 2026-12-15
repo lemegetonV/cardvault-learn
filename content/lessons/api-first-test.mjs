@@ -125,7 +125,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“My API tests use pytest as the runner and requests for HTTP. A test is a function named test_ something: it sends a request, then asserts on the status code and the JSON body. pytest finds tests by their names, runs them and shows the values whenever an assert fails. The expected values come from the requirements and known test data, never from copying the current response.”</p>`,
+  say: `<p>“In my practice project my API tests use pytest as the runner and requests for HTTP. A test is a function named test_ something: it sends a request, then asserts on the status code and the JSON body. pytest finds tests by their names, runs them and shows the values whenever an assert fails. The expected values come from the requirements and known test data, never from copying the current response.”</p>`,
   qa: [
     ['How does pytest find tests?', '<p>By name: files named <code>test_*.py</code> or <code>*_test.py</code>, and in them functions named <code>test_*</code>. The folders it searches can be set in <code>pytest.ini</code>.</p>'],
     ['Why is a plain assert enough in pytest?', '<p>pytest rewrites <code>assert</code> statements so that a failure reports the values on both sides. No special assertion methods are needed.</p>'],

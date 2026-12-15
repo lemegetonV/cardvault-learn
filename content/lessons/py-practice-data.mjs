@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, task, reveal } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, task, reveal, checkYourself, mixUp } from '../../src/components.mjs';
+import {  } from '../../src/blocks.mjs';
 
 export default {
   minutes: 12,
-  lede: 'A second kind of live coding task gives you a response body and asks you to pull something out of it: the cards running low, a total, a count per status. It tests whether you can work with lists and dictionaries without a framework to lean on. This lesson has four short tasks on CardVault-shaped data, each with a hint and a model solution, and the Python each one needs.',
-  youWill: 'You will be able to filter, total, count and search lists of dictionaries in plain Python, collect every page of a paged API, and talk through each step.',
+  lede: 'A second kind of live coding task gives you a response body and asks you to pull something out of it: the cards running low, a total, a count per status. It tests whether you can work with lists and dictionaries without a framework to lean on. This page has four short tasks on CardVault-shaped data, each with a hint and a model solution, and the Python each one needs.',
   body: `
 <h2>The data</h2>
 <p>An API answer in JSON becomes Python lists and dictionaries after <code>response.json()</code>. Here is a shortened copy of alice’s card list, with the fields the tasks need. Amounts are in cents, so <code>50000</code> is $500.00.</p>
@@ -150,12 +150,13 @@ def cards_running_low(cards: list[dict]) -> list[str]:
 ` })}
 <p>Read it as “takes a list of dictionaries, returns a list of strings”. Python does not check hints when the code runs; editors and tools such as mypy use them to spot mistakes. The CardVault suite leaves them out to keep the code short for beginners, which is a choice, not a rule.</p>
 
+${mixUp('<p>“A one-line comprehension looks more senior than a loop.” Correct and clear comes first. Start with the plain loop you can explain and debug, then shorten it if there is time and the shorter form still reads well.</p>')}
 ${keyIdea('<p>Most response-data tasks are a loop with a condition: filter into a new list, add up into a total, count into a dictionary, or keep the best so far. Write the plain loop first, check it with an <code>assert</code>, and ask about unclear requirements before choosing.</p>')}
 
 ${testerEye('<p>The same skills write better assertions. Instead of checking only the first item of a list, a test can check every item, or count items by status, with a few lines of plain Python.</p>')}
 
 ${interview({
-  say: `<p>“For data tasks I start with the plain loop, because it is easy to explain and debug: an empty list or dictionary, a for loop, a condition. Once it works I might shorten it with a list comprehension, <code>sum</code> or <code>max</code> with a key. I keep money in integer cents until I format it, and I ask about edge cases, such as whether declined transactions count, before deciding.”</p>`,
+  say: `<p>“In my practice project, for data tasks I start with the plain loop, because it is easy to explain and debug: an empty list or dictionary, a for loop, a condition. Once it works I might shorten it with a list comprehension, <code>sum</code> or <code>max</code> with a key. I keep money in integer cents until I format it, and I ask about edge cases, such as whether declined transactions count, before deciding.”</p>`,
   qa: [
     ['How do you count how many items have each status?', '<p>Loop over the items and keep a dictionary: <code>counts[status] = counts.get(status, 0) + 1</code>. <code>collections.Counter</code> does the same in one line, which is worth mentioning once the loop is written.</p>'],
     ['How do you get every page from a paged API?', '<p>Loop: request a page, add its items, read the next cursor, and stop when there is none. Add a maximum number of pages so a bug cannot cause an endless loop.</p>'],

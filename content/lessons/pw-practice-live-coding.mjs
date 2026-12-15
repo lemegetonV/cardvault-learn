@@ -1,9 +1,9 @@
-import { code, interview, keyIdea, testerEye, task, reveal } from '../../src/components.mjs';
+import { code, interview, keyIdea, testerEye, task, reveal, checkYourself, mixUp } from '../../src/components.mjs';
+import {  } from '../../src/blocks.mjs';
 
 export default {
   minutes: 13,
-  lede: 'Many Playwright interviews include a short live task: “here is a page, write a test for it”, or “here is a test, make it better”. The interviewer watches how you think as much as what you type. This lesson gives a routine to follow out loud, then three tasks of rising difficulty, each with hints and a model solution that was run against CardVault.',
-  youWill: 'You will be able to write a Playwright test, a page object and an improved version of a weak test, while explaining your choices out loud.',
+  lede: 'Many Playwright interviews include a short live task: “here is a page, write a test for it”, or “here is a test, make it better”. The interviewer watches how you think as much as what you type. This page gives a routine to follow out loud, then three tasks of rising difficulty, each with hints and a model solution that was run against CardVault.',
   body: `
 <h2>A routine to say out loud</h2>
 <ol>
@@ -117,12 +117,13 @@ test('settled transactions are shown after filtering', async ({ page }) => {
 });
 `})}<p>The last line is the one that proves the filter worked: rows are there, and none has another status. With the framework, these lines become the <code>filter to settled transactions</code> test in <a href="/learn/pw-framework-map/">the framework map</a>.</p>`, 'answer')}
 
+${mixUp('<p>“Build the page object first, to show you know the pattern.” Write the smallest working test first and run it. Refactor into a page object once it passes, so the interviewer sees a working test early and a reason for each abstraction.</p>')}
 ${keyIdea('<p>In live coding, say the goal, the source of each expected value and your locator choice before typing. Write the smallest passing test, then improve it. When reviewing code, name each problem and its risk before fixing it.</p>')}
 
 ${testerEye('<p>Interviewers forgive a typo; they remember silence and guessing. If you forget an API, say what you want it to do (“I need to wait until the URL changes”) and reach for the closest thing you know. That is how you work on the job, too.</p>')}
 
 ${interview({
-  say: `<p>“I’d start by restating what the user does and where the expected values come from, then write the smallest test with role and label locators and web-first assertions, run it, and only then refactor into a page object or add cases. I never use fixed waits; I wait for the URL or for the element that proves the step finished.”</p>`,
+  say: `<p>“In my practice project I learned to start by restating what the user does and where the expected values come from, then write the smallest test with role and label locators and web-first assertions, run it, and only then refactor into a page object or add cases. I never use fixed waits; I wait for the URL or for the element that proves the step finished.”</p>`,
   qa: [
     ['How do you approach a live Playwright coding task?', '<p>Clarify the behaviour and the data, list the cases, write the simplest test with user-facing locators, run it early, then improve: page object, more cases, what I’d add with time.</p>'],
     ['What do you look for when reviewing someone’s Playwright test?', '<p>Brittle CSS or XPath locators, fixed waits, assertions that don’t wait, checks that would pass without the feature working, missing set-up waits, shared data and tests that depend on each other.</p>'],

@@ -2,7 +2,7 @@ import { interview, keyIdea, shot, table, terminal, testerEye } from '../../src/
 
 export default {
   minutes: 8,
-  lede: 'Everything on this site can run on your own computer: the web app, the five services, the two simulators, the database and Kafka. This lesson takes you from an empty folder to signing in as alice on your own copy of CardVault.',
+  lede: 'Everything on this site can run on your own computer: the web app, the services, the two simulators, the database and Kafka. This lesson takes you from an empty folder to signing in as alice on your own copy of CardVault.',
   youWill: 'You will be able to start CardVault locally, find every part of it, and put it back to its starting data.',
   body: `
 <h2>What you need</h2>

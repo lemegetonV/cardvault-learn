@@ -70,7 +70,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“An API test sends a request and checks the response. A request has a method, an address, headers and sometimes a JSON body; the response has a status code, headers and a body. I check the status code first, then the fields in the body, and for errors the error code rather than the message text, because the code is a fixed contract and the message is for people.”</p>`,
+  say: `<p>“In my practice project I explain it simply: an API test sends a request and checks the response. A request has a method, an address, headers and sometimes a JSON body; the response has a status code, headers and a body. I check the status code first, then the fields in the body, and for errors the error code rather than the message text, because the code is a fixed contract and the message is for people.”</p>`,
   qa: [
     ['What is the difference between 401 and 403?', '<p><code>401</code> means the service does not know who you are: no token, or a bad one. <code>403</code> means it knows who you are, but you are not allowed to do this.</p>'],
     ['Why check error_code instead of the message?', '<p>The message is for people and may be reworded or translated. The error code is a fixed name that programs rely on, so a test that checks it does not break when the wording changes.</p>'],

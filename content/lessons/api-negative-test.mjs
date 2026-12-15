@@ -91,7 +91,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“For every feature I write negative tests as well as positive ones. A negative test sends something invalid and checks both the status code and the error code, because many problems share a status code. Tests that change state, even by failing a login and moving a lockout counter, create their own fresh user, so they never affect shared test data or each other.”</p>`,
+  say: `<p>“In my practice project, for every feature I write negative tests as well as positive ones. A negative test sends something invalid and checks both the status code and the error code, because many problems share a status code. Tests that change state, even by failing a login and moving a lockout counter, create their own fresh user, so they never affect shared test data or each other.”</p>`,
   qa: [
     ['Why should an unknown username and a wrong password get the same error?', '<p>Different answers would let anyone discover which usernames exist, which makes guessing passwords easier. The same 401 and error code give nothing away.</p>'],
     ['What is the difference between 401 and 423 here?', '<p><code>401</code> means these credentials are wrong. <code>423</code> means the account is locked, so the app does not even check the password until the lock ends.</p>'],

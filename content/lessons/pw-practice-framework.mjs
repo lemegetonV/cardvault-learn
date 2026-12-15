@@ -1,10 +1,10 @@
-import { interview, keyIdea, testerEye, table, figure } from '../../src/components.mjs';
+import { interview, keyIdea, testerEye, table, figure, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict } from '../../src/blocks.mjs';
 import { frameworkLayers } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 9,
-  lede: '“Tell me about your UI framework” comes up in almost every SDET interview with Playwright on the job description. The interviewer wants two minutes that show you know why each part exists. This lesson gives a structure, a model answer built from this track, and the follow-up questions it usually leads to.',
-  youWill: 'You will be able to give a clear two-minute walk-through of the CardVault Playwright framework and handle the follow-ups.',
+  lede: '“Tell me about your UI framework” comes up in almost every SDET interview with Playwright on the job description. The interviewer wants two minutes that show you know why each part exists. This page gives a structure, a model answer built from this track, and the follow-up questions it usually leads to.',
   body: `
 <h2>What the interviewer listens for</h2>
 <p>Not file names. They listen for <em>decisions</em> and their reasons: how tests stay independent, how waiting works, how a failure is investigated, how the suite runs without you. A short answer in a fixed order leaves them openings to dig into the parts you know best.</p>
@@ -30,7 +30,7 @@ ${figure({ svg: frameworkLayers(), caption: 'The picture from the framework map,
 <p><strong>5.</strong> Long tests are split into test.steps. Traces are kept for failed tests. GitHub Actions starts a fresh copy of the app on every pull request, runs the suite with one retry, and uploads the HTML report and traces even when tests fail.</p>
 <p><strong>6.</strong> The two main journeys run again on a Pixel 7 project. A couple of visual tests run inside Playwright’s Docker image so their baselines match everywhere. Next I would add Firefox and WebKit in a nightly run.”</p>
 </blockquote>
-<p>That is about 300 words, roughly two minutes. Every sentence has a lesson behind it in this track, so you can go deeper wherever the interviewer leads.</p>
+<p>That is about 300 words, roughly two minutes. Every sentence has a page behind it in the Playwright part, so you can go deeper wherever the interviewer leads.</p>
 
 <h2>Handling follow-ups</h2>
 <ul>
@@ -40,12 +40,28 @@ ${figure({ svg: frameworkLayers(), caption: 'The picture from the framework map,
 <li><strong>Be honest about limits.</strong> “Our phone runs are emulation; for a release I would add real devices.”</li>
 </ul>
 
+${mixUp('<p>“Say the framework is perfect.” Interviewers trust an answer that names its limits: emulated phones are not real devices, one retry on CI can hide a flaky test, visual tests need one machine image. Saying the cost shows you chose the design on purpose.</p>')}
 ${keyIdea('<p>Six beats: what and why, layers, data and isolation, reliability, evidence and CI, breadth. Two minutes of decisions with reasons, each one a door to a deeper answer.</p>')}
 
 ${testerEye('<p>Practise with a timer, out loud. Most people spend a minute on beat 1 and never reach reliability or CI, which are the parts that show experience.</p>')}
 
+${checkYourself([
+  {
+    q: 'Asked “How do you avoid flaky tests?”, which answer is strongest?',
+    options: ['“We add retries.”', '“Web-first assertions instead of sleeps, fresh data per test, and when one is flaky I repeat it under load and read the trace to fix the cause.”', '“We increase the timeout.”', '“Playwright does it for us.”'],
+    answer: 1,
+    why: '<p>It names the habits that prevent flakiness and the way you find and fix a cause. Retries and longer timeouts only hide it, and Playwright helps but cannot fix shared data.</p>',
+  },
+  {
+    q: 'Where do assertions live in this framework?',
+    options: ['In page objects', 'In fixtures', 'In the tests', 'In the API client'],
+    answer: 2,
+    why: '<p>Page objects know where things are and how to act; the tests decide what must be true. That keeps page objects reusable.</p>',
+  },
+])}
+
 ${interview({
-  say: `<p>“My UI suite tests CardVault the way a customer uses it, with Playwright Test and TypeScript. Page objects hold the locators, custom fixtures hand each test its pages and a fresh signed-in customer made through the API, and assertions stay in the tests. Every check is a web-first assertion, so there are no fixed sleeps, and CI keeps traces and the HTML report when a test fails.”</p>`,
+  say: `<p>“In my practice project my UI suite tests CardVault the way a customer uses it, with Playwright Test and TypeScript. Page objects hold the locators, custom fixtures hand each test its pages and a fresh signed-in customer made through the API, and assertions stay in the tests. Every check is a web-first assertion, so there are no fixed sleeps, and CI keeps traces and the HTML report when a test fails.”</p>`,
   qa: [
     ['Why Playwright rather than Selenium?', '<p>Auto-waiting and web-first assertions remove most timing code, the test runner, fixtures, tracing, parallelism and reports come built in, and browser contexts make isolation cheap. Selenium is still common and works well, but needs more framework code around it.</p>'],
     ['Why TypeScript?', '<p>The types catch mistakes before a run, editors suggest page-object methods as you type, and it is Playwright’s main language. The suite type-checks in CI in seconds.</p>'],
