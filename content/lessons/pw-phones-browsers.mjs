@@ -1,9 +1,9 @@
-import { code, terminal, interview, table, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, table, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 9,
-  lede: 'Customers use CardVault on phones as much as on computers, and in more than one browser. In <a href="/learn/pw-time-devices/">time, places and devices</a> one test file pretended to be a phone. A framework does it more simply: it runs the same tests again with different settings, through projects in the config. This lesson adds a phone project for the journeys and shows how other browsers would be added.',
-  youWill: 'You will be able to run chosen tests on a phone with a project and a tag, and explain how to add other browsers and what each costs.',
+  lede: 'Customers use CardVault on phones as much as on computers, and in more than one browser. In <a href="/learn/pw-time-devices/">time, places and devices</a> one test file pretended to be a phone. A framework does it more simply: it runs the same tests again with different settings, through projects in the config. This page adds a phone project for the journeys and shows how other browsers would be added.',
   body: `
 <h2>One more project</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/playwright.config.ts', src: `
@@ -32,6 +32,7 @@ ${terminal([['npx playwright test --project=phone', `Running 3 tests using 2 wor
 <p>The same test code runs on a wide screen and a narrow one because the framework hides the difference. The dispute journey opens Transactions with <code>menu.goTo('Transactions')</code>; on a phone, <a href="/learn/pw-journey-disputes/">the Menu component</a> presses the Menu button first, and on a computer it does not. The wallet journey needs no change at all, because every element it uses is on screen at both sizes.</p>
 <p>When a layout differs more, for example a table that becomes cards, the page object can offer one method that works on both, or the test can check <code>testInfo.project.name</code>. Keep that rare: two tests that say clearly what each checks are easier to read than one test full of branches.</p>
 
+${mixUp('<p>“Emulating a phone tests the phone.” Emulation gets the screen size, touch and browser identity right, but it still runs desktop Chromium on your machine. It catches layout and touch problems, not bugs in the phone’s own browser.</p>')}
 ${keyIdea('<p>Run the same tests on a phone by adding a project with <code>devices[...]</code>, and pick which tests with <code>grep</code> and a tag. Page objects and components absorb layout differences, so the tests stay the same.</p>')}
 
 <h2>Other browsers</h2>
@@ -51,8 +52,31 @@ ${table(['Choice', 'Gain', 'Cost'], [
 
 ${testerEye('<p>Device emulation is not a real phone. It gets the screen size, touch and browser identity right, but not the phone’s real browser build, its speed or its keyboard. For a release, teams add a short check on real devices, often through a cloud device service; emulation covers the everyday runs.</p>')}
 
+${predict('Plain `npx playwright test` runs. How many times does the wallet journey run?', '<p>Twice: once as <code>[framework]</code> and once as <code>[phone]</code>, because it is tagged <code>@phone</code> and the phone project keeps tests with that tag.</p>')}
+
+${checkYourself([
+  {
+    q: 'What does `grep: /@phone/` do in the phone project?',
+    options: ['Searches the page for “@phone”', 'Keeps only tests whose title or tags contain @phone', 'Installs a phone browser', 'Skips phone tests'],
+    answer: 1,
+    why: '<p>It filters the tests the project runs, so only the journeys run on the phone and the run stays short.</p>',
+  },
+  {
+    q: 'Which engine does an iPhone device in Playwright use?',
+    options: ['Chromium', 'Firefox', 'WebKit', 'Any'],
+    answer: 2,
+    why: '<p>iPhone devices use WebKit, the engine of Safari, so that engine must be installed for them.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the command that runs only the phone project.</p>',
+  hint: '<p>There is a flag that picks a project by name.</p>',
+  answer: '<p><code>npx playwright test --project=phone</code>. The setup project runs first, because the phone project depends on it.</p>',
+})}
+
 ${interview({
-  say: `<p>“Cross-device and cross-browser runs are projects in the Playwright config. We have a phone project with the Pixel 7 device that runs only the journeys tagged @phone, so it adds little time. Our page objects and components, such as the menu, handle the narrow layout, so tests are unchanged. We use Chromium on every run; Firefox and WebKit would be extra projects, typically in a nightly run, and real devices for release checks.”</p>`,
+  say: `<p>“In my practice project, cross-device and cross-browser runs are projects in the Playwright config. We have a phone project with the Pixel 7 device that runs only the journeys tagged @phone, so it adds little time. Our page objects and components, such as the menu, handle the narrow layout, so tests are unchanged. We use Chromium on every run; Firefox and WebKit would be extra projects, typically in a nightly run, and real devices for release checks.”</p>`,
   qa: [
     ['How do you run tests on mobile with Playwright?', '<p>With device emulation: a project or <code>test.use</code> with <code>devices[\'Pixel 7\']</code> or an iPhone, which sets viewport, touch, scale and user agent. It is emulation, not a real device.</p>'],
     ['How do you run tests in several browsers?', '<p>One project per browser with the matching device settings, after installing each browser. Then <code>npx playwright test</code> runs all projects, or <code>--project</code> picks some.</p>'],

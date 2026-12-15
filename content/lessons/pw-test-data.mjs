@@ -1,9 +1,9 @@
-import { code, terminal, interview, table, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, table, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Every check compares the page with an expected value: four cards, a $5,000.00 limit, $30.00 at Northwind Books. Where those values come from decides whether a test proves anything. Where the app itself lives decides where the suite can run. This lesson covers both: the framework’s test data file, and the settings that point the suite at an environment.',
-  youWill: 'You will be able to say where each expected value comes from, choose between shared and fresh data, and point the suite at another environment.',
+  lede: 'Every check compares the page with an expected value: four cards, a $5,000.00 limit, $30.00 at Northwind Books. Where those values come from decides whether a test proves anything. Where the app itself lives decides where the suite can run. This page covers both: the framework’s test data file, and the settings that point the suite at an environment.',
   body: `
 <h2>Three kinds of data</h2>
 ${table(['Kind', 'Example', 'Who may change it'], [
@@ -71,6 +71,7 @@ export function unusedUsername(): string {
 ` })}
 <p><code>Date.now()</code> is the number of milliseconds since 1970, different on every run, so each run gets a name like <code>nobody-1795765742123</code>. <a href="/learn/pw-flaky-tests/">Flaky tests</a> showed why: the same made-up name on every run eventually locked the account and broke the test.</p>
 
+${mixUp('<p>“Copy the expected value from what the page shows today.” Then the test checks that the page still shows what it showed, bugs included. Expected values come from data the test controls: <code>PURCHASE.shownAs</code> is <code>$30.00</code> because the test bought something for 3000 cents.</p>')}
 ${keyIdea('<p>Read shared demo data, never change it. Make fresh data for any test that changes something. Make values unique when the app remembers them. Expected values come from the data the test controls, not from copying the app’s output.</p>')}
 
 <h2>Which environment?</h2>
@@ -88,8 +89,31 @@ ${terminal([['BASE_URL=https://cardvault.example.com npx playwright test', '']],
 
 ${testerEye('<p>When a test fails on one environment and passes on another, look at the data first: is the demo data the same there, has someone changed it by hand, is the environment older? Tests that create their own data are far less sensitive to this, which is one more reason to prefer them for anything that changes state.</p>')}
 
+${predict('A test changes alice’s phone number and passes. What happens to another test that expects alice’s old number?', '<p>It fails, on the next run or even in this one if they run at the same time. That is why shared demo data is only read, and tests that change data use a fresh customer.</p>')}
+
+${checkYourself([
+  {
+    q: 'Why does the wrong-password test make a new username every run?',
+    options: ['For security', 'CardVault locks a username after a few wrong passwords, so a reused one would get locked', 'To make the report longer', 'Because alice is read-only'],
+    answer: 1,
+    why: '<p>The app remembers failed attempts. A name used once per run never reaches the limit.</p>',
+  },
+  {
+    q: 'How do the tests reach a different copy of CardVault?',
+    options: ['Edit every test', 'Set `BASE_URL` (and the service addresses) as environment variables', 'Change `test-data.ts`', 'Use `--project`'],
+    answer: 1,
+    why: '<p><code>config.ts</code> reads addresses from environment variables, with local defaults, so the same code runs anywhere.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Add a constant for bob’s username and the demo password to <code>test-data.ts</code>, in the same style as <code>ALICE</code>.</p>',
+  hint: '<p>Copy the <code>ALICE</code> line.</p>',
+  answer: '<p><code>export const BOB = { username: \'bob\', password: DEMO_PASSWORD };</code>, with a comment saying that tests only read his data.</p>',
+})}
+
 ${interview({
-  say: `<p>“Test data is in one file. Shared demo users like alice are read-only, so tests can share them and run in parallel. Any test that changes state gets a fresh customer created through the API, and values the app remembers, like usernames for failed logins, are made unique per run. Expected values come from the data we control, not from copying the app’s output. Environment addresses come from environment variables with local defaults, and secrets come from CI.”</p>`,
+  say: `<p>“In my practice project, test data is in one file. Shared demo users like alice are read-only, so tests can share them and run in parallel. Any test that changes state gets a fresh customer created through the API, and values the app remembers, like usernames for failed logins, are made unique per run. Expected values come from the data we control, not from copying the app’s output. Environment addresses come from environment variables with local defaults, and secrets come from CI.”</p>`,
   qa: [
     ['How do you manage test data in UI tests?', '<p>Known demo data for read-only checks, fresh data created through the API for tests that change state, unique generated values where the app remembers them, and all constants in one data file. No test depends on another test’s data.</p>'],
     ['How do you run the same suite against different environments?', '<p>Read addresses and credentials from environment variables with sensible local defaults, set <code>baseURL</code> from them in the config, and pass secrets from the CI secret store.</p>'],

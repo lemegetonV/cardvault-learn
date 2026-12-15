@@ -1,10 +1,10 @@
-import { code, terminal, interview, tree, figure, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, terminal, interview, tree, figure, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 import { frameworkLayers } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Part 1 kept every test in one plain file, with every click written out. That is the clearest way to learn, and it stops scaling quickly: sign-in is written out dozens of times, and a renamed button means changing every file that clicks it. A test framework is the small set of shared pieces that fixes this. This lesson gives you the map of CardVault’s framework before the next four lessons open each piece.',
-  youWill: 'You will be able to name each folder of the framework, say what it is for, and follow one test through it.',
+  lede: 'Part 1 kept every test in one plain file, with every click written out. That is the clearest way to learn, and it stops scaling quickly: sign-in is written out dozens of times, and a renamed button means changing every file that clicks it. A test framework is the small set of shared pieces that fixes this. This page gives you the map of CardVault’s framework before the next four lessons open each piece.',
   body: `
 <h2>The problem the framework solves</h2>
 <p>Count the sign-ins in Part 1: the same four lines open more than twenty test files. If the Sign in button were renamed tomorrow, every one of those files would need the same change.</p>
@@ -21,7 +21,7 @@ ${tree([
   ['CardsPage.ts', 2, 'The Cards page'],
   ['TransactionsPage.ts', 2, 'The transaction list and its filters'],
   ['TransactionPage.ts', 2, 'One transaction, and the dispute form'],
-  ['components/', 1, 'Parts that appear on many pages (met in Module 7)'],
+  ['components/', 1, 'Parts that appear on many pages (met in the journey pages)'],
   ['Toast.ts, ConsentDialog.ts, Menu.ts', 2, 'Messages, the wallet terms, the phone menu'],
   ['api/', 1, 'Set-up through the services, without a browser'],
   ['CardVaultApi.ts', 2, 'Create a customer, make a purchase, count transactions'],
@@ -32,8 +32,8 @@ ${tree([
   ['sign-in.spec.ts', 2, 'Signing in, right and wrong'],
   ['cards.spec.ts', 2, 'alice’s cards, with her saved login'],
   ['transactions.spec.ts', 2, 'Filtering; a new customer’s purchase and dispute'],
-  ['wallet-journey.spec.ts', 2, 'Add a card to the wallet and remove it (Module 7)'],
-  ['dispute-journey.spec.ts', 2, 'Dispute a purchase from start to end (Module 7)'],
+  ['wallet-journey.spec.ts', 2, 'Add a card to the wallet and remove it (a journey page)'],
+  ['dispute-journey.spec.ts', 2, 'Dispute a purchase from start to end (a journey page)'],
   ['learn/', 1, 'Part 1, untouched'],
 ], 'tests/ui')}
 <p>Part 1’s <code>learn/</code> folder stays as it was. The framework sits beside it, so you can compare a plain test with its framework version.</p>
@@ -48,6 +48,7 @@ ${figure({ svg: frameworkLayers(), caption: 'Tests use fixtures and test data; f
 <li><strong>Test data</strong> keeps names, numbers and files out of the tests, each with a note on where it comes from.</li>
 </ul>
 
+${mixUp('<p>“A framework is the folder structure.” Folders only hold things. What makes a framework is the rule behind them: each kind of knowledge has one home. A folder of page objects that also hold assertions and set-up is the same mess, just tidied into files.</p>')}
 ${keyIdea('<p>A framework gives each kind of knowledge one home: locators in page objects, set-up in the API client, values in test data, and the wiring in fixtures. Tests only say what they check, so a change in the app means a change in one place.</p>')}
 
 <h2>One test, end to end</h2>
@@ -85,13 +86,36 @@ ${terminal([['npx playwright test --project=framework', `Running 12 tests using 
   ✓  10 [framework] › tests/wallet-journey.spec.ts:6:1 › add a card to the wallet, then remove it @phone (3.7s)
   ✓  12 [framework] › tests/wallet-journey.spec.ts:31:1 › Add card stays disabled until the terms are accepted (797ms)
 
-  12 passed (9.7s)`]], 'Real output. The two journey files are the subject of Module 7.')}
+  12 passed (9.7s)`]], 'Real output. The two journey files have pages of their own later in this part.')}
 <p>The framework has its own project in the config, so <code>--project=framework</code> runs only its tests, after the setup project that saves alice’s login. Plain <code>npx playwright test</code> runs both parts.</p>
 
 ${testerEye('<p>A framework is worth its cost only while it stays simple. Every piece here exists because Part 1 showed the same thing repeated. Resist adding layers “in case”: a reader should be able to go from a test to the click it makes in one or two jumps.</p>')}
 
+${predict('The Sign in button is renamed Log in. In a well-built framework, how many files change?', '<p>One: <code>pages/LoginPage.ts</code>, where the button’s locator lives. The tests call <code>loginPage.signIn(...)</code> and never mention the button.</p>')}
+
+${checkYourself([
+  {
+    q: 'Where does the code that creates a new customer before a test live?',
+    options: ['In each test', 'In `api/CardVaultApi.ts`, called by a fixture', 'In `pages/`', 'In `playwright.config.ts`'],
+    answer: 1,
+    why: '<p>Set-up through the services is the API client’s job, and the <code>customer</code> fixture calls it. Page objects only know about pages.</p>',
+  },
+  {
+    q: 'Where do the checks (`expect`) belong?',
+    options: ['In page objects', 'In tests', 'In fixtures', 'In test data'],
+    answer: 1,
+    why: '<p>Tests hold the steps and the checks. Page objects stay free of assertions, so the same page object serves tests that expect different things.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>A new Profile page needs tests. Name the files you would add, and what goes in each.</p>',
+  hint: '<p>Follow the folders: a page object, a fixture line, a spec file.</p>',
+  answer: '<p><code>pages/ProfilePage.ts</code> with its locators and actions, a <code>profilePage</code> fixture in <code>fixtures.ts</code>, and <code>tests/profile.spec.ts</code> with the tests. Any fixed values go in <code>data/test-data.ts</code>.</p>',
+})}
+
 ${interview({
-  say: `<p>“Our Playwright framework has four parts around the tests. Page objects hold each page’s locators and actions. A small API client creates test data through the services, which is faster and more reliable than the UI. Custom fixtures, made with test.extend, hand tests their page objects and a fresh signed-in customer. Test data lives in one file with notes on where values come from. Tests stay short and only contain steps and assertions.”</p>`,
+  say: `<p>“In my practice project our Playwright framework has four parts around the tests. Page objects hold each page’s locators and actions. A small API client creates test data through the services, which is faster and more reliable than the UI. Custom fixtures, made with test.extend, hand tests their page objects and a fresh signed-in customer. Test data lives in one file with notes on where values come from. Tests stay short and only contain steps and assertions.”</p>`,
   qa: [
     ['Walk me through your framework’s structure.', '<p>Tests in <code>tests/</code>; page objects in <code>pages/</code>; an API client in <code>api/</code> for set-up; custom fixtures in <code>fixtures.ts</code> that wire them together; test data in <code>data/</code>; settings in <code>playwright.config.ts</code> and <code>config.ts</code>. Each layer only uses the one below.</p>'],
     ['Why not keep everything in the test files?', '<p>Repetition. The same locators and set-up appear in many tests, so a change in the app means many edits, and long tests hide what they check. Shared pieces make each change happen once and keep tests readable.</p>'],
