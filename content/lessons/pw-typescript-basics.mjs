@@ -1,58 +1,24 @@
-import { code, terminal, interview, table, keyIdea } from '../../src/components.mjs';
+import { interview, keyIdea, checkYourself, mixUp, testerEye } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
-  minutes: 12,
-  lede: 'Playwright tests in this track are written in TypeScript. You only need a small part of the language to read and write them, and this lesson teaches exactly that part with one short program. No earlier JavaScript is needed.',
-  youWill: 'You will be able to read the values, types, arrays, objects, functions and loops used in the CardVault UI tests.',
+  minutes: 10,
+  lede: 'Playwright tests in this track are written in TypeScript. You only need a small part of the language to read and write them. This page teaches the first half, values, text, lists and objects, with one short program you can run; <a href="/learn/pw-typescript-functions/">Functions, loops and imports</a> teaches the rest. No earlier JavaScript is needed.',
   body: `
 <h2>JavaScript and TypeScript</h2>
 <p><strong>JavaScript</strong> is the language of the web: every browser runs it, and Node.js runs it outside the browser. <strong>TypeScript</strong> is JavaScript plus <strong>types</strong>: little labels such as <code>: string</code> that say what kind of value a name holds. A <strong>type checker</strong> reads those labels and warns you about mistakes, such as passing a number where text was expected: your code editor shows the warnings as you type, and <code>npm run typecheck</code> checks the whole suite. When the code runs, the labels are simply removed and plain JavaScript runs. A test run does not check types, so a type mistake can still run; that is why CI runs the type check as its own step.</p>
 <p>For tests, that means mistakes show up in your editor while you type instead of halfway through a test run. It is also why Playwright’s own examples use TypeScript.</p>
 
-<h2>The whole toolkit in one program</h2>
-<p>This file is in the CardVault UI suite. It has no browser in it; it only shows the language. Comments start with <code>//</code> and are notes for people.</p>
-${code({ lang: 'typescript', title: 'tests/ui/learn/typescript/basics.ts', src: `
-const username: string = 'alice';
-const limitInCents: number = 500000; // $5,000.00: money is kept in cents
-const inWallet: boolean = true;
-let attempts = 0; // TypeScript works out the type (number) by itself
-attempts = attempts + 1;
-
-console.log(\`\${username} has signed in \${attempts} time(s)\`);
-
-const lastFours: string[] = ['4417', '2045', '7380', '5521'];
-console.log('first card:', lastFours[0], '| cards:', lastFours.length);
-
-interface Card {
-  last4: string;
-  product: string;
-  available: number;
-}
-const card: Card = { last4: '4417', product: 'CREDIT', available: 500000 };
-console.log('product:', card.product);
-
-function dollars(cents: number): string {
-  return \`$\${(cents / 100).toFixed(2)}\`;
-}
-console.log('available:', dollars(card.available));
-
-const dollarsArrow = (cents: number): string => \`$\${(cents / 100).toFixed(2)}\`;
-console.log('limit:', dollarsArrow(limitInCents));
-
-for (const last4 of lastFours) {
-  if (last4 === '4417') {
-    console.log(last4, 'is the main credit card');
-  }
-}
-` })}
-${terminal([['node learn/typescript/basics.ts', `alice has signed in 1 time(s)
+<h2>Try it small</h2>
+<p>This program has no browser in it; it only shows the language. Comments start with <code>//</code> and are notes for people. Press <b>Run</b>, then read the explanations below with the output beside you.</p>
+${runTs({
+  file: 'ts_values.ts',
+  output: `alice has signed in 1 time(s)
+limit in cents: 500000 | in the wallet? true
 first card: 4417 | cards: 4
-product: CREDIT
-available: $5000.00
-limit: $5000.00
-4417 is the main credit card
-in the wallet? true`]], 'Real output, in tests/ui. Node.js 22.18 or newer runs .ts files directly; the type labels are stripped, not checked.')}
-<p>(The last output line comes from one more line at the end of the file, explained below.) Now the pieces, one at a time.</p>
+product: CREDIT`,
+  task: '<p>Change <code>attempts = attempts + 1;</code> to <code>attempts = attempts + 2;</code> and run: the first line says <code>2 time(s)</code>. Then try changing <code>const username</code> to point at another value by adding <code>username = \'bob\';</code> under it: the run stops with an error, because a <code>const</code> name cannot be pointed elsewhere.</p>',
+})}
 
 <h2>Values, types and names</h2>
 <ul>
@@ -60,7 +26,7 @@ in the wallet? true`]], 'Real output, in tests/ui. Node.js 22.18 or newer runs .
 <li><code>number</code> is any number, whole or not. <code>boolean</code> is <code>true</code> or <code>false</code>.</li>
 <li><code>const</code> means the name can never point at another value (the contents of a <code>const</code> object can still change; the name just keeps pointing at the same object). <code>let</code> means it can, which is why <code>attempts</code> can go up by one. Use <code>const</code> unless you need to change the value; most test code is all <code>const</code>.</li>
 <li>You may leave the type out when the value makes it obvious, as in <code>let attempts = 0</code>. TypeScript works out that it is a number.</li>
-<li><code>console.log(...)</code> prints its values. Tests rarely print, but it is handy while learning.</li>
+<li><code>console.log(...)</code> prints its values, separated by spaces. Tests rarely print, but it is handy while learning.</li>
 </ul>
 
 <h2>Template strings</h2>
@@ -71,37 +37,38 @@ in the wallet? true`]], 'Real output, in tests/ui. Node.js 22.18 or newer runs .
 <p>An <strong>object</strong> keeps values under names, in curly brackets: <code>{ last4: '4417', product: 'CREDIT' }</code>. You read a value with a dot: <code>card.product</code>. Objects are everywhere in Playwright: <code>{ name: 'Sign in' }</code> in <code>getByRole('button', { name: 'Sign in' })</code> is an object that carries the options.</p>
 <p>An <strong>interface</strong> describes the shape an object must have: which names, and the type of each. <code>const card: Card</code> promises that <code>card</code> has exactly that shape, and the checker complains if a name is missing or misspelt.</p>
 
-<h2>Functions</h2>
-<p>A <strong>function</strong> is a named, reusable piece of code. <code>function dollars(cents: number): string</code> takes one input, called a <strong>parameter</strong>, of type number, and promises to give back a string. <code>return</code> hands back the result. <code>toFixed(2)</code> writes a number with two decimals.</p>
-<p>The second version, <code>const dollarsArrow = (cents: number): string =&gt; ...</code>, is the same function written as an <strong>arrow function</strong>: the inputs in brackets, then <code>=&gt;</code>, then the result. Every Playwright test is an arrow function: <code>async ({ page }) =&gt; { ... }</code>. When the body has several lines it goes in curly brackets.</p>
+${predict('Change the card to `{ last4: 4417, product: \'CREDIT\', available: 500000 }`, a number instead of text for last4, and press Run. What happens?', '<p>It runs and prints <code>product: CREDIT</code> as before. Types are labels for the editor and the type checker; when the code runs they are stripped away and nothing checks them. Your editor would underline <code>4417</code> at once, and <code>npm run typecheck</code> would fail, which is why the suite runs a type check in CI.</p>')}
 
-<h2>Decisions and repeats</h2>
-<p><code>for (const last4 of lastFours)</code> runs the block in curly brackets once for each item of the array. <code>if (...)</code> runs its block only when the condition is true. <code>===</code> compares two values. The last line of the file prints <code>inWallet === true</code>, which is the final <code>true</code> in the output. JavaScript also has <code>==</code>, which converts values before comparing and can give surprising answers, so always use <code>===</code>.</p>
+${mixUp('<p>“TypeScript checks types while the test runs.” It does not: the types are removed before the code runs, and Playwright runs tests without checking them. Mistakes are caught by the editor and a separate type-check step.</p>')}
+${keyIdea('<p>Most test code is <code>const</code> names, strings, template strings, and objects of options. Types such as <code>: string</code> are labels the editor and <code>npm run typecheck</code> read; they never change what the code does.</p>')}
+${testerEye('<p>Objects of options are everywhere in Playwright: <code>{ name: \'Sign in\' }</code> in <code>getByRole(\'button\', { name: \'Sign in\' })</code> is one. Once you can read an object, most Playwright lines read like sentences.</p>')}
 
-${keyIdea('<p>Most test code is <code>const</code> names, strings, objects of options, and arrow functions. Types such as <code>: string</code> are labels the editor and <code>npm run typecheck</code> read; they never change what the code does.</p>')}
-
-<h2>The toolkit on one page</h2>
-${table(['You see', 'It means'], [
-  ['`const x = 5` / `let n = 0`', 'A name that never changes / one that can'],
-  ['`name: string`, `n: number`, `ok: boolean`', 'Type labels: text, number, true or false'],
-  ['`\'text\'`', 'A string'],
-  ['`${name}` inside backticks', 'A template string fills in the value of name'],
-  ['`[a, b]`, `items[0]`, `items.length`', 'An array; its first item; how many'],
-  ['`{ k: v }`, `obj.k`', 'An object; the value under k'],
-  ['`interface Card { ... }`', 'The shape an object must have'],
-  ['`function f(a: number): string { ... }`', 'A function with typed input and result'],
-  ['`(a) => ...`', 'An arrow function'],
-  ['`for (const x of items)` / `if (...)`', 'Repeat for each item / decide'],
-  ['`import { a } from \'./file\'`', 'Use a name that another file exports'],
+${checkYourself([
+  {
+    q: 'What does `lastFours[0]` give for `[\'4417\', \'2045\', \'7380\']`?',
+    options: ['`\'2045\'`', '`\'4417\'`', '`3`', 'An error'],
+    answer: 1,
+    why: '<p>Positions are counted from 0, so <code>[0]</code> is the first item. <code>.length</code> would give 3.</p>',
+  },
+  {
+    q: 'What does `` `${username} has ${n} cards` `` print when username is alice and n is 4?',
+    options: ['`${username} has ${n} cards`', '`alice has 4 cards`', '`username has n cards`', 'An error'],
+    answer: 1,
+    why: '<p>Backticks make a template string, and each <code>${...}</code> is replaced by its value. In normal quotes the text would print as written.</p>',
+  },
 ])}
-<p>The last row appears at the top of every test file: <code>import { test, expect } from '@playwright/test'</code> takes two names from the Playwright package, and <code>import { DEMO_PASSWORD } from '../config'</code> takes one from the suite’s own <code>config.ts</code>, where it is marked with <code>export</code>. The next lesson, on <a href="/learn/pw-async-await/">async and await</a>, adds the last piece of language you need.</p>
+
+${doIt({
+  task: '<p>In the toy, add a second card object for alice’s debit card, last4 <code>2045</code>, product <code>DEBIT</code>, available <code>157928</code>, and print its product.</p>',
+  hint: '<p>Copy the <code>const card: Card = {...}</code> line, give it a new name such as <code>debit</code>, and change the values.</p>',
+  answer: '<p><code>const debit: Card = { last4: \'2045\', product: \'DEBIT\', available: 157928 };</code> then <code>console.log(\'product:\', debit.product);</code> prints <code>product: DEBIT</code>. The <code>Card</code> interface fits both cards.</p>',
+})}
 
 ${interview({
-  say: `<p>“I write Playwright tests in TypeScript. It is JavaScript with type annotations, so the editor and a type-check step in CI catch mistakes like a wrong argument or a misspelt property before they reach a test run, and the editor can autocomplete Playwright’s API. Day to day I use const, template strings, objects for options, interfaces for data shapes, and arrow functions; the tests themselves are async arrow functions.”</p>`,
+  say: `<p>“In my practice project I write Playwright tests in TypeScript. It is JavaScript with type annotations, so the editor and a type-check step in CI catch mistakes like a misspelt property before a test run, and the editor can autocomplete Playwright’s API. Day to day I use const, template strings and objects of options.”</p>`,
   qa: [
     ['What is the difference between TypeScript and JavaScript?', '<p>TypeScript is JavaScript with types added. A type checker (the editor, or <code>tsc</code>) reads the types and reports mistakes; when the code runs, the types are removed and ordinary JavaScript runs. Playwright does not check types during a test run, so teams run <code>tsc</code> as a separate step.</p>'],
     ['What is the difference between const and let?', '<p>A <code>const</code> name can never be pointed at another value; a <code>let</code> name can. I use <code>const</code> by default, so a reader knows the value will not change, and <code>let</code> only for something like a counter.</p>'],
-    ['Why use === instead of ==?', '<p><code>===</code> compares values without converting them, so <code>0 === \'0\'</code> is false. <code>==</code> converts first, so <code>0 == \'0\'</code> is true, which hides bugs.</p>'],
   ],
 })}
 `,

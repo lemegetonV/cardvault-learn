@@ -1,10 +1,10 @@
-import { figure, interview, keyIdea, table, testerEye } from '../../src/components.mjs';
+import { figure, interview, keyIdea, table, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 import { howItDrives, contexts } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 10,
-  lede: 'The API track tested CardVault by sending requests straight to its services. This track tests it the way a customer uses it: in a browser, by clicking and typing. Playwright is the tool that drives that browser. This lesson explains what it is, how it works, and why teams choose it.',
-  youWill: 'You will be able to explain what Playwright is, draw how a test reaches the app, and say how it differs from Selenium.',
+  lede: 'The API track tested CardVault by sending requests straight to its services. This track tests it the way a customer uses it: in a browser, by clicking and typing. Playwright is the tool that drives that browser. This page explains what it is, how it works, and why teams choose it.',
   body: `
 <h2>Two ways to test the same app</h2>
 <p>An <strong>API test</strong> talks to a service directly. It is fast and precise, but it never sees a screen. A <strong>UI test</strong> (user interface test) opens the real web app in a real browser, clicks buttons, fills in fields and checks what appears, exactly as a customer would. It is slower, but it is the only kind of test that proves the screens actually work.</p>
@@ -38,6 +38,17 @@ ${table(['Word', 'What it is', 'Think of it as'], [
 ${figure({ svg: contexts(), caption: 'Playwright gives every test its own context, so one test can never see another test’s cookies or sign-in. Data stored by the app itself is shared; <a href="/learn/pw-forms/">forms and uploads</a> shows how tests deal with that.' })}
 <p>Starting a browser is slow; creating a context takes a few milliseconds. So Playwright starts the browser once and gives <strong>every test a new context</strong>. That is why one test can sign in as alice while the next starts signed out, with nothing leaking between them. The lesson on <a href="/learn/pw-hooks-isolation/">test isolation</a> goes deeper.</p>
 
+<h3>Try it small: a new context per test</h3>
+<p>This small TypeScript program has no real browser in it. A pretend <code>Browser</code> makes <code>Context</code> objects, each with its own cookies. You will learn to read classes like these in <a href="/learn/pw-typescript-basics/">The TypeScript you need</a>; for now, read the comments and the output.</p>
+${runTs({
+  file: 'ts_contexts.ts',
+  output: `test 1 cookies: { session: 'signed-in-as-alice' }
+test 2 cookies: {}`,
+  task: '<p>Make the two tests share one context, the way slow Selenium suites often share one browser: change <code>const test2 = browser.newContext();</code> to <code>const test2 = test1;</code>. Run it: test 2 now starts signed in as alice, without having done anything. That is the leak a fresh context prevents.</p>',
+})}
+${predict('With the original code, test 2 signs in as bob. What do test 1’s cookies show afterwards?', '<p>Still <code>signed-in-as-alice</code>. Each context keeps its own cookies, so what one test does cannot change another, in either direction.</p>')}
+
+${mixUp('<p>“Playwright opens a new browser for every test, so it must be slow.” It starts the browser once and gives each test a new context, which takes milliseconds. Isolation without the cost of a new browser is one of the main reasons teams choose it.</p>')}
 ${keyIdea('<p>Playwright is a browser-automation library plus a test runner. Each test gets a fresh browser context, like a new private window, so nothing one test leaves in the browser can affect another.</p>')}
 
 <h2>Why teams choose Playwright</h2>
@@ -56,8 +67,29 @@ ${testerEye('<p>The biggest daily difference is waiting. A web app changes a mom
 <h2>What this track covers</h2>
 <p>The first part teaches Playwright itself, one concept at a time, each shown with a short test against the real CardVault web app: finding things on the page, acting on them, checking them, the test runner, frames, tabs, network mocking, fake time, phones, API calls, saved sign-ins, debugging and reports. The second part puts those pieces together into a small test framework for CardVault, runs it in CI, and practises explaining it.</p>
 
+${checkYourself([
+  {
+    q: 'Two tests run one after the other. The first signs in as alice. How does the second start?',
+    options: ['Signed in as alice', 'Signed out, in a fresh context', 'In the same tab', 'It depends on the browser'],
+    answer: 1,
+    why: '<p>Playwright gives every test a new context, like a new private window, so cookies and sign-ins never carry over.</p>',
+  },
+  {
+    q: 'Which part of Playwright finds your test files, runs them in parallel and writes the report?',
+    options: ['The browser', 'The library', 'The test runner, Playwright Test', 'The context'],
+    answer: 2,
+    why: '<p>The library controls the browser; the runner organises the tests. Both come in the <code>@playwright/test</code> package.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>In the toy, add a third test that gets its own context, signs in as <code>dana</code>, and prints its cookies. Then print test 1’s cookies again.</p>',
+  hint: '<p>Copy the test 1 lines and change the names.</p>',
+  answer: '<p>Test 3 prints <code>{ session: \'signed-in-as-dana\' }</code>, and test 1 still prints alice. Three tests, three separate profiles.</p>',
+})}
+
 ${interview({
-  say: `<p>“Playwright is an open-source browser-automation tool from Microsoft with its own test runner. It drives Chromium, Firefox and WebKit. Each test gets a fresh browser context, like a private window, so tests are isolated and can run in parallel. Compared with Selenium, its biggest advantages are automatic waiting, which cuts flakiness, a built-in runner, and the trace viewer for debugging.”</p>`,
+  say: `<p>“In my practice project I use Playwright, an open-source browser-automation tool from Microsoft with its own test runner. It drives Chromium, Firefox and WebKit. Each test gets a fresh browser context, like a private window, so tests are isolated and can run in parallel. Compared with Selenium, its biggest advantages are automatic waiting, which cuts flakiness, a built-in runner, and the trace viewer for debugging.”</p>`,
   qa: [
     ['What is the difference between a browser, a context and a page?', '<p>The browser is one running copy of Chromium, Firefox or WebKit. A context is an isolated profile inside it, with its own cookies and storage, like a private window. A page is a tab inside a context. Playwright creates a new context for every test.</p>'],
     ['Why would you choose Playwright over Selenium?', '<p>Automatic waiting before actions and in assertions, which removes most timing problems; a built-in runner with parallel runs, retries and reports; cheap isolation through contexts; the trace viewer; and built-in network mocking and API testing. Selenium still wins on language and legacy-browser coverage, and has a large existing ecosystem.</p>'],
