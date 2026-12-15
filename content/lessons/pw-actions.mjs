@@ -1,9 +1,9 @@
-import { code, interview, table, keyIdea, sequence, shot, testerEye } from '../../src/components.mjs';
+import { code, interview, table, keyIdea, sequence, shot, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'Once a locator has found an element, an action does something with it: click it, type into it, tick it, choose an option. This lesson covers the actions tests use most, on the filters of CardVault’s transactions page, and the checks Playwright makes before every action so that tests do not need waits.',
-  youWill: 'You will be able to use the common actions and explain auto-waiting and actionability checks.',
+  lede: 'Once a locator has found an element, an action does something with it: click it, type into it, tick it, choose an option. This page covers the actions tests use most, on the filters of CardVault’s transactions page, and the checks Playwright makes before every action so that tests do not need waits.',
   body: `
 <h2>The page: transaction filters</h2>
 ${shot({ src: 'transactions.png', alt: 'The Wallet transactions page with card checkboxes, a status select box, From and To date fields, Clear and Apply buttons, and a list of transactions.', caption: 'The filters use most kinds of form control. Filtering only reads data, so alice’s account is never changed.' })}
@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Transactions' }).click();
 });
 ` })}
-<p>Two actions are new here. <code>press('Enter')</code> presses one key in the field, which sends the form just as a person pressing Enter would. Then the test clicks a link in the navigation, which exists only after the sign-in has finished. The test does not wait for the wallet page: <code>click()</code> waits for the link by itself. That is the subject of this lesson.</p>
+<p>Two actions are new here. <code>press('Enter')</code> presses one key in the field, which sends the form just as a person pressing Enter would. Then the test clicks a link in the navigation, which exists only after the sign-in has finished. The test does not wait for the wallet page: <code>click()</code> waits for the link by itself. That is the subject of this page.</p>
 
 <h2>Choosing from a select box</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/learn/actions.spec.ts', src: `
@@ -82,7 +82,17 @@ ${sequence({
 })}
 <p>Different actions need different checks. <code>fill()</code> needs a visible, enabled and editable field; <code>check()</code> needs the same as a click. If a check never passes, the action keeps trying until the test runs out of time, and the call log in the error says which check was failing, such as “element is disabled”.</p>
 
+${mixUp('<p>“Use <code>click()</code> on a checkbox to tick it.” A click flips the box whatever state it was in, so a test that runs after another test ticked it would untick it. <code>check()</code> makes sure it ends up ticked.</p>')}
 ${keyIdea('<p>Every action waits until its element is ready: found, visible, stable, enabled and not covered. That is why Playwright tests have no sleeps before clicks.</p>')}
+
+<h3>Try it small: clicking now versus auto-waiting</h3>
+<p>The toy has a pretend button that stays disabled for the first 300 milliseconds, as a real one might while the page loads. <code>setTimeout</code> runs a function later; <code>sleep</code> is a small helper that waits.</p>
+${runTs({
+  file: 'ts_autowait.ts',
+  output: `click now: failed: the button is disabled
+auto-wait: clicked after waiting`,
+  task: '<p>Make the button take longer than the wait allows: change <code>300</code> to <code>6000</code> and <code>clickWhenReady(5000)</code> to <code>clickWhenReady(1000)</code>. Run it: <code>failed: still disabled after 1000 ms</code>. Auto-waiting is patient, not endless; a real click gives up when the test’s time runs out.</p>',
+})}
 
 <h2>The common actions</h2>
 ${table(['Action', 'Does', 'Notes'], [
@@ -98,8 +108,31 @@ ${table(['Action', 'Does', 'Notes'], [
 
 ${testerEye('<p>Auto-waiting does not wait for everything. It waits for the element you act on, not for data the page loads afterwards. After clicking Apply, the list reloads in the background; checking it needs an assertion that waits, which is the next lesson, <a href="/learn/pw-assertions/">web-first assertions</a>.</p>')}
 
+${predict('The Apply button is covered by a cookie banner. What does `click()` do?', '<p>It waits, because one of the actionability checks is that the element receives the click, not something on top of it. If the banner never goes away, the click fails when the test times out, and its log says another element <code>intercepts pointer events</code>.</p>')}
+
+${checkYourself([
+  {
+    q: 'Which action makes sure a checkbox ends up ticked, whatever state it started in?',
+    options: ['`click()`', '`check()`', '`fill(\'true\')`', '`press(\'Space\')`'],
+    answer: 1,
+    why: '<p><code>check()</code> ticks only if needed and confirms the result. <code>click()</code> and pressing Space flip the state.</p>',
+  },
+  {
+    q: 'Before `click()`, which of these does Playwright NOT wait for?',
+    options: ['The element to be visible', 'The element to be enabled', 'The element to stop moving', 'A fixed one-second pause'],
+    answer: 3,
+    why: '<p>Actionability checks wait for the element to be there, visible, stable, enabled and able to receive the click. There is no fixed pause; it acts as soon as the checks pass.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the two lines that choose the status <code>AUTHORIZED</code> and apply the filter, then a check that the address contains it.</p>',
+  hint: '<p>Copy the select-box test and change the value.</p>',
+  answer: '<p><code>await page.getByLabel(\'Status\').selectOption(\'AUTHORIZED\');</code>, <code>await page.getByRole(\'button\', { name: \'Apply\' }).click();</code>, then <code>await expect(page).toHaveURL(/status=AUTHORIZED/);</code>.</p>',
+})}
+
 ${interview({
-  say: `<p>“Before every action Playwright runs actionability checks: the locator must resolve to one element that is visible, stable, enabled and able to receive the click. It retries those checks until they pass, which is auto-waiting, so I never put sleeps before actions. I prefer intent-revealing actions like check() and selectOption() over raw clicks, and fill() over typing key by key.”</p>`,
+  say: `<p>“In my practice project I rely on Playwright’s actionability checks: before every action the locator must resolve to one element that is visible, stable, enabled and able to receive the click. It retries those checks until they pass, which is auto-waiting, so I never put sleeps before actions. I prefer intent-revealing actions like check() and selectOption() over raw clicks, and fill() over typing key by key.”</p>`,
   qa: [
     ['What is auto-waiting?', '<p>Before an action, Playwright waits until the target element is ready: visible, stable, enabled and not covered by another element. It keeps retrying those checks, so the test does not need manual waits before clicking or typing.</p>'],
     ['What is the difference between fill() and pressSequentially()?', '<p><code>fill()</code> sets the whole value at once, which is fast and what most tests need. <code>pressSequentially()</code> types character by character, for fields that react to each key, such as a search box that suggests results as you type.</p>'],

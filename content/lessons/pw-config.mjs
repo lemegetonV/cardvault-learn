@@ -1,9 +1,9 @@
-import { code, interview, table, keyIdea, testerEye } from '../../src/components.mjs';
+import { code, interview, table, keyIdea, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 11,
-  lede: 'Some decisions apply to every test: how long a test may run, where the app is, what evidence to keep when something fails. Writing them in each test would be repetitive and easy to get wrong. Playwright reads them from one file, playwright.config.ts. This lesson reads CardVault’s config line by line, then shows how one test file can change a setting for itself.',
-  youWill: 'You will be able to explain each part of a Playwright config, including projects, and override a setting for one file.',
+  lede: 'Some decisions apply to every test: how long a test may run, where the app is, what evidence to keep when something fails. Writing them in each test would be repetitive and easy to get wrong. Playwright reads them from one file, playwright.config.ts. This page reads CardVault’s config line by line, then shows how one test file can change a setting for itself.',
   body: `
 <h2>One file, read before every run</h2>
 <p>When you type <code>npx playwright test</code>, Playwright first looks for <code>playwright.config.ts</code> in the current folder and loads it. Everything else, which files to run, in which browser and with which settings, follows from it. <a href="/learn/pw-project/">A Playwright project</a> named this file; here is what is inside.</p>
@@ -93,6 +93,7 @@ test('on a narrow screen the links hide behind a Menu button', async ({ page }) 
 ` })}
 <p>CardVault folds its navigation into a Menu button below 768 pixels. At 390 the links start hidden, and the button shows them. The file’s <code>beforeEach</code> signs in and waits until alice’s four cards are listed, because until the page has finished starting up, the Menu button may not respond to a click yet.</p>
 
+${mixUp('<p>“retries: 1 fixes flaky tests.” A retry only runs a failing test again. If it passes the second time, the cause is still there, and the report marks the test as flaky so someone looks at it. Retries buy time; they do not repair anything.</p>')}
 ${keyIdea('<p>playwright.config.ts holds the settings for every run: time limits, retries, reporters, the <code>use</code> options and the projects. <code>test.use</code> changes options for one file or group, without touching the others.</p>')}
 
 <h2>Other settings you will meet</h2>
@@ -107,8 +108,31 @@ ${table(['Setting', 'What it does'], [
 
 ${testerEye('<p>Retrying only on CI is a deliberate choice. A retry hides a test that fails one time in ten, so locally every failure stays visible. On CI one retry keeps a rare hiccup from blocking a merge, and the report still marks the test as flaky so it gets looked at.</p>')}
 
+${predict('The config sets `timeout: 30_000`. A test’s `beforeEach` takes 25 seconds and the test itself takes 10. What happens?', '<p>The test fails with a timeout. The 30 seconds cover the whole test, including its <code>beforeEach</code> and <code>afterEach</code> hooks, and 25 + 10 is 35.</p>')}
+
+${checkYourself([
+  {
+    q: 'Where would you set the address of the app once, so that `page.goto(\'/login\')` works in every test?',
+    options: ['In every test file', 'As `baseURL` in the config’s `use` block', 'In `expect.timeout`', 'In the `reporter` list'],
+    answer: 1,
+    why: '<p><code>baseURL</code> in <code>use</code> is added in front of every relative address. Writing the address in each file would mean changing many files when the environment changes.</p>',
+  },
+  {
+    q: 'One project has `dependencies: [\'setup\']`. What does that do?',
+    options: ['It installs packages', 'It runs the setup project first', 'It copies setup’s settings', 'It skips setup on CI'],
+    answer: 1,
+    why: '<p>A dependency is a project that must finish before this one starts. Settings are not copied between projects.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Write the line that makes every test in one file run in a window 1280 pixels wide and 720 high.</p>',
+  hint: '<p>Use <code>test.use</code> with a <code>viewport</code>.</p>',
+  answer: '<p><code>test.use({ viewport: { width: 1280, height: 720 } });</code> at the top of the file. The other files keep the config’s window size.</p>',
+})}
+
 ${interview({
-  say: `<p>“playwright.config.ts defines the run: the test timeout, retries (only on CI for us), reporters, and a use block with the base URL and evidence settings, traces and screenshots on failure. Projects group tests with their own settings and can depend on each other; we have a setup project that saves the login and a learn project that depends on it. For one file I override options with test.use, for example a phone-sized viewport.”</p>`,
+  say: `<p>“In my practice project playwright.config.ts defines the run: the test timeout, retries (only on CI for us), reporters, and a use block with the base URL and evidence settings, traces and screenshots on failure. Projects group tests with their own settings and can depend on each other; we have a setup project that saves the login and a learn project that depends on it. For one file I override options with test.use, for example a phone-sized viewport.”</p>`,
   qa: [
     ['What is a project in Playwright?', '<p>A named group of tests with its own settings: test folder, file pattern, browser or device, and options. Projects let the same tests run in several browsers or devices, and a project can depend on another, such as a setup project that runs first.</p>'],
     ['What is the difference between timeout and expect timeout?', '<p><code>timeout</code> limits one whole test, including its beforeEach and afterEach hooks (30 seconds by default). <code>expect.timeout</code> limits how long a single web-first assertion keeps retrying (5 seconds by default).</p>'],

@@ -1,19 +1,34 @@
-import { code, terminal, figure, interview, table, keyIdea, sequence, testerEye } from '../../src/components.mjs';
+import { code, terminal, figure, interview, table, keyIdea, sequence, testerEye, checkYourself, mixUp } from '../../src/components.mjs';
+import { runTs, predict, doIt } from '../../src/blocks.mjs';
 import { contexts } from '../diagrams/playwright.mjs';
 
 export default {
   minutes: 10,
-  lede: 'Most tests in a file start the same way: open the sign-in page, sign in, wait for the wallet. Hooks let you write those steps once and run them around every test. This lesson shows the four hooks, how to group tests with describe, and why each test still starts with a clean browser.',
-  youWill: 'You will be able to choose the right hook for set-up and clean-up, and explain why Playwright tests are isolated from each other.',
+  lede: 'Most tests in a file start the same way: open the sign-in page, sign in, wait for the wallet. Hooks let you write those steps once and run them around every test. This page shows the four hooks, how to group tests with describe, and why each test still starts with a clean browser.',
   body: `
 <h2>Four hooks</h2>
-<p>You met <code>test.beforeEach</code> in <a href="/learn/pw-locators/">the locators lesson</a>: a function that runs before every test in its file. It has three relatives. A <strong>hook</strong> is any of these functions that Playwright calls around your tests, at fixed moments:</p>
+<p>You met <code>test.beforeEach</code> in <a href="/learn/pw-locators/">Locators</a>: a function that runs before every test in its file. It has three relatives. A <strong>hook</strong> is any of these functions that Playwright calls around your tests, at fixed moments:</p>
 ${table(['Hook', 'Runs', 'Typical use'], [
   ['`test.beforeAll`', 'Once per worker, before the first test in the file or group (again if a failure starts a new worker)', 'A check or set-up shared by all the tests, with no browser page'],
   ['`test.beforeEach`', 'Before every test', 'Sign in, open the page under test'],
   ['`test.afterEach`', 'After every test, even a failed one', 'Clean up something the test made outside the browser'],
   ['`test.afterAll`', 'Once, after the last test', 'Clean up what beforeAll made'],
 ])}
+
+<h3>Try it small: the order of hooks</h3>
+<p>This toy is a tiny test runner with the four hooks and two tests, run in the same order Playwright Test uses. <code>forEach</code> runs a function for each item of a list.</p>
+${runTs({
+  file: 'ts_hooks.ts',
+  output: `beforeAll: once, before the first test
+  beforeEach: sign in
+    test: shows the cards
+  afterEach: tidy up
+  beforeEach: sign in
+    test: shows the heading
+  afterEach: tidy up
+afterAll: once, after the last test`,
+  task: '<p>Add a third test: copy one <code>tests.push(...)</code> line and change its name. Run it: <code>beforeEach</code> and <code>afterEach</code> appear around it too, while <code>beforeAll</code> and <code>afterAll</code> still print once.</p>',
+})}
 
 <h2>The file: a group, a shared check, and a clean start</h2>
 ${code({ lang: 'typescript', title: 'tests/ui/learn/hooks.spec.ts', src: `
@@ -66,7 +81,7 @@ test('every test starts signed out', async ({ page }) => {
   await expect(page).toHaveURL(/\\/login/);
 });
 ` })}
-${figure({ svg: contexts(), caption: 'The picture from the first lesson, now in practice: two tests signed in as alice, and the third still starts signed out.' })}
+${figure({ svg: contexts(), caption: 'The picture from What Playwright is, now in practice: two tests signed in as alice, and the third still starts signed out.' })}
 <p>This is <strong>test isolation</strong>. Each test gets a new browser context: an empty browser profile with no cookies, no storage and no sign-in. So tests can run in any order, or at the same time, and nothing one test leaves in the browser can make another pass or fail. (Data saved by the app is another matter; see below.) The pattern <code>/\\/login/</code> means “the address contains /login”; the backslash makes the slash a plain character.</p>
 
 <h2>The order of a run</h2>
@@ -111,12 +126,36 @@ test.afterEach(async ({ request }) => {
 ` })}
 <p>CardVault’s suite avoids this. Tests that change data create a brand-new customer each time, as in <a href="/learn/pw-forms/">forms and uploads</a>, and the test environment can be reset as a whole, so nothing needs deleting.</p>
 
+${mixUp('<p>“Use afterEach to sign out, so the next test starts clean.” The next test gets a new browser context anyway, with no cookies and no sign-in. afterEach is for things outside the browser, such as data a test created on the server.</p>')}
 ${keyIdea('<p>Put shared steps in <code>beforeEach</code>, group related tests with <code>describe</code>, and rely on a fresh context per test instead of cleaning the browser up. Use <code>afterEach</code> only for things made outside the browser.</p>')}
 
 ${testerEye('<p>A test that passes alone but fails in a full run, or the other way round, usually depends on another test: data it left behind, or an order it assumed. Isolation removes that for browser state. For server data, each test needs data of its own, or data that no test changes.</p>')}
 
+${predict('A file has a `beforeEach` that signs in and three tests. How many times does the sign-in run, and why not just once?', '<p>Three times, once per test. Each test has its own fresh context, so a sign-in in one test’s context cannot help another. Signing in once for a whole run needs a saved sign-in, which <a href="/learn/pw-saved-login/">Logging in once</a> shows.</p>')}
+
+${checkYourself([
+  {
+    q: 'Why can `beforeAll` ask for `request` but not for `page`?',
+    options: ['It is a bug', 'A page belongs to a single test, and beforeAll runs before any test has one', 'request is faster', 'page needs a password'],
+    answer: 1,
+    why: '<p>Pages and contexts are created per test. beforeAll runs once for the file, outside any test, so only worker-level things such as <code>request</code> make sense there.</p>',
+  },
+  {
+    q: 'A hook is written inside `test.describe(\'signed in as alice\', ...)`. Which tests does it run for?',
+    options: ['Every test in the file', 'Only the tests inside that group', 'Only the first test', 'None'],
+    answer: 1,
+    why: '<p>A hook inside a group applies to that group’s tests. A hook at the top of the file applies to all of them.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Add a second <code>beforeEach</code> to the toy that prints <code>  beforeEach: open the cards page</code>. In which order do the two run?</p>',
+  hint: '<p>Push a second function into <code>hooks.beforeEach</code> after the first.</p>',
+  answer: '<p>In the order they were added: sign in, then open the cards page, before every test. Playwright also runs several hooks of the same kind in the order they are declared.</p>',
+})}
+
 ${interview({
-  say: `<p>“Playwright gives every test a fresh browser context, so tests are isolated: no cookies or sign-in carry over, and they can run in any order or in parallel. I use beforeEach for shared steps like signing in, describe to group tests with their own hooks, and beforeAll only for set-up that needs no page. afterEach is for cleaning up data created outside the browser; where I can, I avoid it by giving each test its own fresh data.”</p>`,
+  say: `<p>“In my practice project I rely on Playwright giving every test a fresh browser context, so tests are isolated: no cookies or sign-in carry over, and they can run in any order or in parallel. I use beforeEach for shared steps like signing in, describe to group tests with their own hooks, and beforeAll only for set-up that needs no page. afterEach is for cleaning up data created outside the browser; where I can, I avoid it by giving each test its own fresh data.”</p>`,
   qa: [
     ['What is the difference between beforeAll and beforeEach?', '<p><code>beforeEach</code> runs before every test and can use <code>page</code>. <code>beforeAll</code> runs once per worker for the file or group, before any test, and cannot use <code>page</code> because a page belongs to a single test. It suits one-off checks or set-up through the API.</p>'],
     ['How does Playwright keep tests independent?', '<p>Each test gets a new browser context, like a fresh incognito profile, which is closed after the test. Cookies, storage and sign-in never leak between tests. Server-side data is the tester’s job: give each test its own data or use data nobody changes.</p>'],
