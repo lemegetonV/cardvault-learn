@@ -118,9 +118,12 @@ const parts = [
         lessons: [
           ['py-framework-map', 'The framework map', true],
           ['py-config', 'Config: where URLs and users live', true],
+          ['py-classes', 'Python: classes in ten minutes', true],
           ['py-api-clients', 'API client classes', true],
+          ['py-request-extras', 'Forms, files and downloads', true],
           ['py-logging', 'Logging every request and response', true],
           ['py-fixtures', 'Fixtures and conftest.py', true],
+          ['py-fixture-scope', 'Fixture scope and clean-up', true],
           ['py-test-data', 'Test data', true],
         ],
       },

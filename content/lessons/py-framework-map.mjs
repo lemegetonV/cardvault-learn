@@ -1,9 +1,9 @@
-import { code, tree, sequence, terminal, interview, table, keyIdea } from '../../src/components.mjs';
+import { code, tree, sequence, terminal, interview, table, keyIdea, checkYourself, mixUp } from '../../src/components.mjs';
+import { predict, doIt, w } from '../../src/blocks.mjs';
 
 export default {
   minutes: 12,
-  lede: 'The last lesson ended with two tests that repeated the same addresses, password and login call. A test framework is simply a tidy home for those repeated pieces. This lesson is the map of CardVault’s pytest framework: every file, its job, and what happens when you run it.',
-  youWill: 'You will be able to name every file in the framework, say why it exists, and trace one test run from start to finish.',
+  lede: 'Your first tests repeated the same address, password and login call. Write fifty tests like that and one changed address means fifty edits. A test framework is simply a tidy home for those repeated pieces. This page is the map of CardVault’s pytest framework: every file, its job, and what happens when you run it.',
   body: `
 <h2>Every file and its job</h2>
 <p>The whole framework lives in <code>tests/api/</code> in the CardVault repository. It has about twenty small files around the tests.</p>
@@ -74,7 +74,9 @@ def test_alice_has_her_four_cards(alice_token):
 <li><code>ALICE["cards"]</code> comes from <code>data/demo_customers.py</code>, so the expected values are written down once, where everyone can see them.</li>
 <li><code>@pytest.mark.smoke</code> puts a label on the test, so <code>pytest -m smoke</code> runs just the quick checks.</li>
 </ul>
+<p>One new piece of Python: <code>{card["last4"]: card["product"] for card in cards}</code> builds a dictionary in one line, with one entry per card, such as <code>"4417": "CREDIT"</code>. It is a short way of writing a <code>for</code> loop that fills a dictionary.</p>
 <p>The test is also stronger now: it checks which four cards alice has, not just that there are four.</p>
+${predict('The Cards service moves from port 8002 to 9002. How many files in the framework need to change?', '<p>One: <code>config.py</code>, where <code>CARD_URL</code> is set. Or none, if you set the <code>CARD_URL</code> environment variable instead. No test changes, because no test contains an address.</p>')}
 
 <h2>What happens when you type pytest</h2>
 ${sequence({
@@ -108,16 +110,37 @@ ${terminal([
   ['pip install -r requirements.txt', ''],
   ['pytest', '============================= 93 passed in 30.52s ============================='],
   ['pytest -m smoke', '======================= 5 passed, 88 deselected in 3.72s ======================='],
-  ['pytest tests/test_cards.py', '(only the card tests)'],
-  ['pytest -k lost', '(only tests with "lost" in their name)'],
-], 'Terminal')}
+], 'Terminal, against CardVault on a laptop (install output left out)')}
+<p>Choosing a file, a name with <code>-k</code> or a label with <code>-m</code> works exactly as in <a href="/learn/api-running-tests/">Choosing which tests run</a>.</p>
+${mixUp('<p>“A framework is a big library you install.” Not here. This one is about twenty small, plain Python files that the team wrote, sitting next to the tests. pytest and requests are the libraries; the framework is how the team organised its own code around them.</p>')}
 
 ${keyIdea('<p>Tests say <strong>what</strong> should be true. Fixtures and helpers prepare <strong>what the test needs</strong>. API classes know <strong>how</strong> to talk to each service. Each repeated detail lives in exactly one file.</p>')}
 
-<p>The next lessons open these files one at a time, starting with <a href="/learn/py-config/">config.py</a>.</p>
+<p>The next pages open these files one at a time, starting with <a href="/learn/py-config/">config.py</a>.</p>
+
+${checkYourself([
+  {
+    q: 'Where does the test `test_alice_has_her_four_cards` get alice’s token from?',
+    options: ['It logs in itself', 'From the `alice_token` fixture in conftest.py, which pytest runs because the test names it', 'From config.py', 'From the Cards service'],
+    answer: 1,
+    why: '<p>Naming <code>alice_token</code> as a parameter asks pytest for that fixture. The test contains no login code, and config.py only holds addresses and settings, not tokens.</p>',
+  },
+  {
+    q: 'Which layer should know the path `/v1/cards`?',
+    options: ['The tests', 'The API clients (`api/cards_api.py`)', 'conftest.py', 'pytest.ini'],
+    answer: 1,
+    why: '<p>How to talk to a service is the API clients’ job. Tests describe behaviour, fixtures prepare what a test needs, and pytest.ini only holds pytest’s settings.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Open <a href="/suite/">the code explorer</a> and find the file that knows the demo customers’ expected cards. Which layer is it in?</p>',
+  hint: '<p>Look in the folder for data the tests compare against.</p>',
+  answer: '<p><code>data/demo_customers.py</code>, in the support layer. It holds what we know in advance about alice, such as her four cards, so the expected values are written down once.</p>',
+})}
 
 ${interview({
-  say: `<p>“The framework has three layers. At the bottom, one client class per microservice wraps the HTTP calls with requests, reading base URLs from a config module driven by environment variables. In the middle, pytest fixtures in conftest.py handle set-up, such as a session-scoped login for a read-only demo customer and a fresh customer per test for anything that changes data. On top, tests are grouped by feature and only describe behaviour and assertions. Markers like smoke let us run subsets, and CI runs the whole suite and publishes an HTML report.”</p>`,
+  say: `<p>“In my practice project the framework has three layers. At the bottom, one client class per microservice wraps the HTTP calls with requests, reading base URLs from a config module driven by environment variables. In the middle, pytest fixtures in conftest.py handle set-up, such as a session-scoped login for a read-only demo customer and a fresh customer per test for anything that changes data. On top, tests are grouped by feature and only describe behaviour and assertions. Markers like smoke let us run subsets, and CI runs the whole suite and publishes an HTML report.”</p>`,
   qa: [
     ['Why wrap API calls in client classes?', '<p>So each endpoint’s URL and headers are written once. Tests stay short and readable, and when an endpoint changes, only the client changes.</p>'],
     ['What is conftest.py?', '<p>A special file that pytest loads automatically. Fixtures defined there can be used by every test in that folder and below it, without any import.</p>'],

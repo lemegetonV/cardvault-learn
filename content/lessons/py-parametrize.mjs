@@ -69,6 +69,44 @@ def test_recently_used_credit_and_debit_cards_may_join(product):
 <h2>Parametrize in the login tests</h2>
 <p>The same tool covers two empty-field cases in <code>test_login.py</code>: an empty username and an empty password both get <code>422</code>. Whenever you catch yourself copying a test to change one value, parametrize is the better tool.</p>
 
+<h2>Cases in a data file</h2>
+<p>Some tests are the same steps with different values: send these contact details, expect this status. When there are many such cases, the values can live in a file instead of the code. This is <strong>data-driven testing</strong>. Anyone can add a case by adding a line, and the file can be reviewed, or even produced, by someone who does not read Python.</p>
+${code({ title: 'tests/api/data/contact_details.json', lang: 'json', src: `
+[
+  {"case": "email with no @", "changes": {"email": "jane.example.com"}, "expected_status": 422},
+  {"case": "email with a space", "changes": {"email": "jane doe@example.com"}, "expected_status": 422},
+...
+  {"case": "phone with 15 digits, the most allowed", "changes": {"phone": "+123456789012345"}, "expected_status": 200},
+...
+]
+` })}
+<p>Each line is one case: a readable name, the change to send, and the status the rule says to expect. One test reads the file and runs once per case:</p>
+${code({ title: 'tests/api/tests/test_profile.py', src: `
+# The cases live in a JSON file, so adding one is a new line of data, not a new test.
+# Path(__file__).parent is the folder this file is in; ".." goes up one, to tests/api.
+CONTACT_CASES_FILE = Path(__file__).parent / ".." / "data" / "contact_details.json"
+CONTACT_CASES = json.loads(CONTACT_CASES_FILE.read_text())
+
+
+# ids= gives each case a readable name in the results, such as [phone without the +].
+@pytest.mark.parametrize("case", CONTACT_CASES, ids=[case["case"] for case in CONTACT_CASES])
+def test_contact_details_are_checked(case):
+    someone = create_logged_in_customer(cards=[])
+
+    response = ProfileApi(someone["token"]).update_profile(case["changes"])
+
+    assert response.status_code == case["expected_status"], response.text
+    if case["expected_status"] == 422:
+        assert response.json()["error_code"] == "VALIDATION_ERROR"
+` })}
+<ul>
+<li><code>Path</code> comes from <code>pathlib</code>, Python’s module for file paths. <code>/</code> joins parts of a path, so the line builds the path to the JSON file whatever folder pytest was started from.</li>
+<li><code>read_text()</code> reads the whole file as text, and <code>json.loads</code> turns that text into Python: here, a list of dictionaries.</li>
+<li><code>[case["case"] for case in CONTACT_CASES]</code> is a <strong>list comprehension</strong>: a short way to build a list. It makes the list of names, so a failure reads <code>test_contact_details_are_checked[phone with spaces]</code>.</li>
+<li>Each case gets a new customer, because accepted changes really change the profile.</li>
+</ul>
+<p>JSON suits this suite because Python reads it with no extra library. Teams also use CSV files, which open in a spreadsheet, or YAML. The pattern is the same: the file holds the values, the test holds the steps.</p>
+
 ${keyIdea('<p>Parametrize turns one test function into many tests, one per row of data. Use it when tests differ only in their inputs and expected results, and give every row a readable id.</p>')}
 
 ${testerEye('<p>This is <strong>data-driven testing</strong>. Rows can also come from a file, read into a list before the decorator, as the contact-details test in <a href="/learn/py-test-data/">Test data</a> does with JSON. Keep the rows visible in the test when there are only a few, because the data is the test.</p>')}
