@@ -1,10 +1,10 @@
-import { figure, interview, table, keyIdea } from '../../src/components.mjs';
-import { system } from '../diagrams/app.mjs';
+import { interview, table, keyIdea, checkYourself } from '../../src/components.mjs';
+import { walk, doIt } from '../../src/blocks.mjs';
+import { systemWalk } from '../diagrams/app.mjs';
 
 export default {
   minutes: 8,
-  lede: '“Walk me through the architecture of the application you tested” is one of the most common SDET interview questions. This lesson turns the lessons so far into one answer you can say in about two minutes and draw on a whiteboard.',
-  youWill: 'You will have a two-minute architecture answer, a picture to draw, and answers to the usual follow-up questions.',
+  lede: '“Walk me through the architecture of the application you tested” is one of the most common SDET interview questions. This page turns the pages so far into one answer you can say in about two minutes and draw on a whiteboard.',
   body: `
 <h2>The shape of a good answer</h2>
 <p>Interviewers are not checking that you can recite every detail. They want to see that you understand how the parts fit together and what that means for testing. A good answer goes from the outside in, then ends with your part:</p>
@@ -23,15 +23,25 @@ export default {
 <blockquote class="script">
 <p>1. “It is a bank’s card and wallet application. Customers manage their cards, add them to a checkout wallet for online payments, and see and dispute their wallet transactions.</p>
 <p>2. The front end is a Next.js web app. It has a thin backend-for-frontend layer that holds the session in secure cookies and forwards calls to the services.</p>
-<p>3. Behind it are five Python microservices: authentication, cards, which also approves purchases, profile, wallet enrolment, and transactions.</p>
+<p>3. Behind it are five Python microservices for the bank: authentication, cards, which also approves purchases, profile, wallet enrolment, and transactions. A sixth service runs the support assistant, a chat agent that uses those services on the customer’s behalf.</p>
 <p>4. The front end calls them over REST. Between themselves, services publish events on Kafka. For example, an approved purchase becomes an event that the transactions service uses to build the customer’s history.</p>
 <p>5. Each service owns its own Postgres database. Two external partners, the card network and the wallet operator, integrate over signed HTTP calls, and the wallet operator confirms changes asynchronously with callbacks.</p>
 <p>6. Everything runs in Docker, and GitHub Actions starts the whole stack for every change.</p>
-<p>7. I built the API tests in Python with pytest and requests, and the UI tests in TypeScript with Playwright, both running in CI.”</p>
+<p>7. In my practice project I built the API tests in Python with pytest and requests, and the UI tests in TypeScript with Playwright, both running in CI.”</p>
 </blockquote>
 
 <h2>What to draw</h2>
-${figure({ svg: system(), caption: 'Draw it in this order: browser, web app, the five services, the database and message bus underneath, then the two partners on the right.' })}
+${walk({
+  id: 'draw-walk',
+  svg: systemWalk(),
+  steps: [
+    { title: 'Start with the customer', note: 'Draw the browser and the web app on the left, and say “the customer uses a web app with a thin server part”.' },
+    { title: 'Add the services', note: 'Draw a column of services and name each one’s job in a few words while you draw it.' },
+    { title: 'Add what they share', note: 'Draw the database and the message bus underneath, and say “each service owns its data and shares changes as events”.' },
+    { title: 'Add the partners', note: 'Draw the card network and the wallet company on the right, and say they are simulated in test.' },
+  ],
+  caption: 'Draw in this order, talking as you go. If you are short of time, the browser, web app, a column of services and the two partners are enough.',
+})}
 <p>Draw while you talk, in the same order as the answer. Keep the labels short. If you are short of time, the browser, web app, a column of services and the two partners are enough.</p>
 
 ${keyIdea('<p>Always finish by connecting the architecture to testing. “Because purchases reach the history through events, our tests wait for them” shows far more understanding than another box on the diagram.</p>')}
@@ -46,13 +56,32 @@ ${table(['They ask', 'The idea to get across'], [
   ['Where did the tests run?', 'Locally in Docker while writing them, on a fresh copy in CI for every change, and against a shared stage server. Addresses came from settings, so the same suite ran everywhere.'],
   ['Where does each service keep its data?', 'Its own database in one Postgres server, and it shares changes through five Kafka topics.'],
 ])}
-<p>Each of these has a longer model answer in the interview corners of the earlier lessons.</p>
+${checkYourself([
+  {
+    q: 'The interviewer asks: “What happens if the transactions service goes down?” Which answer shows the most understanding?',
+    options: ['“The app stops working.”', '“Purchases are still approved; the approval events wait on Kafka, and the history catches up when the service is back, so our tests wait for the purchase to appear.”', '“We restart it.”', '“That never happened.”'],
+    answer: 1,
+    why: '<p>It names the mechanism (events wait on the bus), the effect (history catches up later) and the testing consequence (wait, do not check once). The others are either wrong or say nothing about the design.</p>',
+  },
+  {
+    q: 'Where should your answer end?',
+    options: ['With the database', 'With the Docker set-up', 'With how you tested it, and why the design shaped your tests', 'With the list of ports'],
+    answer: 2,
+    why: '<p>An SDET interview is about testing. Ending with your tests, and with one way the architecture shaped them, turns a description into evidence that you understood it.</p>',
+  },
+])}
+
+${doIt({
+  task: '<p>Record yourself giving the two-minute answer on your phone, drawing on paper as you talk. Play it back once.</p>',
+  hint: '<p>Use the seven steps as a checklist while you listen.</p>',
+  answer: '<p>Listen for three things: you said what the business does in the first two sentences; you named how the services talk (direct calls and events); and you ended with your tests. If one is missing, record it again.</p>',
+})}
 
 <h2>Being honest about the project</h2>
 <p>If you are asked where the app comes from, say plainly that CardVault is a realistic demo banking application that you built a test framework for, to practise on something close to production. The depth of your answers is what convinces an interviewer, and you will have that depth.</p>
 
 ${interview({
-  say: `<p>The two-minute answer above is this lesson’s answer. Practise it until you can say it without notes, and draw the picture as you go.</p>`,
+  say: `<p>“In my practice project, CardVault is a bank’s card and wallet app: a Next.js web app with a backend-for-frontend, five Python banking services and a support assistant, each with its own Postgres database, sharing changes as Kafka events, with a card network and a wallet company as simulated partners. I tested business rules at the API level with pytest and key journeys with Playwright, all in CI.”</p>`,
   qa: [
     ['Which part of the system was hardest to test, and why?', '<p>The asynchronous parts, such as adding a card to the wallet, because the final result arrives later through a callback and an event. We handled it with polling helpers that wait for the expected status with a timeout, instead of fixed sleeps.</p>'],
     ['If you had to pick one service to test most, which would it be?', '<p>Cards, because it approves purchases and moves money: holds, settlements and available balances. Mistakes there cost real money. Then the wallet service, because its eligibility rules are the core business logic.</p>'],

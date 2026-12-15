@@ -185,3 +185,59 @@ export function labWalk() {
     + text(360, 162, 'answer or test output, streamed back', 't-sm t-muted'));
   return svg(W, H, 'Four steps. Your browser sends a request or a Run to this site. This site signs in to a lab helper on the stage server. The helper sends the request to CardVault, or runs the test against it. The answer or the test output comes back to your page.', b);
 }
+
+/** The whole system, built up in five steps for walk(): browser, web app, services, shared parts, partners. */
+export function systemWalk() {
+  const W = 900, H = 556;
+  const sx = 400, sw = 240, sh = 48;
+  const services = [
+    ['Login', 'auth-service'],
+    ['Cards', 'card-service'],
+    ['Profile', 'profile-service'],
+    ['Wallet', 'enrollment-service'],
+    ['Transactions', 'wallet-txn-service'],
+    ['Support assistant', 'agent-service'],
+  ];
+  const sy = (i) => 54 + i * 64;
+  let b = `<rect class="zone" x="176" y="14" width="486" height="528" rx="16"/>`
+    + text(196, 38, 'CardVault Bank: what you test', 't-sm t-accent', 'start');
+  b += at(1, box(20, 214, 120, 60, 'Browser', { kind: 'plain', sub: 'the customer' })
+    + box(196, 202, 150, 84, 'Web app', { kind: 'bank', sub: 'screens + BFF' })
+    + arrow([[140, 244], [192, 244]]));
+  b += at(2, services.map(([label, name], i) => {
+    const y = sy(i), cy = y + sh / 2;
+    return box(sx, y, sw, sh, label, { kind: 'bank', sub: name, cls: 't-md' })
+      + arrow([[346, 244], [372, 244], [372, cy], [sx - 4, cy]]);
+  }).join(''));
+  const bottom = sy(5) + sh;
+  b += at(3, `<path class="ln-faint" d="M${sx + 10} ${bottom + 18} H${sx + sw - 10}"/>`
+    + text(sx + sw / 2, bottom + 13, 'every service uses', 't-mono')
+    + box(sx, bottom + 30, 112, 52, 'Database', { kind: 'plain', cls: 't-md', sub: 'Postgres' })
+    + box(sx + 128, bottom + 30, 112, 52, 'Message bus', { kind: 'event', cls: 't-md', sub: 'Kafka' }));
+  const cardsY = sy(1) + sh / 2, walletY = sy(3) + sh / 2;
+  b += at(4, box(730, cardsY - 28, 150, 56, 'Card network', { kind: 'mock', cls: 't-md', sub: 'outside' })
+    + arrow([[730, cardsY], [sx + sw + 4, cardsY]])
+    + text(686, cardsY - 8, 'purchases', 't-sm')
+    + box(730, walletY - 28, 150, 56, 'Wallet company', { kind: 'mock', cls: 't-md', sub: 'outside' })
+    + arrow([[726, walletY], [sx + sw + 4, walletY]], 'ln', 'ah', { start: true })
+    + text(686, walletY - 8, 'enrol cards', 't-sm'));
+  return svg(W, H, 'The browser talks to the web app, which calls six backend services. The services share a database server and a message bus. The card network and the wallet company are outside the bank.', b);
+}
+
+/** Behind one screen: the browser asks the web app, the web app asks one service. */
+export function behindWalk() {
+  const W = 880, H = 230;
+  let b = '';
+  b += at(1, box(20, 40, 170, 64, 'Cards screen', { kind: 'plain', sub: 'in the browser' })
+    + arrow([[190, 60], [326, 60]])
+    + text(258, 50, 'GET /api/cards', 't-mono'));
+  b += at(2, box(330, 40, 190, 64, 'Web app (BFF)', { kind: 'bank', sub: 'adds the pass' })
+    + arrow([[520, 60], [656, 60]])
+    + text(588, 50, 'GET /v1/cards', 't-mono')
+    + text(588, 84, 'Bearer token', 't-sm t-muted'));
+  b += at(3, box(660, 40, 200, 64, 'Cards', { kind: 'bank', sub: 'card-service' })
+    + arrow([[760, 104], [760, 160], [105, 160], [105, 108]], 'ln-mock', 'ah-mock')
+    + text(430, 150, '200 + JSON: the cards, passed back unchanged', 't-sm t-muted'));
+  b += at(4, box(20, 176, 170, 40, 'Screen draws 4 cards', { kind: 'plain', cls: 't-sm' }));
+  return svg(W, H, 'Four steps. The Cards screen asks the web app for /api/cards. The web app adds the customer’s pass and asks the Cards service for /v1/cards. Cards answers 200 with JSON, which the web app passes back unchanged. The screen draws the cards.', b);
+}
