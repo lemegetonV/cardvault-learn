@@ -35,7 +35,7 @@ ${walk({
     },
     {
       title: 'Unreadable events go to the DLQ',
-      note: 'If an event fails schema checks or has an unknown envelope version, the consumer retries three times and then moves it to the dead-letter queue (`enrollment.dlq` or `wallet.txn.dlq`) so healthy events are not blocked.',
+      note: 'Before acting, the consumer checks the event has the agreed shape: the right fields, each of the right kind (its **schema**). If an event fails that check or has an unknown envelope version, the consumer retries three times and then moves it to the dead-letter queue (`enrollment.dlq` or `wallet.txn.dlq`) so healthy events are not blocked.',
     },
   ],
   caption: 'Green is CardVault Bank, gold is Kafka, plain is the consumer’s database, and red is the dead-letter queue.',
@@ -64,7 +64,7 @@ ${code({ lang: 'json', title: 'An event on card.lifecycle', src: `
   }
 }` })}
 ${table(['Envelope field', 'What it is for'], [
-  ['`event_id`', 'Unique UUID for this event. Consumers check it to ignore duplicates.'],
+  ['`event_id`', 'A unique ID for this event, a UUID: a long random string such as `3f2a…` that is never repeated. Consumers check it to ignore duplicates.'],
   ['`event_type`', 'The topic name, such as `card.lifecycle` or `txn.cleared`.'],
   ['`version`', 'Schema version of the envelope (currently `1`).'],
   ['`occurred_at`', 'When the event happened, in UTC.'],

@@ -3,7 +3,7 @@ import { codeWalk, predict, doIt } from '../../src/blocks.mjs';
 
 export default {
   minutes: 8,
-  lede: 'Each CardVault service gets one small class in the api/ folder. A test asks the class to make a call, and the class builds the address, headers and body. This page reads the Cards client one line at a time, using the class ideas from the last page.',
+  lede: 'Each CardVault service gets one small class in the api/ folder. A test asks the class to make a call, and the class builds the address, headers and body. This page reads the Cards client one line at a time, using the class ideas from Python: classes in ten minutes.',
   body: `
 <h2>Why a client class</h2>
 <p>Without one, every test that lists cards would build the address, add the token header and set a timeout itself. Fifty tests later, the Cards path changes, and fifty tests break. The client class keeps each call in exactly one place, so tests say <em>what</em> they do, such as <code>CardsApi(token).close(card_id)</code>, and never <em>how</em>.</p>

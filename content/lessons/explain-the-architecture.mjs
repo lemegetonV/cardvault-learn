@@ -29,6 +29,17 @@ export default {
 <p>6. Everything runs in Docker, and GitHub Actions starts the whole stack for every change.</p>
 <p>7. In my practice project I built the API tests in Python with pytest and requests, and the UI tests in TypeScript with Playwright, both running in CI.”</p>
 </blockquote>
+<p>Some names in this answer are only taught later. You should still know what each one is before you say it:</p>
+${table(['Name', 'What it is', 'Where you meet it'], [
+  ['Next.js', 'A popular framework for building web apps; the screens and the BFF are built with it', 'The system at a glance'],
+  ['REST', 'A common style for direct calls: each thing has an address, and the kind of request says what to do with it', 'The system at a glance; A request and its answer'],
+  ['Kafka', 'The message bus that carries events between services', 'Events: how services tell each other'],
+  ['Postgres', 'The database server where each service keeps its data', 'Where the data lives'],
+  ['Docker', 'A tool that runs each program in its own sealed box, a container, the same on every computer', 'CardVault on your laptop'],
+  ['CI, GitHub Actions', 'CI (continuous integration) is a server that runs the tests on every change. GitHub Actions is the CI service CardVault uses', 'Running in CI'],
+  ['pytest, requests', 'Python tools: pytest runs the tests, requests sends the API calls', 'Your first test'],
+  ['Playwright', 'A tool that drives a real browser for UI tests, written here in TypeScript', 'What Playwright is'],
+])}
 
 <h2>What to draw</h2>
 ${walk({
@@ -85,7 +96,7 @@ ${interview({
   qa: [
     ['Which part of the system was hardest to test, and why?', '<p>The asynchronous parts, such as adding a card to the wallet, because the final result arrives later through a callback and an event. We handled it with polling helpers that wait for the expected status with a timeout, instead of fixed sleeps.</p>'],
     ['If you had to pick one service to test most, which would it be?', '<p>Cards, because it approves purchases and moves money: holds, settlements and available balances. Mistakes there cost real money. Then the wallet service, because its eligibility rules are the core business logic.</p>'],
-    ['How would you scale this system?', '<p>Each service can run several copies behind a load balancer because they are separate. Kafka lets several consumers share the work. As a tester, I would then add performance tests and check behaviour while copies start and stop.</p>'],
+    ['How would you scale this system?', '<p>Each service can run several copies behind a load balancer, a small server that shares incoming requests between the copies, because they are separate. Kafka lets several consumers share the work. As a tester, I would then add performance tests and check behaviour while copies start and stop.</p>'],
   ],
 })}
 `,

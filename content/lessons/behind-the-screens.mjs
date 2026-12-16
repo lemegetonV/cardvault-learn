@@ -18,7 +18,7 @@ ${walk({
   steps: [
     { title: 'The screen asks the web app', note: 'The Cards screen runs in the browser. It asks its own web app for `/api/cards`. Every address the browser uses starts with `/api/`.' },
     { title: 'The web app adds the pass and asks Cards', note: 'The web app’s server part, the BFF, takes the customer’s pass, called a token, from a locked cookie that the page’s own code cannot read, puts it on the request and asks the Cards service for `/v1/cards`. Service addresses start with `/v1/`.' },
-    { title: 'Cards answers', note: 'Cards answers `200` with the customer’s cards as JSON. The web app passes the answer back unchanged, status and all.' },
+    { title: 'Cards answers', note: 'Cards answers with the status `200`, which means OK, and the customer’s cards as ' + w('json', 'JSON') + ', data written as text. The web app passes the answer back unchanged, status and all.' },
     { title: 'The screen draws it', note: 'The screen turns the JSON into the card list you saw in the tour. If Cards had answered with an error, the screen would show that error.' },
   ],
   caption: 'The browser never talks to a service directly. It keeps the token only in a locked cookie that page code cannot read.',
@@ -61,7 +61,19 @@ ${tryIt({ title: 'Try it: the data behind each screen', requests: [
   { label: 'Profile screen', method: 'GET', service: 'profile', path: '/v1/profile', headers: auth },
 ], foot: 'Amounts are in cents: <code>500000</code> is $5,000.00.' })}
 
-${testerEye('<p>When a screen looks wrong, open the browser’s developer tools, find the <code>/api/</code> call in the Network tab and read its answer. If the answer is wrong, the bug is in the service; if the answer is right, the bug is in the screen.</p>')}
+<h2 id="status-codes">Status codes you will see</h2>
+<p>Every answer starts with a three-digit ${w('status code')} that says how the request went. The next pages, which follow a customer through CardVault, use six of them. You only need the idea here; Part 3 tests them one by one.</p>
+${table(['Code', 'Name', 'In CardVault it means'], [
+  ['`200`', 'OK', 'It worked, and the answer holds the data, such as alice’s cards.'],
+  ['`202`', 'Accepted', 'The request was taken, but the work finishes later in the background, such as adding a card to the wallet.'],
+  ['`401`', 'Unauthorized', 'The caller is not signed in: no pass, or a pass that is wrong or too old.'],
+  ['`404`', 'Not Found', 'There is no such thing, or it belongs to another customer.'],
+  ['`409`', 'Conflict', 'The request clashes with how things are now, such as opening a second dispute on the same purchase.'],
+  ['`422`', 'Unprocessable Content', 'The request breaks a rule or has bad input, such as a prepaid card that cannot join the wallet.'],
+])}
+<p>Codes starting with 2 mean it worked, 4 means the request was refused, and 5 means the service itself failed. An error answer also carries a short ${w('error code', 'error code')} in its body, such as <code>CARD_INELIGIBLE</code>, which says exactly why.</p>
+
+${testerEye('<p>When a screen looks wrong, open the browser’s developer tools (right-click the page and choose <b>Inspect</b>, then the <b>Network</b> tab), find the <code>/api/</code> call there and read its answer. If the answer is wrong, the bug is in the service; if the answer is right, the bug is in the screen.</p>')}
 
 ${checkYourself([
   {

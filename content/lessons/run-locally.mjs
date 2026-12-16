@@ -19,7 +19,7 @@ ${terminal([
 <p>In the block above, <code>make up</code>’s long Docker build and health-check lines are summarised in one line, and <code>make seed</code>’s middle service lines are shortened with <code>…</code>. Behind the scenes, <code>make up</code> copies <code>.env.example</code> to <code>.env</code> (your local settings) and runs <code>docker compose up -d --build --wait</code>. The first run takes a few minutes while images build; later runs finish in seconds. <code>make seed</code> loads the ${w('demo data')} customers <code>alice</code>, <code>bob</code>, <code>charlie</code> and <code>dana</code> with their cards, wallets and purchases.</p>
 
 <h2>Where everything is</h2>
-<p>Once <code>make seed</code> finishes, every part of CardVault is reachable on <code>localhost</code>:</p>
+<p>Once <code>make seed</code> finishes, every part of CardVault is reachable on <code>localhost</code>, which is the name of your own computer. The number after the colon is the <strong>port</strong>: each program listens on its own numbered door, so <code>localhost:3000</code> is the web app and <code>localhost:8001</code> is Login.</p>
 ${table(['Address', 'What you get'], [
   ['`http://localhost:3000`', 'The web app. Sign in as `alice` with `CardVault-Demo-1`.'],
   ['`http://localhost:8001/docs` to `8006/docs`', 'Interactive API pages for Login, Cards, Wallet, Transactions, Profile and Support assistant, in that order.'],
@@ -34,7 +34,7 @@ ${shot({ src: 'swagger-wallet.png', alt: 'Swagger UI for the CardVault enrollmen
 <h2>Everyday commands</h2>
 ${table(['Command', 'What it does'], [
   ['`make reset`', 'Puts every service back to the starting demo data. Run it before a test session you want to trust.'],
-  ['`make down`', 'Stops the containers and frees memory, while keeping the saved data volumes.'],
+  ['`make down`', 'Stops the containers and frees memory, while keeping the saved data volumes (the folders on disk where containers keep their data).'],
   ['`make clean`', 'Stops the containers and deletes the data volumes too.'],
   ['`make logs`', 'Streams logs from every container; stop with Control + C.'],
   ['`docker compose ps`', 'Lists every container and whether it is healthy.'],
@@ -69,7 +69,7 @@ ${checkYourself([
 ${doIt({
   task: '<p>When Docker Desktop is running on your laptop, open Terminal in <code>cardvault</code>, run <code>make up</code> then <code>make seed</code>, open <code>http://localhost:3000</code>, and sign in as <code>alice</code> with <code>CardVault-Demo-1</code>. Afterwards run <code>make down</code> to stop the containers.</p>',
   hint: '<p>If <code>http://localhost:3000</code> does not load straight away, run <code>docker compose ps</code> and check every container shows <code>healthy</code>. You can skip starting Docker for now if you prefer to keep using the live lab on stage first.</p>',
-  answer: '<p><code>http://localhost:3000</code> loads the CardVault Sign in screen, and signing in as <code>alice</code> opens her Cards screen with cards ending in <code>4417</code>, <code>2045</code>, <code>7380</code> and <code>5521</code>. Opening <code>http://localhost:8003/docs</code> shows the Wallet API page. After <code>make down</code>, <code>http://localhost:3000</code> stops answering until you run <code>make up</code> again.</p>',
+  answer: '<p><code>http://localhost:3000</code> loads the CardVault Sign in screen, and signing in as <code>alice</code> opens her Wallet screen with her cards ending in <code>4417</code>, <code>2045</code>, <code>7380</code> and <code>5521</code>. Opening <code>http://localhost:8003/docs</code> shows the Wallet API page. After <code>make down</code>, <code>http://localhost:3000</code> stops answering until you run <code>make up</code> again.</p>',
 })}
 
 ${interview({

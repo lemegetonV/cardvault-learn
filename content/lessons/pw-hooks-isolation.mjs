@@ -12,7 +12,7 @@ ${table(['Hook', 'Runs', 'Typical use'], [
   ['`test.beforeAll`', 'Once per worker, before the first test in the file or group (again if a failure starts a new worker)', 'A check or set-up shared by all the tests, with no browser page'],
   ['`test.beforeEach`', 'Before every test', 'Sign in, open the page under test'],
   ['`test.afterEach`', 'After every test, even a failed one', 'Clean up something the test made outside the browser'],
-  ['`test.afterAll`', 'Once, after the last test', 'Clean up what beforeAll made'],
+  ['`test.afterAll`', 'Once per worker, after the last test in the file or group', 'Clean up what beforeAll made'],
 ])}
 
 <h3>Try it small: the order of hooks</h3>
@@ -138,7 +138,7 @@ ${checkYourself([
     q: 'Why can `beforeAll` ask for `request` but not for `page`?',
     options: ['It is a bug', 'A page belongs to a single test, and beforeAll runs before any test has one', 'request is faster', 'page needs a password'],
     answer: 1,
-    why: '<p>Pages and contexts are created per test. beforeAll runs once for the file, outside any test, so only worker-level things make sense there, such as <code>browser</code>, or an API context made with <code>playwright.request.newContext()</code>. Even <code>request</code> is made per test.</p>',
+    why: '<p>beforeAll runs once, outside any test. Playwright refuses <code>page</code> and <code>context</code> there, because each belongs to one test. <code>request</code> works because Playwright makes a short-lived one just for the hook and closes it afterwards.</p>',
   },
   {
     q: 'A hook is written inside `test.describe(\'signed in as alice\', ...)`. Which tests does it run for?',

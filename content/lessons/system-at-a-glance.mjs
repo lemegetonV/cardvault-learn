@@ -15,7 +15,7 @@ ${walk({
   id: 'system-walk',
   svg: systemWalk(),
   steps: [
-    { title: 'The browser and the web app', note: 'The customer uses a **browser**, which loads the **web app**: the screens from the tour. The web app also has a small server part, the **BFF** (backend for frontend). The browser only ever talks to the BFF, which keeps the customer’s sign-in safe and passes each request on.' },
+    { title: 'The browser and the web app', note: 'The customer uses a **browser**, which loads the **web app**: the screens from the tour. It is built with **Next.js**, a popular framework for web apps. The web app also has a small server part, the **BFF** (backend for frontend). The browser only ever talks to the BFF, which keeps the customer’s sign-in safe and passes each request on.' },
     { title: 'Six services', note: 'Behind the web app are six **services**: small, separate programs, each with one job and its own way in. Login, Cards, Profile, Wallet and Transactions are the bank. The sixth is the **support assistant** behind the chat window.' },
     { title: 'A database and a message bus', note: 'Every service keeps its own data in the **database** server, and no service reads another’s data. Services announce changes, such as “this card was reported lost”, on the **message bus**.' },
     { title: 'Two outside companies', note: 'Cards answers the **card network**, which asks the bank to approve each purchase. Wallet asks the **wallet company** to add, pause or remove cards, and the wallet company calls back to confirm.' },
@@ -38,7 +38,7 @@ ${mixUp('<p>“The web app decides whether a card may join the wallet.” It doe
 
 <h2>Two ways services talk</h2>
 ${figure({ svg: twoWays(), caption: 'Top: a direct call. Bottom: an event on the message bus.' })}
-<p>A <strong>direct call</strong> is a question with an answer: the web app asks Cards for alice’s cards and waits. Screens use direct calls, because they need their data now.</p>
+<p>A <strong>direct call</strong> is a question with an answer: the web app asks Cards for alice’s cards and waits. Screens use direct calls, because they need their data now. CardVault’s direct calls follow a common style called <strong>REST</strong>: each thing has an address, such as <code>/v1/cards</code>, and the kind of request says what to do with it, such as get it or change it.</p>
 <p>An ${w('event')} is an announcement. When Cards approves a purchase, it does not call Transactions and wait. It announces “this purchase was approved” on the message bus, and Transactions adds it to the customer’s list a moment later. Events keep services independent: Cards can approve purchases even while Transactions is restarting. The cost is that the result appears a moment later.</p>
 ${predict('Transactions is down for one minute. A customer pays with a wallet card during that minute. What happens to the purchase?', '<p>It is still approved, because Cards does not wait for Transactions. The announcement stays on the message bus, and when Transactions comes back it picks it up, so the purchase appears in the list late but is not lost.</p>')}
 ${testerEye('<p>Because events arrive a moment later, a test that checks the transactions list once, straight after a purchase, can fail when nothing is wrong. Good tests wait for the purchase to appear, with a time limit.</p>')}
@@ -64,7 +64,7 @@ ${checkYourself([
 ${doIt({
   task: '<p>Close this page and draw the system on paper from memory: browser, web app, six services, database, message bus, two outside companies. Then press <b>Start again</b> above and compare.</p>',
   hint: '<p>Draw it left to right, the way a click travels: customer, web app, services, then what the services use, then who is outside.</p>',
-  answer: '<p>Check three things: the browser only touches the web app; the two outside companies connect to Cards and Wallet, not to the web app; and the database and message bus sit under all the services. If those three are right, the drawing is right.</p>',
+  answer: '<p>Check three things: the browser only touches the web app; the two outside companies connect to Cards and Wallet, not to the web app; and the database and message bus sit under the services. If those three are right, the drawing is right.</p>',
 })}
 
 ${interview({

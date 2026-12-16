@@ -9,6 +9,7 @@ export default {
 <h2>Why this journey is different</h2>
 <p>Logging in finishes in one round trip: you send a password and get a token straight back. Adding a card cannot work that way, because an outside wallet company has to register the card and issue a wallet token.</p>
 <p>That outside call can be slow or briefly unavailable. Instead of making the screen hang, CardVault answers straight away with <code>PENDING</code> and finishes when the wallet company sends a ${w('callback')}. A journey that finishes later is ${w('asynchronous')}.</p>
+<p>The answers on this page are status codes such as <code>202</code>, <code>409</code> and <code>422</code>. If they are new, read <a href="/learn/behind-the-screens/#status-codes">Status codes you will see</a> first; it takes a minute.</p>
 
 <h2>Six steps from the button to ENROLLED</h2>
 <p>Press <b>Start</b> to follow a card from the Wallet screen to ready for checkout. Watch how the web app uses ${w('polling')} and how Wallet announces an ${w('event')} for the Cards service.</p>

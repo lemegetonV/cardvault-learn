@@ -45,7 +45,7 @@ but CARD_URL is still: http://localhost:8002`,
 <p>The last line is the important one. <code>CARD_URL</code> was read once, when the line ran, and does not follow later changes. The suite’s <code>config.py</code> works the same way: it reads every value once, when pytest first imports it. So environment variables must be set <strong>before</strong> you start pytest, never halfway through a run.</p>
 
 <h2>How the rest of the suite uses it</h2>
-<p>Other files import the module and read its values. The Cards client, for example, starts like this:</p>
+<p>Other files import the module and read its values. The Cards client, a class like the pretend one in <a href="/learn/py-classes/">Python: classes in ten minutes</a>, starts like this:</p>
 ${code({ title: 'tests/api/api/cards_api.py', src: `
 import config
 

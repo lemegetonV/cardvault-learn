@@ -121,8 +121,8 @@ const parts = [
         blurb: 'The folder map first, then each file and why it exists.',
         lessons: [
           ['py-framework-map', 'The framework map', true],
-          ['py-config', 'Config: where URLs and users live', true],
           ['py-classes', 'Python: classes in ten minutes', true],
+          ['py-config', 'Config: where addresses and settings live', true],
           ['py-api-clients', 'API client classes', true],
           ['py-request-extras', 'Forms, files and downloads', true],
           ['py-logging', 'Logging every request and response', true],
