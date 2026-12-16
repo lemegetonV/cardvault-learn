@@ -66,7 +66,7 @@ ${doIt({
 })}
 
 ${interview({
-  say: `<p>“My practice project had a small lab service on the stage server, so the course pages could send real customer requests and run the real test suites against stage without exposing any test tools publicly. The site added the credentials server-side. Read-only checks used a shared demo customer, and anything that changed data created its own fresh customer.”</p>`,
+  say: `<p>“In my practice project there was a small lab service on the stage server, so the course pages could send real customer requests and run the real test suites against stage without exposing any test tools publicly. The site added the credentials server-side. Read-only checks used a shared demo customer, and anything that changed data created its own fresh customer.”</p>`,
   qa: [
     ['Why not let tests use the shared demo customer for everything?', '<p>A test that changes shared data breaks the starting point for everyone else, and for other tests. A fresh customer per test keeps tests independent.</p>'],
     ['How did you keep credentials out of the browser?', '<p>A small server in front, here a Cloudflare Worker, added them on the way through. The page only ever talks to that server.</p>'],

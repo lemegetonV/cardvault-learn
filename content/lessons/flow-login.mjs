@@ -40,26 +40,22 @@ ${walk({
     },
     {
       title: 'Cards checks the signature locally',
-      note: 'Cards verifies the JWT’s signature and expiry itself using Login’s cached public key (`/.well-known/jwks.json`), with no extra call to Login. It reads `customer_id` from the token and returns `200` with only alice’s cards.',
+      note: 'Login signs every token with a **private key** that only Login has. It publishes the matching **public key** at `/.well-known/jwks.json`: that key can check a signature but cannot make one. Cards keeps a copy and checks the token’s signature and expiry itself, with no extra call to Login. It reads `customer_id` from the token and returns `200` with only alice’s cards.',
     },
   ],
   caption: 'Green is CardVault Bank; plain boxes are the customer’s browser. Dashed arrows are replies or cached public keys.',
 })}
 
 <h2>What each request returns</h2>
-<p>As a tester, these are the exact ${w('status code', 'status codes')} and ${w('error code', 'error codes')} you check on sign-in, refresh and protected endpoints:</p>
+<p>As a tester, these are the answers you check first. The codes are the ones from <a href="/learn/behind-the-screens/#status-codes">Status codes you will see</a>, plus <code>423</code>, Locked:</p>
 ${table(['Situation', 'Status', 'Error code'], [
   ['Correct username and password on `POST /v1/auth/login`', '`200`', 'Returns `access_token` (`900` s) and `refresh_token` (`604800` s)'],
   ['Wrong password or unknown username', '`401`', '`INVALID_CREDENTIALS`'],
-  ['Empty username or password', '`422`', '`VALIDATION_ERROR`'],
   ['Sixth attempt while locked (after 5 failures)', '`423`', '`ACCOUNT_LOCKED`'],
-  ['Protected call with no `Authorization` header', '`401`', '`UNAUTHORIZED`'],
-  ['Made-up or altered access token', '`401`', '`TOKEN_INVALID`'],
-  ['Expired access token (at or after 900 s)', '`401`', '`TOKEN_EXPIRED`'],
-  ['Old refresh token sent a second time to `POST /v1/auth/refresh`', '`401`', '`REFRESH_TOKEN_REUSED`'],
   ['Another customer’s card on `GET /v1/cards/{card_id}`', '`404`', '`CARD_NOT_FOUND`'],
 ])}
-<p>A ${w('refresh token')} lasts 604800 seconds (7 days) and rotates on every use. At 14 minutes (60 seconds left), the web app warns alice and offers <strong>Stay signed in</strong>, which calls the BFF’s <code>/api/auth/refresh</code>, passed on as <code>POST /v1/auth/refresh</code>. Reusing an old refresh token revokes the whole session family. Logging out goes the same way to <code>POST /v1/auth/logout</code>, which returns <code>204</code>.</p>
+<p>Missing, made-up, expired and reused tokens each have their own answer too. <a href="/learn/py-auth/">Authentication and authorisation</a> tests them one by one.</p>
+<p>A ${w('refresh token')} lasts 604800 seconds (7 days) and rotates on every use. At 14 minutes (60 seconds left), the web app warns alice and offers <strong>Stay signed in</strong>, which calls the BFF’s <code>/api/auth/refresh</code>, passed on as <code>POST /v1/auth/refresh</code>. Each new refresh token belongs to the same sign-in, and Login treats every token from that sign-in as one group, a token family. Reusing an old refresh token cancels the whole family, so the customer must sign in again. Logging out goes the same way to <code>POST /v1/auth/logout</code>, which returns <code>204</code>, No Content: it worked, with nothing to send back.</p>
 ${mixUp('<p>“Asking for bob’s card with alice’s token returns <code>403 Forbidden</code>.” In CardVault it returns <code>404 CARD_NOT_FOUND</code>, the same answer as a card that does not exist, so nobody can probe card IDs.</p>')}
 
 <h2>Try it small: the token clock</h2>

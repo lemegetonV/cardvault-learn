@@ -29,7 +29,7 @@ ${walk({
 
 <h2>Try it small</h2>
 <p>This file is a complete test. To run anywhere, even in this page, it talks to a pretend Login service: a function that answers the way the real one does, with a status code and a body. The test itself is what matters. It has two parts, separated by a blank line: <strong>act</strong> (send the request) and <strong>assert</strong> (check the answer).</p>
-<p>One new piece of Python: <code>assert</code> followed by something that is true or false. <code>==</code> asks “is this equal to that?”. <code>response["body"]["token_type"]</code> reads a value inside a value: first the body, then the token type in it.</p>
+<p>The Python here is all from the basics pages. <code>assert</code> and <code>==</code> are from <a href="/learn/py-decisions-functions/">Decisions, loops and functions</a>: the test stops with an error if the comparison is false. <code>response["body"]["token_type"]</code> reads a value inside a value, as in <a href="/learn/py-lists-dicts/">Lists and dictionaries</a>: first the body, then the token type in it.</p>
 ${runPy({
   file: 'test_login_toy.py',
   pytest: '-v --no-header test_login_toy.py',

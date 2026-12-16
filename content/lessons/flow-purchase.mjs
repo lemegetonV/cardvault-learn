@@ -8,6 +8,7 @@ export default {
   body: `
 <h2>Approve now, clear later</h2>
 <p>When alice taps a wallet card at a shop, the money does not leave her account straight away. First comes ${w('authorisation')}: the bank says <code>APPROVED</code> or <code>DECLINED</code> in milliseconds and puts a ${w('hold')} on the amount.</p>
+<p>The answers on this page use status codes such as <code>200</code> and <code>422</code>; <a href="/learn/behind-the-screens/#status-codes">Status codes you will see</a> explains them.</p>
 <p>Later, the card network sends a clearing record. Usually that is ${w('settlement')}, which turns the hold into a real charge (sometimes for a slightly different amount, like a tip or fuel). It can also be a reversal before settling, or a refund afterwards.</p>
 
 <h2>Six steps from checkout to your list</h2>
@@ -22,7 +23,7 @@ ${walk({
     },
     {
       title: 'Cards checks the rules and holds $25.00',
-      note: 'Cards checks in order: `CARD_LOST`, `CARD_CLOSED`, `CARD_EXPIRED`, `TOKEN_MISMATCH`, `TOKEN_INACTIVE` and `INSUFFICIENT_FUNDS`. If all pass, it creates a hold, lowers `available` by `2500`, and replies `200` with `decision: "APPROVED"`.',
+      note: 'Cards checks in order, and declines at the first problem: the card is lost (`CARD_LOST`), closed (`CARD_CLOSED`) or expired (`CARD_EXPIRED`); the wallet token does not belong to this card (`TOKEN_MISMATCH`) or is not active in the wallet (`TOKEN_INACTIVE`); or there is not enough money available (`INSUFFICIENT_FUNDS`). If all pass, it creates a hold, lowers `available` by `2500`, and replies `200` with `decision: "APPROVED"`.',
     },
     {
       title: 'Cards announces the decision',
@@ -58,7 +59,7 @@ ${table(['What happened', 'Effect on available money', 'Status'], [
 ${mixUp('<p>“A declined purchase returns HTTP <code>400</code> or <code>402</code>.” Not on the card network call: <code>POST /internal/v1/authorizations</code> returns HTTP <code>200</code> with <code>decision: "DECLINED"</code> and a <code>decline_code</code> such as <code>INSUFFICIENT_FUNDS</code> or <code>CARD_LOST</code>.</p>')}
 
 <h2>Try it small: folding purchase events</h2>
-<p>Because <code>auth.decided</code> and <code>txn.cleared</code> travel on two different topics, a clearing event can arrive before its approval event. This Python code copies CardVault’s exact <code>derive_status</code> rules from <code>wallet-txn-service</code>. Press <b>Run</b> to see all six examples.</p>
+<p>A ${w('topic')} is one named channel on the message bus; Events: how services tell each other shows them in detail. Because <code>auth.decided</code> and <code>txn.cleared</code> travel on two different topics, a clearing event can arrive before its approval event. This Python code copies CardVault’s exact <code>derive_status</code> rules from <code>wallet-txn-service</code>. Press <b>Run</b> to see all six examples.</p>
 ${runPy({
   file: 'purchase_status.py',
   output: `Coffee (hold only)       -> AUTHORIZED

@@ -8,7 +8,7 @@ export default {
   body: `
 <h2>Why teams have a stage</h2>
 <p>Testing only on your own laptop has a gap: your laptop is not where customers will use the app. So teams also put the app on a shared server that looks like the real one but holds only test data. It goes by many names: ${w('stage')}, staging, QA or pre-production. Everyone tests the same version there, and it is the last stop before real customers.</p>
-<p>CardVault’s stage is one server that runs the same programs as a local copy. A web server called <strong>Caddy</strong> sits in front of them. It gives every address a secure <code>https://</code> link and lets through only the parts that are meant to be public.</p>
+<p>CardVault’s stage is one server that runs the same programs as a local copy. A web server called <strong>Caddy</strong> sits in front of them. A server in that position is called a <strong>reverse proxy</strong>: every visitor talks to it, and it passes each request on to the right program behind it. It gives every address a secure <code>https://</code> link and lets through only the parts that are meant to be public.</p>
 ${figure({ svg: stageMap(), caption: 'Only Caddy can be reached from the internet. It passes each address on to one part of CardVault and refuses everything else.' })}
 
 <h2>The public addresses</h2>

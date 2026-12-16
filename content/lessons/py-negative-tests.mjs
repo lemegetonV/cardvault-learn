@@ -104,10 +104,10 @@ ${testerEye('<p>When you find a negative case, ask what the requirement says sho
 
 ${checkYourself([
   {
-    q: 'A card has 5,000 cents available. Which pair of purchases tests the limit on both sides?',
-    options: ['4,000 and 6,000', '5,000 and 5,001', '0 and 5,000', '1 and 10,000'],
+    q: 'A test reports a closed card lost and gets `409 INVALID_STATE_TRANSITION`, as the contract says. What else should it check?',
+    options: ['Nothing, the status and error code are enough', 'That the card is still CLOSED when read back', 'That the response took under a second', 'That alice’s cards are unchanged'],
     answer: 1,
-    why: '<p>Exactly the available amount should be approved and one cent more declined, so a mistake such as <code>&lt;</code> written instead of <code>&lt;=</code> fails one of them. 4,000 and 6,000 are both far from the edge and would pass with that mistake.</p>',
+    why: '<p>A refusal must change nothing. Reading the card back proves it did not quietly become LOST. alice’s cards are not involved, because the test used its own customer, and speed is a separate check.</p>',
   },
   {
     q: 'Which test proves a declined purchase is harmless?',
