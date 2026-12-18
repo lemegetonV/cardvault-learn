@@ -111,7 +111,7 @@ ${terminal([['pytest tests/test_fail_demo.py --tb=short', `E   assert 422 == 200
 05:59:29   got:  {"error_code":"VALIDATION_ERROR","message":"Request validation failed",
            "correlation_id":"5373e472-...","details":[{"loc":["body","phone"],
            "msg":"Value error, phone must be E.164, e.g. +15550100101",...}]}`]], 'Terminal, with logging (shortened)')}
-<p>Reading from the bottom: the phone number was refused because it has spaces. The service wants the compact international form, <code>+447700900123</code>. So the test data is wrong, not the app. One run, no guessing. The same lines appear in the HTML report from <a href="/learn/py-reports/">Reports</a>, under the failed test.</p>
+<p>Reading from the bottom: the phone number was refused because it has spaces. The service wants the compact international form, <code>+447700900123</code>. So the test data is wrong, not the app. One run, no guessing. The same lines appear in the HTML report, under the failed test, as <a href="/learn/py-reports/">Reports</a> shows later.</p>
 
 <h2>Never log a secret</h2>
 <p>Logs are copied into CI artifacts, shared in bug reports and kept for weeks. A token in a log works for anyone who reads it. So the hook passes every body through <code>hide_secrets</code>:</p>

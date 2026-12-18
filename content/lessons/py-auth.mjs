@@ -13,7 +13,7 @@ ${table(['', 'Authentication', 'Authorisation'], [
 ])}
 
 <h2>Access and refresh tokens</h2>
-<p>Logging in returns two tokens. The <strong>access token</strong> goes in the <code>Authorization</code> header of every call and lasts 15 minutes. The <strong>refresh token</strong> is used only to get a new access token, and lasts 7 days. A short-lived access token limits the damage if one leaks; the refresh token saves the customer from typing their password every 15 minutes.</p>
+<p>You met these tokens in <a href="/learn/flow-login/">Logging in</a>; this page tests them. Logging in returns two tokens. The <strong>access token</strong> goes in the <code>Authorization</code> header of every call and lasts 15 minutes. The <strong>refresh token</strong> is used only to get a new access token, and lasts 7 days. A short-lived access token limits the damage if one leaks; the refresh token saves the customer from typing their password every 15 minutes.</p>
 <p>CardVault’s access token is a <strong>JWT</strong> (JSON Web Token): three parts separated by dots. The first two are readable JSON, saying who the token is for and when it expires. The third is a <strong>signature</strong> that only the Login service can make, so no one can change the first two parts without being caught.</p>
 
 <h3>Try it small: what is inside a JWT</h3>

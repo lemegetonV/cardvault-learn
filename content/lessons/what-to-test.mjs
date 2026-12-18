@@ -85,7 +85,7 @@ ${interview({
   qa: [
     ['How would you test the add-to-wallet feature?', '<p>At API level: one test per eligibility rule plus a passing card, the 202 and PENDING answer, then wait for ENROLLED, plus remove and opt out. Cross-service: report the card lost and check it is paused. At UI level: add a card and see the badge go from PENDING to ENROLLED, and check that an ineligible card shows its reason and has no Add button.</p>'],
     ['Why not test everything through the UI?', '<p>UI tests are slow and fragile: a changed button label can break them even when the feature works. Testing every business rule that way would make the suite slow and unreliable. The API is where the rules are, so that is where most rule tests go.</p>'],
-    ['How do you decide what to automate?', '<p>Automate what is run often, is stable, and is high risk: regression checks for money, security and core flows. Keep exploratory testing for new features and things that need human judgement, such as layout and wording.</p>'],
+    ['How do you decide what to automate?', '<p>Automate what is run often, is stable, and is high risk: regression checks (tests that prove what worked before still works) for money, security and core flows. Keep exploratory testing, where a person tries the product freely to find surprises, for new features and things that need human judgement, such as layout and wording.</p>'],
   ],
 })}
 `,

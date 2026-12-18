@@ -10,7 +10,7 @@ export default {
   body: `
 <h2>Basics</h2>
 ${q('What is Playwright, and how is it different from Selenium?', '<p>A library and test runner from Microsoft that drives Chromium, Firefox and WebKit. It talks to browsers over a direct protocol, waits automatically before actions, has web-first assertions that retry, and includes fixtures, parallel runs, tracing and reports. Selenium uses the WebDriver standard and needs more of that built around it.</p>', 'pw-what-is-playwright', 'What Playwright is')}
-${q('What are browser, context and page?', '<p>A browser is one running browser process. A context is a fresh, separate profile inside it, with its own cookies and storage, like an incognito window. A page is a tab in a context. Each test gets its own context, which is what keeps tests isolated.</p>', 'pw-hooks-isolation', 'Hooks and test isolation')}
+${q('What are browser, context and page?', '<p>A browser is one running browser process. A context is a fresh, separate profile inside it, with its own cookies and storage, like an incognito window. A page is a tab in a context. Each test gets its own context, which is what keeps tests isolated.</p>', 'pw-what-is-playwright', 'What Playwright is')}
 ${q('Why does almost every Playwright call need await?', '<p>Each call talks to the browser and takes time, so it returns a promise. <code>await</code> waits for it to finish before the next line. A missing <code>await</code> lets the test run ahead and fail in confusing ways.</p>', 'pw-async-await', 'async and await')}
 
 <h2>Locators, actions and waiting</h2>

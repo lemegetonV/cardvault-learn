@@ -91,7 +91,7 @@ ${code({ title: 'tests/api/tests/test_login.py', src: `
     unknown_username = f"nobody-{uuid.uuid4().hex[:8]}"
     response = AuthApi().login(unknown_username, "not-the-password")
 ` })}
-<p>The idempotency tests use the same idea: a new random key every run, because the app remembers keys it has seen.</p>
+<p>The idempotency tests, which <a href="/learn/py-api-behaviours/">Pages and safe retries</a> covers later, use the same idea: a new random key every run, because the app remembers keys it has seen.</p>
 ${predict('A teammate says “the login test is flaky, it fails every few days”. What do you check first?', '<p>Whether the test uses a value the app remembers, such as a fixed username, email or key, and whether failures line up with how many times it has run. Retrying the test would hide the cause; making the value unique removes it.</p>')}
 
 <h2>Files are data too</h2>

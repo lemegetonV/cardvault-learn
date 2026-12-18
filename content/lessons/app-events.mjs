@@ -9,7 +9,7 @@ export default {
   body: `
 <h2>Why services announce events</h2>
 <p>When alice reports card <code>4417</code> lost, Wallet must suspend that card in the checkout wallet. Cards could call Wallet directly, but then Cards would need to know every service that cares and would struggle whenever one was down.</p>
-<p>Instead, Cards publishes an ${w('event')} on a Kafka ${w('topic')} and moves on. Any interested service listens and reacts in its own time. Locally and on ${w('stage')}, CardVault runs Redpanda, a broker that speaks the Kafka protocol so standard Kafka tools work with it.</p>
+<p>Instead, Cards publishes an ${w('event')} on a Kafka ${w('topic')} and moves on. Any interested service listens and reacts in its own time. Locally and on ${w('stage')}, CardVault runs Redpanda, which works like Kafka, so the usual Kafka tools work with it.</p>
 
 <h2>One event from producer to consumer</h2>
 <p>Press <b>Start</b> to trace a <code>CARD_LOST</code> event from Cards to Wallet, including what happens on a repeat or a bad message.</p>

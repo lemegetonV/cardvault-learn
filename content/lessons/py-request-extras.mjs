@@ -12,7 +12,7 @@ ${table(['Keyword', 'What it sends', 'Where the suite uses it'], [
   ['`headers=`', 'Headers', 'The token on every call; an idempotency key'],
   ['`json=`', 'A JSON body, from a dictionary', 'Login, adding a card, profile changes'],
   ['`data=`', 'A form, like a web page form', 'Opening a dispute'],
-  ['`files=`', 'A file upload, sent with the form', 'A receipt picture with a dispute'],
+  ['`files=`', 'A file upload, sent with the form. A form that carries files is called a multipart form', 'A receipt picture with a dispute'],
 ])}
 
 <h2>Sending a form and a file</h2>

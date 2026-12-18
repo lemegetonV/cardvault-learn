@@ -123,7 +123,7 @@ ${interview({
   say: `<p>“In my practice project, besides checking key values, I validate response structure with JSON Schema using the jsonschema library. The schemas follow the API documentation: required fields, types, enums for statuses, and patterns, for example four digits for last4. One test also checks that every error, whatever its status, has the same error_code, message and correlation_id shape. In bigger frameworks I would use pydantic models for the same job.”</p>`,
   qa: [
     ['What is the difference between schema validation and functional assertions?', '<p>Schema validation checks structure: fields present, types, allowed values. Functional assertions check that the values are right for this scenario. You need both.</p>'],
-    ['Where do your schemas come from?', '<p>From the API contract, usually the OpenAPI document. Many teams generate them from it, so the tests follow the contract rather than a sample response.</p>'],
+    ['Where do your schemas come from?', '<p>From the API contract, usually the OpenAPI document, the machine-readable description of the API behind its docs pages. Many teams generate them from it, so the tests follow the contract rather than a sample response.</p>'],
     ['JSON Schema or pydantic?', '<p>Both check structure. JSON Schema is a plain data description that any language can use. pydantic gives typed Python objects and editor help. Larger Python suites often prefer pydantic.</p>'],
   ],
 })}

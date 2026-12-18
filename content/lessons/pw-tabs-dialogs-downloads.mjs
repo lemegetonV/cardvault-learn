@@ -52,6 +52,7 @@ test('cancel the browser’s own confirm box: nothing changes', async ({ page })
 <ol>
 <li><code>page.once('dialog', handler)</code> registers a <strong>handler</strong>: a function Playwright calls the next time a dialog appears, once only. (<code>page.on</code> would call it for every dialog.)</li>
 <li>The handler receives the dialog. <code>dialog.message()</code> is its text; the handler keeps it in <code>question</code>, and the test checks it after the click, so the test proves the right question was asked. <code>dialog.dismiss()</code> presses Cancel; <code>dialog.accept()</code> presses OK.</li>
+<li>The locator asks for the button named <code>'Close'</code>, while the button reads “Close card”. That still finds it, because role names match part of the text by default, as <a href="/learn/pw-locators/">Locators</a> showed. Inside one card, no other button contains the word.</li>
 <li>Why not check inside the handler? A failed check there would stop the handler before it presses Cancel, and the click would hang until the test timed out, with a confusing error. Keep handlers small and check afterwards.</li>
 <li>This test uses alice because cancelling must change nothing, and the last two lines check exactly that. Only <code>accept()</code> closes a card, and this test never calls it. (When no handler is registered at all, Playwright dismisses dialogs by itself.)</li>
 </ol>

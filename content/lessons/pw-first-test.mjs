@@ -24,7 +24,7 @@ test('alice can sign in and see her wallet', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Checkout wallet' })).toBeVisible();
 });
 ` })}
-<p>Line by line:</p>
+<p>You met this file in <a href="/learn/pw-async-await/">Waiting in TypeScript: async and await</a>, where the point was <code>await</code>. Now read what each line does:</p>
 <ol>
 <li><code>import { test, expect } from '@playwright/test';</code> takes two names out of the Playwright package. <code>test</code> declares a test; <code>expect</code> makes checks. The curly brackets mean “just these two names from that package”.</li>
 <li><code>test('alice can sign in…', async ({ page }) =&gt; { ... })</code> declares one test. The first value is its name, which appears in the results, so write it as a sentence about behaviour. The second is the test itself: an <code>async</code> arrow function, as in <a href="/learn/pw-async-await/">the lesson on await</a>.</li>
