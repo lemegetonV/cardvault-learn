@@ -116,7 +116,7 @@ ${mixUp('<p>“A framework is a big library you install.” Not here. This one i
 
 ${keyIdea('<p>Tests say <strong>what</strong> should be true. Fixtures and helpers prepare <strong>what the test needs</strong>. API classes know <strong>how</strong> to talk to each service. Each repeated detail lives in exactly one file.</p>')}
 
-<p>The next pages open these files one at a time. First comes a short page on Python classes, because the API clients are classes; then <a href="/learn/py-config/">config.py</a>.</p>
+<p>The next pages open these files one at a time. First comes a short page on Python classes, because the API clients are classes; then <a href="/learn/py-config/">config.py</a>. The interview answer at the end of this page uses words such as session-scoped and environment variables; those pages explain each one.</p>
 
 ${checkYourself([
   {

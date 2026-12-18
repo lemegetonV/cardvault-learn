@@ -12,7 +12,7 @@ ${terminal([
   ['pip install -r requirements.txt', ''],
   ['locust', 'Starting web interface at http://0.0.0.0:8089, press enter to open your default browser.'],
 ], 'Terminal')}
-<p>Locust finds <code>locustfile.py</code> in the folder and starts a small web page on port 8089. CardVault must be running on your computer (<code>make up &amp;&amp; make seed</code> in the repository root).</p>
+<p>Locust finds <code>locustfile.py</code> in the folder and starts a small web page on port 8089. The terminal says <code>0.0.0.0</code>, which means “every address of this computer”; open <code>http://localhost:8089</code> in your browser. CardVault must be running on your computer (<code>make up &amp;&amp; make seed</code> in the repository root).</p>
 
 <h2>The web UI</h2>
 ${shot({ src: 'locust-start.png', alt: 'Locust’s start form with fields for the number of users (20), the ramp up in users started per second (2), and the host, and a Start button', caption: 'Locust’s start page, filled in for 20 users started 2 per second.' })}

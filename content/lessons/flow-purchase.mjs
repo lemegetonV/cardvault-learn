@@ -19,7 +19,7 @@ ${walk({
   steps: [
     {
       title: 'Card network asks Cards to approve',
-      note: 'alice pays $25.00 (`2500` cents) with a wallet card. The card network calls `POST /internal/v1/authorizations` on `card-service` with a unique `trace_id`, the `card_id`, wallet `token_ref` and amount.',
+      note: 'alice pays $25.00 (`2500` cents) with a wallet card. The card network calls `POST /internal/v1/authorizations` on `card-service` with a unique `trace_id` (an ID that follows this one purchase through every service), the `card_id`, the wallet `token_ref` (the wallet’s stand-in for the card number) and the amount.',
     },
     {
       title: 'Cards checks the rules and holds $25.00',

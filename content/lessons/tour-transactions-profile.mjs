@@ -14,7 +14,7 @@ ${table(['Status', 'What it means'], [
   ['SETTLED', 'The final amount has been charged.'],
   ['DECLINED', 'The bank refused it, for example because there was not enough available.'],
   ['REVERSED', 'The shop cancelled it before it was charged, so the held money came back.'],
-  ['REFUNDED', 'Charged first, then given back. **PARTIALLY REFUNDED** (or **PARTIALLY REVERSED**) means only part of it. The API writes these with an underscore, `PARTIALLY_REFUNDED`.'],
+  ['REFUNDED', 'Charged first, then given back. **PARTIALLY REFUNDED** (or **PARTIALLY REVERSED**) means only part of it. Behind the screen, the data writes these with an underscore, `PARTIALLY_REFUNDED`.'],
 ])}
 ${mixUp('<p>“DECLINED means the app failed.” It does not. A decline is the bank doing its job: saying no to a purchase it should not allow. A tester checks that declines happen when they should, and only then.</p>')}
 

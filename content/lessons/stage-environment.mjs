@@ -66,7 +66,7 @@ ${interview({
   say: `<p>“In my practice project the app ran on a shared stage server behind a reverse proxy that exposed only the web app and read-only API docs. Databases, messaging and test-only tools were not public. Because stage was shared, our tests read the demo data but created their own fresh customer for anything that changed data, and they waited for conditions rather than fixed times.”</p>`,
   qa: [
     ['What is the difference between stage and production?', '<p>Stage runs the same version with test data and simulated partners, and it is for testers, not customers. It is where a release is checked before it reaches production.</p>'],
-    ['How do your tests know which environment to use?', '<p>Through settings: one variable chooses the addresses, and secrets come from the environment, never from the code. The same tests run against a local copy or stage.</p>'],
+    ['How do your tests know which environment to use?', '<p>Through settings: one setting chooses the addresses, and passwords and keys are given to the tests when they start, never written in the code. The same tests run against a local copy or stage.</p>'],
   ],
 })}
 `,

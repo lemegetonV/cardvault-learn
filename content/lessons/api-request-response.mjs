@@ -28,7 +28,7 @@ ${walk({
 <p>The status code is a three-digit number, and its first digit tells you the family:</p>
 <ul>
 <li><code>2xx</code>: it worked. <code>200</code> OK, <code>201</code> created, <code>204</code> worked with nothing to send back.</li>
-<li><code>4xx</code>: <strong>your request</strong> was wrong. <code>401</code> you are not signed in, <code>404</code> not found, <code>422</code> the data breaks a rule.</li>
+<li><code>4xx</code>: <strong>your request</strong> was wrong. <code>401</code> you are not signed in, <code>403</code> signed in but not allowed, <code>404</code> not found, <code>422</code> the data breaks a rule.</li>
 <li><code>5xx</code>: <strong>the service</strong> failed. A test should never accept one of these as normal.</li>
 </ul>
 ${mixUp('<p>“A 4xx means the app is broken.” Not at all. When you send a wrong password, <code>401</code> is the <strong>correct</strong> answer, and a test can expect it. A bug is when the answer does not match what the app promises, whatever the number.</p>')}

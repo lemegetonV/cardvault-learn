@@ -82,9 +82,6 @@ ${sequence({
 })}
 <p>Different actions need different checks. <code>fill()</code> needs a visible, enabled and editable field; <code>check()</code> needs the same as a click. If a check never passes, the action keeps trying until the test runs out of time, and the call log in the error says which check was failing, such as “element is disabled”.</p>
 
-${mixUp('<p>“Use <code>click()</code> on a checkbox to tick it.” A click flips the box whatever state it was in, so if the box is already ticked, for example because the app remembered an earlier choice, the click unticks it. <code>check()</code> makes sure it ends up ticked.</p>')}
-${keyIdea('<p>Every action waits until its element is ready: found, visible, stable, enabled and not covered. That is why Playwright tests have no sleeps before clicks.</p>')}
-
 <h3>Try it small: clicking now versus auto-waiting</h3>
 <p>The toy has a pretend button that stays disabled for the first 300 milliseconds, as a real one might while the page loads. <code>setTimeout</code> runs a function later; <code>sleep</code> is a small helper that waits.</p>
 ${runTs({
@@ -93,6 +90,10 @@ ${runTs({
 auto-wait: clicked after waiting`,
   task: '<p>Make the button take longer than the wait allows: change <code>300</code> to <code>6000</code> and <code>clickWhenReady(5000)</code> to <code>clickWhenReady(1000)</code>. Run it: <code>failed: still disabled after 1000 ms</code>. Auto-waiting is patient, not endless; a real click gives up when the test’s time runs out.</p>',
 })}
+
+${mixUp('<p>“Use <code>click()</code> on a checkbox to tick it.” A click flips the box whatever state it was in, so if the box is already ticked, for example because the app remembered an earlier choice, the click unticks it. <code>check()</code> makes sure it ends up ticked.</p>')}
+${keyIdea('<p>Every action waits until its element is ready: found, visible, stable, enabled and not covered. That is why Playwright tests have no sleeps before clicks.</p>')}
+
 
 <h2>The common actions</h2>
 ${table(['Action', 'Does', 'Notes'], [

@@ -44,9 +44,8 @@ def test_shows_a_friendly_message_when_the_rates_service_is_down():
 
     assert result == "Rates are unavailable right now"
 ` })}
-<p>The cost: a mock only behaves the way you told it to. If the real partner changes, tests against the mock keep passing. That gap is what contract tests close.</p>
+<p>The cost: a mock only behaves the way you told it to. If the real partner changes, tests against the mock keep passing. The next section shows how teams close that gap.</p>
 
-<p>Checking the database directly is another favourite interview topic, with its own lesson: <a href="/learn/py-database-checks/">Database checks in API tests</a>.</p>
 
 <h2>Contract tests</h2>
 <p>A <strong>contract</strong> is the agreement between a service and its callers: the endpoints, fields, types and status codes. Every CardVault service publishes its contract as an <strong>OpenAPI</strong> document, a standard machine-readable description of an API, at <code>/openapi.json</code>, with a readable version at <code>/docs</code>.</p>

@@ -60,7 +60,7 @@ ${interview({
   say: `<p>“In my practice project’s API tests most values are strings, whole numbers, booleans and None, matching what the JSON answers contain. Money is always whole cents, so there are no rounding problems. I build URLs and messages with f-strings, and I am careful to compare like with like, because the string "200" is not the number 200.”</p>`,
   qa: [
     ['Why would an API keep money in cents?', '<p>Whole numbers add up exactly. Decimal numbers such as 0.1 cannot be stored exactly in binary, so sums of them can be off by a tiny amount. Cents avoid that.</p>'],
-    ['What is None?', '<p>Python’s “no value”. A JSON <code>null</code> becomes <code>None</code> in Python, so tests check for it with <code>is None</code>.</p>'],
+    ['What is None?', '<p>Python’s “no value”. A JSON <code>null</code> becomes <code>None</code> in Python, so tests check for it with <code>is None</code>, which asks “is this the no-value?”.</p>'],
   ],
 })}
 `,

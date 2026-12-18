@@ -54,7 +54,7 @@ ${keyIdea('<p>Playwright is a browser-automation library plus a test runner. Eac
 <h2>Why teams choose Playwright</h2>
 <p>For years the standard tool was <strong>Selenium</strong>, and you will be asked to compare the two. These are the differences that matter in practice:</p>
 ${table(['', 'Selenium', 'Playwright'], [
-  ['Waiting', 'You add waits yourself; missing ones cause random failures', 'Waits automatically before every action and in every web-first check'],
+  ['Waiting', 'You add waits yourself; missing ones cause random failures', 'Waits automatically before every action and in every web-first check (a check that keeps retrying until the page matches)'],
   ['Test runner', 'Bring your own (JUnit, TestNG, pytest)', 'Built in, with parallel runs, retries and reports'],
   ['Isolation', 'A new browser per test is slow, so tests often share one', 'A new context per test is cheap, so every test starts clean'],
   ['Debugging', 'Logs and screenshots you set up yourself', 'Trace viewer: a recording of every step, with the page at each moment'],

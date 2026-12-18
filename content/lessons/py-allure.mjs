@@ -71,10 +71,11 @@ import allure
 @allure.feature("Cards")
 @allure.severity(allure.severity_level.CRITICAL)
 def test_a_lost_card_cannot_be_used(customer):
+    card = customer["wallet_card"]  # the card that is already in the wallet
     with allure.step("Report the card lost"):
-        CardsApi(customer["token"]).report_lost(card_id)
+        CardsApi(customer["token"]).report_lost(card["card_id"])
     with allure.step("Try a purchase with it"):
-        response = CardNetworkApi().make_purchase(token_ref, amount=500)
+        response = CardNetworkApi().make_purchase(card["token_ref"], amount=500)
     assert response.json()["decision"] == "DECLINED"
 ` })}
 <p><code>@allure.feature</code> and <code>@allure.severity</code> are <strong>labels</strong>: the report can filter by them, for example to show only critical failures. Labels and markers from <a href="/learn/py-markers/">Markers</a> play similar roles; markers choose what runs, labels organise the report.</p>

@@ -63,7 +63,7 @@ ${predict('Suppose `pwd` prints `/tmp/cv-setup/practice/notes`. You run `cd ..` 
 <li><strong>Press Control + C to stop.</strong> If a command hangs or keeps printing logs, <strong>Control + C</strong> cancels it safely and gives your prompt back.</li>
 </ul>
 
-${mixUp('<p>“The terminal is for experts; real testers use the IDE’s buttons.” Every test runner, CI log and interview screen share ends up in a terminal. A handful of commands, <code>pwd</code>, <code>ls</code>, <code>cd</code> and Control + C, covers most of a tester’s day.</p>')}
+${mixUp('<p>“The terminal is for experts; real testers use the IDE’s buttons.” (An IDE is a code editor with buttons for running things, such as VS Code.) Every test runner, every CI log (the record of an automatic test run on a server) and every interview screen share ends up in a terminal. A handful of commands, <code>pwd</code>, <code>ls</code>, <code>cd</code> and Control + C, covers most of a tester’s day.</p>')}
 ${keyIdea('<p>The terminal shows the same folders as Finder, one typed command at a time. Whenever you feel lost, run <code>pwd</code> to see where you are and <code>ls</code> to see what is in front of you.</p>')}
 
 ${checkYourself([

@@ -123,7 +123,7 @@ ${terminal([['(GitHub Actions log, the test step)', `  ✘  62 [learn] › learn
 <li>Open the report with <code>npx playwright show-report playwright-report</code>, or a trace with <code>npx playwright show-trace</code>, as in <a href="/learn/pw-debugging/">debugging</a>. The trace shows what the CI browser saw at every step.</li>
 </ol>
 
-${mixUp('<p>“If CI is red, the code is broken.” The cause can just as well be the test or the environment, such as a service that did not start in time.</p>')}
+${mixUp('<p>“If CI is red, the code is broken.” The cause can just as well be the test or the environment, such as a service that did not start in time. Check whether the same test fails on main too, then read the trace before deciding.</p>')}
 ${keyIdea('<p>CI starts a fresh copy of the app, installs exact versions, checks types, runs every project with one retry, and uploads the reports and traces even when tests fail. A failed run is investigated from the downloaded trace, not by guessing.</p>')}
 
 <h2>When the suite grows</h2>
